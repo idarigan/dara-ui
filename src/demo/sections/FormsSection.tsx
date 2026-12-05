@@ -3,9 +3,16 @@ import {
   Checkbox,
   Dropdown,
   Input,
+  LockIcon,
+  PauseIcon,
+  PlayIcon,
   Radio,
   Range,
+  SearchIcon,
+  SettingsIcon,
+  StarIcon,
   Switch,
+  UserIcon,
   useI18n,
 } from "../../index";
 import { Preview, Section } from "../Section";
@@ -17,10 +24,34 @@ const frameworks = [
   { value: "solid", label: "Solid.js" },
 ];
 
+const plans = ["free", "pro", "enterprise"] as const;
+
+const sizes = ["sm", "md", "lg"] as const;
+
+const sizeLabels = { sm: "small", md: "medium", lg: "large" } as const;
+
 export const FormsSection = () => {
   const { t } = useI18n();
   const [framework, setFramework] = useState("react");
-  const [plan, setPlan] = useState("pro");
+  const [plan, setPlan] = useState<(typeof plans)[number]>("pro");
+
+  const iconOptions = [
+    {
+      value: "profile",
+      label: t("demo.forms.dropdown.profile"),
+      icon: <UserIcon />,
+    },
+    {
+      value: "settings",
+      label: t("demo.forms.dropdown.settings"),
+      icon: <SettingsIcon />,
+    },
+    {
+      value: "favorites",
+      label: t("demo.forms.dropdown.favorites"),
+      icon: <StarIcon />,
+    },
+  ];
 
   return (
     <Section
@@ -29,83 +60,170 @@ export const FormsSection = () => {
       description={t("demo.sections.forms.description")}
     >
       <Preview
-        title={t("inputs.title")}
+        title={t("demo.forms.inputs.title")}
         grid
         code={`<Input label="Email" type="email" helperText="We never share it." />`}
       >
         <Input
-          label={t("inputs.username")}
-          placeholder={t("inputs.enterUsername")}
+          label={t("demo.forms.inputs.username")}
+          placeholder={t("demo.forms.inputs.usernamePlaceholder")}
+          leftIcon={<UserIcon />}
         />
         <Input
-          label={t("inputs.email")}
+          label={t("demo.forms.inputs.email")}
           type="email"
-          placeholder={t("inputs.enterEmail")}
-          helperText={t("inputs.emailHelper")}
+          placeholder={t("demo.forms.inputs.emailPlaceholder")}
+          helperText={t("demo.forms.inputs.emailHelper")}
         />
         <Input
-          label={t("inputs.password")}
+          label={t("demo.forms.inputs.password")}
           type="password"
-          placeholder={t("inputs.password")}
+          placeholder={t("demo.forms.inputs.passwordPlaceholder")}
+          leftIcon={<LockIcon />}
         />
         <Input
-          placeholder={t("inputs.success")}
+          type="search"
+          placeholder={t("demo.forms.inputs.search")}
+          leftIcon={<SearchIcon />}
+        />
+        <Input
+          placeholder={t("demo.labels.success")}
           validation="success"
-          successMessage={t("inputs.validInput")}
+          successMessage={t("demo.forms.inputs.successMessage")}
         />
         <Input
-          placeholder={t("inputs.error")}
+          placeholder={t("demo.labels.error")}
           validation="error"
-          errorMessage={t("inputs.somethingWrong")}
+          errorMessage={t("demo.forms.inputs.errorMessage")}
         />
+        <Input placeholder={t("demo.labels.warning")} validation="warning" />
+        <Input placeholder={t("demo.labels.disabled")} disabled />
       </Preview>
 
-      <Preview title={t("dropdown.title")}>
+      <Preview title={t("demo.forms.inputs.sizes")} grid>
+        {sizes.map((size) => (
+          <Input
+            key={size}
+            size={size}
+            placeholder={t(`demo.labels.${sizeLabels[size]}`)}
+          />
+        ))}
+      </Preview>
+
+      <Preview title={t("demo.forms.dropdown.title")}>
         <Dropdown
           options={frameworks}
           value={framework}
           onChange={setFramework}
-          label={t("dropdown.framework")}
-          placeholder={t("dropdown.selectFramework")}
+          label={t("demo.forms.dropdown.framework")}
+          placeholder={t("demo.forms.dropdown.selectFramework")}
+          searchPlaceholder={t("demo.forms.dropdown.searchPlaceholder")}
           searchable
+        />
+        <Dropdown
+          options={iconOptions}
+          defaultValue="profile"
+          label={t("demo.forms.dropdown.icons")}
+          placeholder={t("demo.forms.dropdown.selectOption")}
+        />
+        <Dropdown
+          options={frameworks}
+          label={t("demo.labels.error")}
+          placeholder={t("demo.forms.dropdown.selectOption")}
+          error
+          errorMessage={t("demo.forms.dropdown.errorMessage")}
+        />
+        <Dropdown
+          options={frameworks}
+          defaultValue="react"
+          label={t("demo.labels.disabled")}
+          disabled
         />
       </Preview>
 
-      <Preview title={t("checkbox.title")}>
-        <Checkbox label={t("checkbox.unchecked")} />
-        <Checkbox label={t("checkbox.checked")} defaultChecked glow />
-        <Checkbox label={t("checkbox.error")} error />
-        <Checkbox label={t("checkbox.disabled")} disabled />
+      <Preview title={t("demo.forms.checkbox.title")}>
+        <div className="flex w-full flex-wrap items-center gap-6">
+          <Checkbox label={t("demo.forms.checkbox.unchecked")} />
+          <Checkbox
+            label={t("demo.forms.checkbox.checked")}
+            defaultChecked
+            glow
+          />
+          <Checkbox label={t("demo.labels.error")} error />
+          <Checkbox label={t("demo.labels.disabled")} disabled />
+        </div>
+        <div className="flex w-full flex-wrap items-center gap-6">
+          {sizes.map((size) => (
+            <Checkbox
+              key={size}
+              size={size}
+              label={t(`demo.labels.${sizeLabels[size]}`)}
+              defaultChecked
+            />
+          ))}
+        </div>
       </Preview>
 
-      <Preview title={t("switch.title")}>
-        <Switch label={t("switch.off")} />
-        <Switch label={t("switch.glowOn")} defaultChecked glow />
-        <Switch label={t("switch.disabledOn")} defaultChecked disabled />
+      <Preview title={t("demo.forms.switch.title")}>
+        <div className="flex w-full flex-wrap items-start gap-8">
+          <Switch label={t("demo.forms.switch.off")} />
+          <Switch label={t("demo.forms.switch.glowOn")} defaultChecked glow />
+          <Switch
+            label={t("demo.forms.switch.icons")}
+            onIcon={<PlayIcon />}
+            offIcon={<PauseIcon />}
+            defaultChecked
+          />
+          <Switch label={t("demo.labels.disabled")} defaultChecked disabled />
+        </div>
+        <div className="flex w-full flex-wrap items-start gap-8">
+          {sizes.map((size) => (
+            <Switch
+              key={size}
+              size={size}
+              label={t(`demo.labels.${sizeLabels[size]}`)}
+              defaultChecked
+            />
+          ))}
+        </div>
       </Preview>
 
-      <Preview title={t("radio.title")}>
-        {(["free", "pro", "enterprise"] as const).map((value, index) => (
+      <Preview title={t("demo.forms.radio.title")}>
+        {plans.map((value) => (
           <Radio
             key={value}
             name="demo-plan"
             value={value}
-            label={t(`radio.groupOption${index + 1}`)}
+            label={t(`demo.forms.radio.${value}`)}
             checked={plan === value}
             onChange={() => setPlan(value)}
             glow={plan === value}
           />
         ))}
+        <Radio label={t("demo.labels.error")} error />
+        <Radio label={t("demo.labels.disabled")} disabled />
       </Preview>
 
-      <Preview title={t("range.title")} grid>
-        <Range defaultValue={65} label={t("range.volume")} />
+      <Preview title={t("demo.forms.range.title")} grid>
+        <Range defaultValue={65} label={t("demo.forms.range.volume")} />
         <Range
           defaultValue={42}
-          label={t("range.brightness")}
+          label={t("demo.forms.range.brightness")}
           color="secondary"
         />
-        <Range defaultValue={80} label={t("range.contrast")} color="accent" />
+        <Range
+          defaultValue={80}
+          label={t("demo.forms.range.contrast")}
+          color="accent"
+        />
+        <Range
+          defaultValue={99}
+          max={200}
+          prefix="$"
+          suffix=""
+          label={t("demo.forms.range.price")}
+          color="warning"
+        />
       </Preview>
     </Section>
   );

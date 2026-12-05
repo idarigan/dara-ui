@@ -56,7 +56,7 @@ export const DocsLink: React.FC<DocsLinkProps> = ({ href, className = "" }) => {
         glow="primary"
         leftIcon={<DocsIcon className="h-4 w-4" />}
       >
-        {t("demoControls.docs")}
+        {t("demo.docs")}
       </Button>
     </div>
   );

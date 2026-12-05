@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react";
 import {
+  AuroraBlobs,
   BackToTop,
   CustomCursor,
   Dropdown,
@@ -25,11 +26,12 @@ import {
   Topography,
   translations,
   useI18n,
+  version,
 } from "../index";
 import type { LanguageOption, NavLink } from "../index";
 import { DocsLink } from "./DocsLink";
 import { DocsNav } from "./DocsNav";
-import { demoControls } from "./demoControls";
+import { demoTranslations } from "./demoTranslations";
 import { useActiveSection } from "./useActiveSection";
 import { ActionsSection } from "./sections/ActionsSection";
 import { CardsSection } from "./sections/CardsSection";
@@ -58,17 +60,21 @@ const backgroundValues = [
   "tetris",
   "matrix",
   "globe",
+  "aurora",
   "glow",
   "none",
 ] as const;
-
-const controlBackgrounds = ["rain", "tetris", "matrix", "globe", "glow"];
 
 const soundBackgrounds = ["rain", "tetris", "matrix", "globe"];
 
 const STORYBOOK_URL = import.meta.env.DEV
   ? "http://localhost:6006"
   : "/storybook/";
+
+const secondaryLinks: NavLink[] = [
+  { label: "GitHub", href: "https://github.com/idarigan" },
+  { label: "Storybook", href: STORYBOOK_URL },
+];
 
 const brand = (
   <span
@@ -84,9 +90,9 @@ const brand = (
 // ============================================
 
 const appTranslations = {
-  en: { ...translations.en, ...demoControls.en },
-  fa: { ...translations.fa, ...demoControls.fa },
-  fr: { ...translations.fr, ...demoControls.fr },
+  en: { ...translations.en, ...demoTranslations.en },
+  fa: { ...translations.fa, ...demoTranslations.fa },
+  fr: { ...translations.fr, ...demoTranslations.fr },
 };
 
 // ============================================
@@ -114,6 +120,19 @@ const toTetrisCount = (density: number) => Math.round(8 + density * 0.4);
 const toMatrixDensity = (density: number) => 0.15 + density * 0.008;
 
 const toGlobeCount = (density: number) => Math.round(3200 + density * 60);
+
+const toAuroraSizes = (density: number): [number, number, number] => {
+  const scale = 0.6 + density * 0.012;
+  return [
+    Math.round(500 * scale),
+    Math.round(400 * scale),
+    Math.round(350 * scale),
+  ];
+};
+
+const toAuroraBlur = (value: number) => 80 + value;
+
+const toAuroraOpacity = (value: number) => Math.min(1, (value / 100) * 2.5);
 
 const toGlowIntensity = (density: number) => 0.1 + density * 0.005;
 
@@ -150,9 +169,7 @@ function Shell() {
     () =>
       backgroundValues.map((value) => ({
         value,
-        label: controlBackgrounds.includes(value)
-          ? t(`demoControls.${value}`)
-          : t(`demo.backgrounds.${value}`),
+        label: t(`demo.backgrounds.${value}`),
       })),
     [t],
   );
@@ -217,6 +234,14 @@ function Shell() {
           volume={volume / 100}
         />
       )}
+      {background === "aurora" && (
+        <div style={{ opacity: toAuroraOpacity(opacity) }}>
+          <AuroraBlobs
+            sizes={toAuroraSizes(density)}
+            blur={toAuroraBlur(blur)}
+          />
+        </div>
+      )}
       {background === "glow" && (
         <GlowBackdrop
           opacity={opacity / 100}
@@ -232,6 +257,8 @@ function Shell() {
         links={navLinks}
         scrollSpy
         showSearch={false}
+        showSecondaryNav
+        secondaryLinks={secondaryLinks}
         showLanguageChanger
         languageChanger={<LanguageChanger iconOnly size="sm" />}
         languageChangerMobile={
@@ -246,24 +273,26 @@ function Shell() {
         {/* Hero */}
         <section className="relative mb-24 text-center">
           <GradientRing />
-          <span className="section-label block mb-4">{t("hero.version")}</span>
+          <span className="section-label block mb-4">
+            {t("demo.hero.version", { version })}
+          </span>
           <h1 className="font-heading text-6xl md:text-8xl font-bold mb-6 tracking-tight text-gradient-hero">
-            {t("hero.title")}
+            {t("demo.hero.title")}
           </h1>
           <p className="mx-auto mb-10 max-w-2xl text-lg md:text-xl leading-relaxed text-[var(--color-text-secondary)]">
-            {t("hero.subtitle")}
+            {t("demo.hero.subtitle")}
           </p>
 
           <div className="glass mx-auto flex max-w-3xl flex-wrap items-end justify-center gap-6 p-5 hover:z-20 focus-within:z-20">
             <Dropdown
-              label={t("demo.background")}
+              label={t("demo.controls.background")}
               options={backgrounds}
               value={background}
               onChange={setBackground}
             />
             <div className="hidden md:block">
               <Switch
-                label={t("demo.customCursor")}
+                label={t("demo.controls.customCursor")}
                 checked={cursor}
                 onCheckedChange={setCursor}
                 glow
@@ -271,7 +300,7 @@ function Shell() {
             </div>
             {background === "rain" && (
               <Switch
-                label={t("demoControls.lightning")}
+                label={t("demo.controls.lightning")}
                 checked={lightning}
                 onCheckedChange={setLightning}
                 glow
@@ -280,14 +309,14 @@ function Shell() {
             {hasSound && (
               <>
                 <Switch
-                  label={t("demoControls.sound")}
+                  label={t("demo.controls.sound")}
                   checked={sound}
                   onCheckedChange={setSound}
                   glow
                 />
                 {sound && (
                   <Range
-                    label={t("range.volume")}
+                    label={t("demo.controls.volume")}
                     value={volume}
                     onChange={setVolume}
                     min={0}
@@ -302,7 +331,7 @@ function Shell() {
             {background !== "none" && (
               <>
                 <Range
-                  label={t("demoControls.opacity")}
+                  label={t("demo.controls.opacity")}
                   value={opacity}
                   onChange={setOpacity}
                   min={0}
@@ -311,7 +340,7 @@ function Shell() {
                   className="w-44"
                 />
                 <Range
-                  label={t("demoControls.density")}
+                  label={t("demo.controls.density")}
                   value={density}
                   onChange={setDensity}
                   min={0}
@@ -321,7 +350,7 @@ function Shell() {
                   className="w-44"
                 />
                 <Range
-                  label={t("demoControls.blur")}
+                  label={t("demo.controls.blur")}
                   value={blur}
                   onChange={setBlur}
                   min={0}
@@ -359,7 +388,7 @@ function Shell() {
       {/* Footer */}
       <Footer
         brand={brand}
-        tagline={t("hero.subtitle")}
+        tagline={t("demo.hero.subtitle")}
         columns={[
           {
             title: t("demo.footer.components"),
@@ -395,7 +424,7 @@ function Shell() {
       />
 
       <DocsLink href={STORYBOOK_URL} />
-      <BackToTop label={t("demoControls.backToTop")} />
+      <BackToTop label={t("demo.backToTop")} />
     </>
   );
 }
