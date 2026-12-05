@@ -113,7 +113,7 @@ const toTetrisCount = (density: number) => Math.round(8 + density * 0.4);
 
 const toMatrixDensity = (density: number) => 0.15 + density * 0.008;
 
-const toGlobeCount = (density: number) => Math.round(1600 + density * 40);
+const toGlobeCount = (density: number) => Math.round(3200 + density * 60);
 
 const toGlowIntensity = (density: number) => 0.1 + density * 0.005;
 
