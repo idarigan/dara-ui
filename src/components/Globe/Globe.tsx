@@ -77,7 +77,7 @@ export interface GlobeProps {
   blur?: number;
   /**
    * Maximum frames per second
-   * @default 30
+   * @default 20
    */
   fps?: number;
   /**
@@ -117,13 +117,17 @@ interface World {
 
 const TAU = Math.PI * 2;
 const DEG = Math.PI / 180;
-const MAX_RATIO = 1.5;
+const MAX_RATIO = 1.25;
 const START_LONGITUDE = 20;
 const LIGHT_X = -0.453;
 const LIGHT_Y = 0.423;
 const LIGHT_Z = 0.785;
 const STAR_COUNT = 90;
 const FOLLOW = 4.5;
+const LAND_LEVELS = 8;
+const SEA_LEVELS = 3;
+const GLOW_SIZE = 192;
+const GLOW_INNER = 0.92 / 1.3;
 
 const RINGS: [number, number, number][] = [
   [1.5, 0.38, -0.32],
@@ -275,7 +279,10 @@ const buildWorld = (count: number): World => {
  * - Two orbit rings with a small satellite that fade in while scrolling
  * - Optional static star field that drifts slowly for depth
  * - Dot color follows the primary theme color and re-tints on theme change
- * - Frame rate cap, capped pixel ratio and off-screen dots skipped
+ * - Dots batched by brightness into a few paths, one fill per level
+ * - Off-screen and far-side dots skipped before most of the math runs
+ * - Atmosphere glow rendered once into a small sprite and scaled
+ * - Frame rate cap and capped pixel ratio
  * - Optional synthesized deep space void sound, no audio files
  * - Pauses while the tab is hidden and respects reduced motion
  * - Sized by its own fixed box, so it can never stretch the page
@@ -295,7 +302,7 @@ export const Globe: React.FC<GlobeProps> = React.memo(
     stars = true,
     opacity = 0.5,
     blur = 0,
-    fps = 30,
+    fps = 20,
     sound = false,
     volume = 0.5,
     className = "",
@@ -351,6 +358,11 @@ export const Globe: React.FC<GlobeProps> = React.memo(
       probe.height = 1;
       const probeCtx = probe.getContext("2d", { willReadFrequently: true });
 
+      const glow = document.createElement("canvas");
+      glow.width = GLOW_SIZE;
+      glow.height = GLOW_SIZE;
+      const glowCtx = glow.getContext("2d");
+
       const reduce = window.matchMedia(
         "(prefers-reduced-motion: reduce)",
       ).matches;
@@ -372,9 +384,31 @@ export const Globe: React.FC<GlobeProps> = React.memo(
       // ============================================
       // THEME
       // ============================================
+      const paintGlow = () => {
+        if (!glowCtx) return;
+
+        const [r, g, b] = rgb;
+        const half = GLOW_SIZE / 2;
+        const gradient = glowCtx.createRadialGradient(
+          half,
+          half,
+          half * GLOW_INNER,
+          half,
+          half,
+          half,
+        );
+        gradient.addColorStop(0, `rgba(${r},${g},${b},1)`);
+        gradient.addColorStop(1, `rgba(${r},${g},${b},0)`);
+
+        glowCtx.clearRect(0, 0, GLOW_SIZE, GLOW_SIZE);
+        glowCtx.fillStyle = gradient;
+        glowCtx.fillRect(0, 0, GLOW_SIZE, GLOW_SIZE);
+      };
+
       const readTheme = () => {
         rgb = parseColor(probeCtx, cfg.current.color);
         lastColor = cfg.current.color;
+        paintGlow();
       };
       readTheme();
 
@@ -406,9 +440,9 @@ export const Globe: React.FC<GlobeProps> = React.memo(
       };
 
       const driftSky = (shift: number, dir: number) => {
-        const next = `translate3d(${(-dir * shift * 36).toFixed(1)}px, ${(
-          -shift * 24
-        ).toFixed(1)}px, 0) scale(1.08)`;
+        const next = `translate3d(${Math.round(-dir * shift * 36)}px, ${Math.round(
+          -shift * 24,
+        )}px, 0) scale(1.08)`;
 
         if (next === lastSky) return;
         lastSky = next;
@@ -516,20 +550,9 @@ export const Globe: React.FC<GlobeProps> = React.memo(
         if (!satFront) drawSatellite();
 
         // ----- Atmosphere -----
-        const glow = ctx.createRadialGradient(
-          cx,
-          cy,
-          radius * 0.92,
-          cx,
-          cy,
-          reach,
-        );
-        glow.addColorStop(0, `rgba(${r},${g},${b},${0.26 + 0.12 * e})`);
-        glow.addColorStop(1, `rgba(${r},${g},${b},0)`);
-        ctx.fillStyle = glow;
-        ctx.beginPath();
-        ctx.arc(cx, cy, reach, 0, TAU);
-        ctx.fill();
+        ctx.globalAlpha = 0.26 + 0.12 * e;
+        ctx.drawImage(glow, cx - reach, cy - reach, reach * 2, reach * 2);
+        ctx.globalAlpha = 1;
 
         // ----- Body -----
         ctx.fillStyle = `rgba(${r},${g},${b},0.06)`;
@@ -549,7 +572,11 @@ export const Globe: React.FC<GlobeProps> = React.memo(
         const sinT = Math.sin(tiltRad);
         const { points, land } = world;
 
-        ctx.fillStyle = `rgb(${r},${g},${b})`;
+        const landPaths = Array.from(
+          { length: LAND_LEVELS },
+          () => new Path2D(),
+        );
+        const seaPaths = Array.from({ length: SEA_LEVELS }, () => new Path2D());
 
         for (let i = 0; i < world.count; i++) {
           const x0 = points[i * 3];
@@ -557,39 +584,50 @@ export const Globe: React.FC<GlobeProps> = React.memo(
           const z0 = points[i * 3 + 2];
 
           const x1 = x0 * cosA + z0 * sinA;
-          const z1 = -x0 * sinA + z0 * cosA;
-          const y2 = y0 * cosT - z1 * sinT;
-          const z2 = y0 * sinT + z1 * cosT;
+          const sx = cx + x1 * radius;
+          if (sx < -margin || sx > width + margin) continue;
 
+          const z1 = -x0 * sinA + z0 * cosA;
+          const z2 = y0 * sinT + z1 * cosT;
           if (z2 <= 0.03) continue;
 
-          const sx = cx + x1 * radius;
+          const y2 = y0 * cosT - z1 * sinT;
           const sy = cy - y2 * radius;
-
-          if (
-            sx < -margin ||
-            sx > width + margin ||
-            sy < -margin ||
-            sy > height + margin
-          ) {
-            continue;
-          }
+          if (sy < -margin || sy > height + margin) continue;
 
           const lit = Math.max(0, x1 * LIGHT_X + y2 * LIGHT_Y + z2 * LIGHT_Z);
 
           if (land[i]) {
             const s = unit * (0.9 + 1.3 * z2);
-            ctx.globalAlpha = clamp(
+            const alpha = clamp(
               (0.2 + 0.8 * lit) * Math.pow(z2, 0.4),
               0,
-              1,
+              0.999,
             );
-            ctx.fillRect(sx - s / 2, sy - s / 2, s, s);
+            landPaths[Math.floor(alpha * LAND_LEVELS)].rect(
+              sx - s / 2,
+              sy - s / 2,
+              s,
+              s,
+            );
           } else {
             const s = unit * (0.55 + 0.5 * z2);
-            ctx.globalAlpha = 0.1 + 0.2 * lit;
-            ctx.fillRect(sx - s / 2, sy - s / 2, s, s);
+            seaPaths[
+              Math.min(SEA_LEVELS - 1, Math.floor(lit * SEA_LEVELS))
+            ].rect(sx - s / 2, sy - s / 2, s, s);
           }
+        }
+
+        ctx.fillStyle = `rgb(${r},${g},${b})`;
+
+        for (let level = 0; level < SEA_LEVELS; level++) {
+          ctx.globalAlpha = 0.1 + 0.2 * ((level + 0.5) / SEA_LEVELS);
+          ctx.fill(seaPaths[level]);
+        }
+
+        for (let level = 0; level < LAND_LEVELS; level++) {
+          ctx.globalAlpha = (level + 0.5) / LAND_LEVELS;
+          ctx.fill(landPaths[level]);
         }
 
         ctx.globalAlpha = 1;
