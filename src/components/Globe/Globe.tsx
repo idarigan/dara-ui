@@ -16,14 +16,40 @@ export interface GlobeProps {
   color?: string;
   /**
    * Number of dots over the whole sphere, land dots are brighter
-   * @default 2600
+   * @default 5200
    */
   count?: number;
   /**
-   * Globe diameter as a share of the shorter viewport side (0-1)
-   * @default 0.7
+   * Globe diameter at the top of the page as a share of the shorter viewport side
+   * @default 0.9
    */
   size?: number;
+  /**
+   * Globe diameter once the scroll range is passed, same unit as size
+   * @default 2.1
+   */
+  endSize?: number;
+  /**
+   * How far the final center sits past the page edge as a share of the radius,
+   * above 0 shows less than half of the globe
+   * @default 0.28
+   */
+  edgeOffset?: number;
+  /**
+   * Scroll distance in pixels over which the globe zooms and drifts aside
+   * @default 1400
+   */
+  scrollRange?: number;
+  /**
+   * Side the globe drifts to, "auto" follows the document direction (right in LTR, left in RTL)
+   * @default "auto"
+   */
+  side?: "auto" | "left" | "right";
+  /**
+   * Zoom and drift with the page scroll
+   * @default true
+   */
+  scroll?: boolean;
   /**
    * Rotation speed in degrees per second
    * @default 8
@@ -51,7 +77,7 @@ export interface GlobeProps {
   blur?: number;
   /**
    * Maximum frames per second
-   * @default 24
+   * @default 30
    */
   fps?: number;
   /**
@@ -97,6 +123,12 @@ const LIGHT_X = -0.453;
 const LIGHT_Y = 0.423;
 const LIGHT_Z = 0.785;
 const STAR_COUNT = 90;
+const FOLLOW = 4.5;
+
+const RINGS: [number, number, number][] = [
+  [1.5, 0.38, -0.32],
+  [1.9, 0.6, 0.2],
+];
 
 // ============================================
 // HELPERS
@@ -104,6 +136,11 @@ const STAR_COUNT = 90;
 
 const clamp = (value: number, min: number, max: number) =>
   Math.min(max, Math.max(min, value));
+
+const ease = (x: number) => {
+  const t = clamp(x, 0, 1);
+  return t * t * t * (t * (t * 6 - 15) + 10);
+};
 
 // Resolve CSS custom properties to concrete color strings
 const resolveToken = (value: string): string => {
@@ -229,11 +266,16 @@ const buildWorld = (count: number): World => {
  *
  * Features:
  * - Land outlines turned into dots once, no textures, images or WebGL
+ * - Starts large in the center and zooms toward the page side while scrolling
+ * - Settles with less than half of the globe visible, scroll distance and final size are props
+ * - Smoothed scroll follow, so wheel jumps never snap the globe
+ * - Drifts to the inline-end side by default and mirrors with the document direction
  * - Even dot spread over the sphere with brighter land and dim ocean
- * - Axial tilt, soft light from the upper left and a thin atmosphere glow
- * - Optional static star field on its own canvas that is only painted on resize
+ * - Axial tilt that leans further while scrolling, soft light and a growing atmosphere glow
+ * - Two orbit rings with a small satellite that fade in while scrolling
+ * - Optional static star field that drifts slowly for depth
  * - Dot color follows the primary theme color and re-tints on theme change
- * - Frame rate cap, capped pixel ratio and only the globe area cleared each frame
+ * - Frame rate cap, capped pixel ratio and off-screen dots skipped
  * - Optional synthesized deep space void sound, no audio files
  * - Pauses while the tab is hidden and respects reduced motion
  * - Sized by its own fixed box, so it can never stretch the page
@@ -241,14 +283,19 @@ const buildWorld = (count: number): World => {
 export const Globe: React.FC<GlobeProps> = React.memo(
   ({
     color = "var(--color-primary)",
-    count = 2600,
-    size = 0.7,
+    count = 5200,
+    size = 0.9,
+    endSize = 2.1,
+    edgeOffset = 0.28,
+    scrollRange = 1400,
+    side = "auto",
+    scroll = true,
     speed = 8,
     tilt = 23.4,
     stars = true,
     opacity = 0.5,
     blur = 0,
-    fps = 24,
+    fps = 30,
     sound = false,
     volume = 0.5,
     className = "",
@@ -258,8 +305,34 @@ export const Globe: React.FC<GlobeProps> = React.memo(
     const canvasRef = useRef<HTMLCanvasElement>(null);
 
     // Keep latest config in a ref so the render loop never restarts
-    const cfg = useRef({ color, count, size, speed, tilt, stars, fps });
-    cfg.current = { color, count, size, speed, tilt, stars, fps };
+    const cfg = useRef({
+      color,
+      count,
+      size,
+      endSize,
+      edgeOffset,
+      scrollRange,
+      side,
+      scroll,
+      speed,
+      tilt,
+      stars,
+      fps,
+    });
+    cfg.current = {
+      color,
+      count,
+      size,
+      endSize,
+      edgeOffset,
+      scrollRange,
+      side,
+      scroll,
+      speed,
+      tilt,
+      stars,
+      fps,
+    };
 
     useBackgroundAudio(createGlobeAudio, sound, volume);
 
@@ -283,12 +356,18 @@ export const Globe: React.FC<GlobeProps> = React.memo(
       ).matches;
 
       const view = { width: 1, height: 1, ratio: 1 };
-      const state = { angle: -START_LONGITUDE * DEG };
+      const state = {
+        angle: -START_LONGITUDE * DEG,
+        clock: 0,
+        progress: 0,
+        ready: false,
+      };
 
       let world: World | null = null;
       let rgb = [124, 92, 255];
       let lastColor = "";
       let lastStars = true;
+      let lastSky = "";
 
       // ============================================
       // THEME
@@ -326,6 +405,16 @@ export const Globe: React.FC<GlobeProps> = React.memo(
         skyCtx.globalAlpha = 1;
       };
 
+      const driftSky = (shift: number, dir: number) => {
+        const next = `translate3d(${(-dir * shift * 36).toFixed(1)}px, ${(
+          -shift * 24
+        ).toFixed(1)}px, 0) scale(1.08)`;
+
+        if (next === lastSky) return;
+        lastSky = next;
+        sky.style.transform = next;
+      };
+
       // ============================================
       // DRAW
       // ============================================
@@ -339,19 +428,92 @@ export const Globe: React.FC<GlobeProps> = React.memo(
         if (c.stars !== lastStars) paintSky();
         if (!world || world.count !== c.count) world = buildWorld(c.count);
 
-        if (!reduce) state.angle += c.speed * DEG * dt;
+        if (!reduce) {
+          state.angle += c.speed * DEG * dt;
+          state.clock += dt;
+        }
 
-        const cx = view.width / 2;
-        const cy = view.height / 2;
-        const radius = Math.max(
-          40,
-          (Math.min(view.width, view.height) * c.size) / 2,
-        );
+        // ----- Scroll -----
+        const target = c.scroll
+          ? clamp(window.scrollY / Math.max(1, c.scrollRange), 0, 1)
+          : 0;
+
+        if (!state.ready || reduce) {
+          state.progress = target;
+          state.ready = true;
+        } else {
+          state.progress +=
+            (target - state.progress) * (1 - Math.exp(-dt * FOLLOW));
+        }
+
+        const e = ease(state.progress);
+        const rtl = document.documentElement.dir === "rtl";
+        const dir =
+          (c.side === "auto" ? (rtl ? "left" : "right") : c.side) === "left"
+            ? -1
+            : 1;
+
+        // ----- Placement -----
+        const { width, height } = view;
+        const base = Math.min(width, height);
+        const startRadius = Math.max(40, (base * c.size) / 2);
+        const endRadius = Math.max(startRadius, (base * c.endSize) / 2);
+        const radius = startRadius + (endRadius - startRadius) * e;
+        const endX =
+          dir === 1
+            ? width + endRadius * c.edgeOffset
+            : -endRadius * c.edgeOffset;
+        const cx = width / 2 + (endX - width / 2) * e;
+        const cy = height * (0.5 + 0.06 * e);
         const reach = radius * 1.3;
-        const unit = Math.max(0.8, radius / 320);
+        const unit = Math.max(0.8, radius / 240);
+        const margin = unit * 3;
         const [r, g, b] = rgb;
 
-        ctx.clearRect(cx - reach, cy - reach, reach * 2, reach * 2);
+        driftSky(e, dir);
+        ctx.clearRect(0, 0, width, height);
+
+        // ----- Rings -----
+        const ringAlpha = 0.08 + 0.12 * e;
+
+        const traceRings = (from: number, to: number) => {
+          ctx.strokeStyle = `rgba(${r},${g},${b},${ringAlpha})`;
+          ctx.lineWidth = 1;
+
+          RINGS.forEach(([rx, ry, turn]) => {
+            ctx.beginPath();
+            ctx.ellipse(cx, cy, radius * rx, radius * ry, turn * dir, from, to);
+            ctx.stroke();
+          });
+        };
+
+        const [ringX, ringY, ringTurn] = RINGS[0];
+        const orbit = state.clock * 0.35;
+        const localX = radius * ringX * Math.cos(orbit);
+        const localY = radius * ringY * Math.sin(orbit);
+        const turn = ringTurn * dir;
+        const satX = cx + localX * Math.cos(turn) - localY * Math.sin(turn);
+        const satY = cy + localX * Math.sin(turn) + localY * Math.cos(turn);
+        const satFront = Math.sin(orbit) > 0;
+
+        const drawSatellite = () => {
+          const body = Math.max(1.6, unit * 1.5);
+
+          ctx.fillStyle = `rgba(${r},${g},${b},${0.14 + 0.1 * e})`;
+          ctx.beginPath();
+          ctx.arc(satX, satY, body * 3.2, 0, TAU);
+          ctx.fill();
+
+          ctx.fillStyle = "#ffffff";
+          ctx.globalAlpha = 0.5 + 0.4 * e;
+          ctx.beginPath();
+          ctx.arc(satX, satY, body, 0, TAU);
+          ctx.fill();
+          ctx.globalAlpha = 1;
+        };
+
+        traceRings(Math.PI, TAU);
+        if (!satFront) drawSatellite();
 
         // ----- Atmosphere -----
         const glow = ctx.createRadialGradient(
@@ -362,7 +524,7 @@ export const Globe: React.FC<GlobeProps> = React.memo(
           cy,
           reach,
         );
-        glow.addColorStop(0, `rgba(${r},${g},${b},0.26)`);
+        glow.addColorStop(0, `rgba(${r},${g},${b},${0.26 + 0.12 * e})`);
         glow.addColorStop(1, `rgba(${r},${g},${b},0)`);
         ctx.fillStyle = glow;
         ctx.beginPath();
@@ -375,14 +537,14 @@ export const Globe: React.FC<GlobeProps> = React.memo(
         ctx.arc(cx, cy, radius, 0, TAU);
         ctx.fill();
 
-        ctx.strokeStyle = `rgba(${r},${g},${b},0.32)`;
+        ctx.strokeStyle = `rgba(${r},${g},${b},${0.32 + 0.12 * e})`;
         ctx.lineWidth = 1;
         ctx.stroke();
 
         // ----- Dots -----
         const cosA = Math.cos(state.angle);
         const sinA = Math.sin(state.angle);
-        const tiltRad = c.tilt * DEG;
+        const tiltRad = (c.tilt + 12 * e) * DEG;
         const cosT = Math.cos(tiltRad);
         const sinT = Math.sin(tiltRad);
         const { points, land } = world;
@@ -401,9 +563,19 @@ export const Globe: React.FC<GlobeProps> = React.memo(
 
           if (z2 <= 0.03) continue;
 
-          const lit = Math.max(0, x1 * LIGHT_X + y2 * LIGHT_Y + z2 * LIGHT_Z);
           const sx = cx + x1 * radius;
           const sy = cy - y2 * radius;
+
+          if (
+            sx < -margin ||
+            sx > width + margin ||
+            sy < -margin ||
+            sy > height + margin
+          ) {
+            continue;
+          }
+
+          const lit = Math.max(0, x1 * LIGHT_X + y2 * LIGHT_Y + z2 * LIGHT_Z);
 
           if (land[i]) {
             const s = unit * (0.9 + 1.3 * z2);
@@ -421,6 +593,9 @@ export const Globe: React.FC<GlobeProps> = React.memo(
         }
 
         ctx.globalAlpha = 1;
+
+        traceRings(0, Math.PI);
+        if (satFront) drawSatellite();
       };
 
       const themeObserver = new MutationObserver(() => {
@@ -479,8 +654,13 @@ export const Globe: React.FC<GlobeProps> = React.memo(
         draw(0);
       };
 
+      const onScroll = () => draw(0);
+
       const resizeObserver = new ResizeObserver(resize);
       resizeObserver.observe(wrapper);
+
+      if (reduce)
+        window.addEventListener("scroll", onScroll, { passive: true });
 
       resize();
       if (!reduce) raf = requestAnimationFrame(frame);
@@ -489,6 +669,7 @@ export const Globe: React.FC<GlobeProps> = React.memo(
         cancelAnimationFrame(raf);
         resizeObserver.disconnect();
         themeObserver.disconnect();
+        window.removeEventListener("scroll", onScroll);
       };
     }, []);
 
@@ -504,7 +685,10 @@ export const Globe: React.FC<GlobeProps> = React.memo(
           filter: blur > 0 ? `blur(${blur}px)` : undefined,
         }}
       >
-        <canvas ref={skyRef} style={backgroundCanvasStyle} />
+        <canvas
+          ref={skyRef}
+          style={{ ...backgroundCanvasStyle, willChange: "transform" }}
+        />
         <canvas ref={canvasRef} style={backgroundCanvasStyle} />
       </div>
     );
