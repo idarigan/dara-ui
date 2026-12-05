@@ -56,6 +56,26 @@ export const AuroraBlobs: React.FC<AuroraBlobsProps> = ({
 
   return (
     <div className={className} style={{ ...backgroundLayerStyle, zIndex: 0 }}>
+      <style>{`
+        @keyframes drift {
+          0%,
+          100% {
+            transform: translate3d(0, 0, 0) scale(1);
+          }
+          33% {
+            transform: translate3d(60px, -40px, 0) scale(1.08);
+          }
+          66% {
+            transform: translate3d(-40px, 50px, 0) scale(0.94);
+          }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+          .aurora-blob {
+            animation: none !important;
+          }
+        }
+      `}</style>
       {blobPositions.map((pos, index) => (
         <div
           key={index}
