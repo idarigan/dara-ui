@@ -400,14 +400,18 @@ const getFlagUrl = (langCode: string): string => {
   };
 
   const countryCode = languageToCountry[langCode] || langCode;
-  return `https://flagcdn.com/${countryCode}.svg`;
+  return `https://hatscripts.github.io/circle-flags/flags/${countryCode}.svg`;
 };
 
+// Flag diameter per size
+const flagPx = { sm: 16, md: 20, lg: 24 };
+
 /**
- * FlagIcon component - renders a flag image from CDN
+ * FlagIcon component - renders a circular flag image from CDN
  */
-const FlagIcon: React.FC<{ code: string; className?: string }> = ({
+const FlagIcon: React.FC<{ code: string; px?: number; className?: string }> = ({
   code,
+  px = 20,
   className = "",
 }) => {
   const [error, setError] = useState(false);
@@ -417,9 +421,10 @@ const FlagIcon: React.FC<{ code: string; className?: string }> = ({
     // Fallback: show language code instead of flag
     return (
       <span
-        className={`text-xs font-mono text-[var(--color-text-tertiary)] ${className}`}
+        className={`inline-flex flex-shrink-0 items-center justify-center rounded-full border border-[var(--color-border-primary)] text-[9px] font-mono leading-none text-[var(--color-text-tertiary)] ${className}`}
+        style={{ width: px, height: px, minWidth: px, minHeight: px }}
       >
-        {code.toUpperCase()}
+        {code.slice(0, 2).toUpperCase()}
       </span>
     );
   }
@@ -428,13 +433,8 @@ const FlagIcon: React.FC<{ code: string; className?: string }> = ({
     <img
       src={flagUrl}
       alt={`${code} flag`}
-      className={`flex-shrink-0 object-cover rounded-sm ${className}`}
-      style={{
-        width: "20px",
-        height: "15px",
-        minWidth: "20px",
-        minHeight: "15px",
-      }}
+      className={`flex-shrink-0 rounded-full object-cover ${className}`}
+      style={{ width: px, height: px, minWidth: px, minHeight: px }}
       onError={() => setError(true)}
       loading="lazy"
     />
@@ -448,14 +448,14 @@ const FlagIcon: React.FC<{ code: string; className?: string }> = ({
  * - Reads the language list from I18nProvider
  * - Hides itself when only one language is available
  * - Supports custom language lists
- * - Clean dropdown with flag icons from Flagpedia CDN
+ * - Clean dropdown with circular flag icons from the Circle Flags CDN
  * - Icon-only mode for compact navigation bars
  * - Fixed width option for consistent sizing
  * - Controlled or uncontrolled modes
  * - Applies language via lang and dir attributes on html element
  * - Persists language preference in localStorage
  * - Size variants (sm, md, lg)
- * - Dropdown is always centered under the trigger
+ * - Menu is anchored to the start edge of the trigger and mirrors in RTL
  * - Menu width matches the button when iconOnly or fixedWidth is used
  * - All LanguageChanger instances sync through I18n context
  */
@@ -563,9 +563,9 @@ export const LanguageChanger: React.FC<LanguageChangerProps> = ({
     () =>
       languages.map((lang) => ({
         ...lang,
-        icon: lang.icon || <FlagIcon code={lang.value} />,
+        icon: lang.icon || <FlagIcon code={lang.value} px={flagPx[size]} />,
       })),
-    [languages],
+    [languages, size],
   );
 
   // Nothing to switch between
@@ -576,29 +576,23 @@ export const LanguageChanger: React.FC<LanguageChangerProps> = ({
     sm: {
       trigger: "px-3 py-1.5 text-xs",
       option: "px-3 py-1.5 text-xs",
-      icon: "h-3 w-3",
       iconOnlySize: "w-8 h-8",
       chevronSize: "h-3 w-3",
       iconOnlyWidth: "32px",
-      flagSize: "w-4 h-3",
     },
     md: {
       trigger: "px-4 py-2 text-sm",
       option: "px-4 py-2 text-sm",
-      icon: "h-4 w-4",
       iconOnlySize: "w-10 h-10",
       chevronSize: "h-4 w-4",
       iconOnlyWidth: "40px",
-      flagSize: "w-5 h-3.5",
     },
     lg: {
       trigger: "px-5 py-2.5 text-base",
       option: "px-5 py-2.5 text-base",
-      icon: "h-5 w-5",
       iconOnlySize: "w-12 h-12",
       chevronSize: "h-5 w-5",
       iconOnlyWidth: "48px",
-      flagSize: "w-6 h-4.5",
     },
   };
 
@@ -619,33 +613,6 @@ export const LanguageChanger: React.FC<LanguageChangerProps> = ({
       return "bottom-full mb-1.5";
     }
     return "top-full mt-1.5";
-  };
-
-  // Render flag icon helper
-  const renderFlagIcon = (langCode: string, sizeClass: string) => {
-    const flagUrl = getFlagUrl(langCode);
-    return (
-      <img
-        src={flagUrl}
-        alt={`${langCode} flag`}
-        className={`flex-shrink-0 object-cover rounded-sm ${sizeClass}`}
-        style={{
-          width: size === "sm" ? "16px" : size === "lg" ? "24px" : "20px",
-          height: size === "sm" ? "12px" : size === "lg" ? "18px" : "15px",
-          minWidth: size === "sm" ? "16px" : size === "lg" ? "24px" : "20px",
-          minHeight: size === "sm" ? "12px" : size === "lg" ? "18px" : "15px",
-        }}
-        onError={(e) => {
-          e.currentTarget.style.display = "none";
-          const fallback = document.createElement("span");
-          fallback.className =
-            "text-xs font-mono text-[var(--color-text-tertiary)]";
-          fallback.textContent = langCode.toUpperCase();
-          e.currentTarget.parentNode?.appendChild(fallback);
-        }}
-        loading="lazy"
-      />
-    );
   };
 
   // Icon-only mode
@@ -678,7 +645,9 @@ export const LanguageChanger: React.FC<LanguageChangerProps> = ({
           aria-haspopup="listbox"
           aria-label={`Current language: ${currentOption?.label || "Language"}`}
         >
-          {currentOption?.icon || renderFlagIcon(currentLang, "w-4 h-3")}
+          {currentOption?.icon || (
+            <FlagIcon code={currentLang} px={flagPx[size]} />
+          )}
         </button>
 
         <div
@@ -736,14 +705,15 @@ export const LanguageChanger: React.FC<LanguageChangerProps> = ({
                   <img
                     src={lang.icon}
                     alt={`${lang.value} flag`}
-                    className="flex-shrink-0 object-cover rounded-sm w-4 h-3"
+                    className="flex-shrink-0 rounded-full object-cover"
+                    style={{ width: flagPx[size], height: flagPx[size] }}
                     onError={(e) => {
                       e.currentTarget.style.display = "none";
                     }}
                     loading="lazy"
                   />
                 ) : (
-                  lang.icon || renderFlagIcon(lang.value, "w-4 h-3")
+                  lang.icon
                 )}
               </button>
             );
@@ -779,7 +749,9 @@ export const LanguageChanger: React.FC<LanguageChangerProps> = ({
         aria-haspopup="listbox"
       >
         <span className="flex items-center gap-2 flex-1 min-w-0">
-          {currentOption?.icon || renderFlagIcon(currentLang, "w-4 h-3")}
+          {currentOption?.icon || (
+            <FlagIcon code={currentLang} px={flagPx[size]} />
+          )}
           <span className="font-mono tracking-wide truncate">
             {currentOption?.label || "Language"}
           </span>
@@ -787,7 +759,7 @@ export const LanguageChanger: React.FC<LanguageChangerProps> = ({
 
         <svg
           className={`
-          flex-shrink-0 ml-2
+          flex-shrink-0 ms-2
           transition-transform duration-[var(--transition-med)] ease-[var(--ease-in-out)]
           ${isOpen ? "rotate-180" : "rotate-0"}
           ${sizeStyles[size].chevronSize}
@@ -809,13 +781,13 @@ export const LanguageChanger: React.FC<LanguageChangerProps> = ({
       <div
         className={`
         absolute z-50
-        left-1/2 -translate-x-1/2
+        start-0
         ${getPlacementClasses()}
         pointer-events-none
       `}
         style={{
-          width: menuWidth,
-          minWidth: menuWidth,
+          width: fixedWidth ? "100%" : "max-content",
+          minWidth: fixedWidth ? undefined : "max(100%, 140px)",
           top: openUpward ? "auto" : "100%",
           bottom: openUpward ? "100%" : "auto",
           marginTop: openUpward ? "0" : "6px",
@@ -847,7 +819,7 @@ export const LanguageChanger: React.FC<LanguageChangerProps> = ({
                 type="button"
                 onClick={() => handleSelect(lang.value)}
                 className={`
-                w-full flex items-center gap-2 text-left
+                w-full flex items-center gap-2 text-start
                 ${sizeStyles[size].option}
                 ${
                   isActive
@@ -863,19 +835,20 @@ export const LanguageChanger: React.FC<LanguageChangerProps> = ({
                   <img
                     src={lang.icon}
                     alt={`${lang.value} flag`}
-                    className="flex-shrink-0 object-cover rounded-sm w-4 h-3"
+                    className="flex-shrink-0 rounded-full object-cover"
+                    style={{ width: flagPx[size], height: flagPx[size] }}
                     onError={(e) => {
                       e.currentTarget.style.display = "none";
                     }}
                     loading="lazy"
                   />
                 ) : (
-                  lang.icon || renderFlagIcon(lang.value, "w-4 h-3")
+                  lang.icon
                 )}
                 <span className="truncate">{lang.label}</span>
                 {isActive && (
                   <svg
-                    className="ml-auto h-4 w-4 flex-shrink-0 text-[var(--color-primary)]"
+                    className="ms-auto h-4 w-4 flex-shrink-0 text-[var(--color-primary)]"
                     fill="none"
                     viewBox="0 0 24 24"
                     stroke="currentColor"

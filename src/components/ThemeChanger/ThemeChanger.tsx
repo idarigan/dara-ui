@@ -333,7 +333,7 @@ const renderIcon = (icon: React.ReactNode, px: number) => (
  * - Controlled or uncontrolled modes
  * - Persists theme preference in localStorage
  * - Size variants (sm, md, lg)
- * - Dropdown is always centered under the trigger
+ * - Menu is anchored to the start edge of the trigger and mirrors in RTL
  * - Menu width matches the button when iconOnly or fixedWidth is used
  */
 export const ThemeChanger: React.FC<ThemeChangerProps> = ({
@@ -576,7 +576,7 @@ export const ThemeChanger: React.FC<ThemeChangerProps> = ({
 
         <svg
           className={`
-          flex-shrink-0 ml-2
+          flex-shrink-0 ms-2
           transition-transform duration-[var(--transition-med)] ease-[var(--ease-in-out)]
           ${isOpen ? "rotate-180" : "rotate-0"}
           ${sizeStyles[size].chevronSize}
@@ -596,10 +596,10 @@ export const ThemeChanger: React.FC<ThemeChangerProps> = ({
 
       {/* Dropdown Menu */}
       <div
-        className="absolute z-50 left-1/2 -translate-x-1/2 pointer-events-none"
+        className="absolute z-50 start-0 pointer-events-none"
         style={{
-          width: menuWidth,
-          minWidth: menuWidth,
+          width: fixedWidth ? "100%" : "max-content",
+          minWidth: fixedWidth ? undefined : "max(100%, 140px)",
           top: openUpward ? "auto" : "100%",
           bottom: openUpward ? "100%" : "auto",
           marginTop: openUpward ? "0" : "6px",
@@ -631,7 +631,7 @@ export const ThemeChanger: React.FC<ThemeChangerProps> = ({
                 type="button"
                 onClick={() => handleSelect(theme.value)}
                 className={`
-                w-full flex items-center gap-2 text-left
+                w-full flex items-center gap-2 text-start
                 ${sizeStyles[size].option}
                 ${
                   isActive
@@ -647,7 +647,7 @@ export const ThemeChanger: React.FC<ThemeChangerProps> = ({
                 <span className="truncate">{theme.label}</span>
                 {isActive && (
                   <svg
-                    className="ml-auto h-4 w-4 flex-shrink-0 text-[var(--color-primary)]"
+                    className="ms-auto h-4 w-4 flex-shrink-0 text-[var(--color-primary)]"
                     fill="none"
                     viewBox="0 0 24 24"
                     stroke="currentColor"
