@@ -15,6 +15,9 @@ export type { BadgeProps } from "./components/Badge/Badge";
 export { Input } from "./components/Input/Input";
 export type { InputProps } from "./components/Input/Input";
 
+export { Textarea } from "./components/Textarea/Textarea";
+export type { TextareaProps } from "./components/Textarea/Textarea";
+
 export { Card } from "./components/Card/Card";
 export type { CardProps } from "./components/Card/Card";
 
@@ -35,6 +38,9 @@ export type {
 
 export { Modal } from "./components/Modal/Modal";
 export type { ModalProps } from "./components/Modal/Modal";
+
+export { Tag } from "./components/Tag/Tag";
+export type { TagProps, TagVariant } from "./components/Tag/Tag";
 
 // ----- Form Components -----
 export { Checkbox } from "./components/Checkbox/Checkbox";
@@ -76,6 +82,15 @@ export type {
 export { BackToTop } from "./components/BackToTop/BackToTop";
 export type { BackToTopProps } from "./components/BackToTop/BackToTop";
 
+export { Breadcrumbs } from "./components/Breadcrumbs/Breadcrumbs";
+export type {
+  BreadcrumbsProps,
+  BreadcrumbItem,
+} from "./components/Breadcrumbs/Breadcrumbs";
+
+export { Pagination } from "./components/Pagination/Pagination";
+export type { PaginationProps } from "./components/Pagination/Pagination";
+
 // ----- Toast -----
 export {
   Toast,
@@ -106,6 +121,32 @@ export type { ProductCardProps } from "./components/ProductCard/ProductCard";
 
 export { BlogCard } from "./components/BlogCard/BlogCard";
 export type { BlogCardProps } from "./components/BlogCard/BlogCard";
+
+// ----- Article Components -----
+export { Prose } from "./components/Prose";
+export type { ProseProps } from "./components/Prose";
+
+export { CodeBlock } from "./components/CodeBlock";
+export type { CodeBlockProps } from "./components/CodeBlock";
+
+export { Callout, Blockquote } from "./components/Callout";
+export type { CalloutProps, BlockquoteProps } from "./components/Callout";
+
+export { PostHeader } from "./components/PostHeader";
+export type {
+  PostHeaderProps,
+  PostHeaderAuthor,
+  PostHeaderTag,
+} from "./components/PostHeader";
+
+export { ReadingProgress } from "./components/ReadingProgress";
+export type { ReadingProgressProps } from "./components/ReadingProgress";
+
+export { TableOfContents } from "./components/TableOfContents";
+export type {
+  TableOfContentsProps,
+  TocItem,
+} from "./components/TableOfContents";
 
 // ----- Theme & Language Changers -----
 export {
@@ -232,7 +273,7 @@ export { applyDefaultFavicon } from "./components/shared/defaultFavicon";
 applyDefaultFavicon();
 
 // ----- Metadata -----
-export const version = "0.6.0";
+export const version = "0.8.0";
 
 // ----- Deafult Icons -----
 export * from "./components/Icons";
