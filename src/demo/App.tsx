@@ -31,9 +31,11 @@ import {
 import type { LanguageOption, NavLink } from "../index";
 import { DocsLink } from "./DocsLink";
 import { DocsNav } from "./DocsNav";
+import { blogTranslations } from "./blogTranslations";
 import { demoTranslations } from "./demoTranslations";
 import { useActiveSection } from "./useActiveSection";
 import { ActionsSection } from "./sections/ActionsSection";
+import { BlogSection } from "./sections/BlogSection";
 import { CardsSection } from "./sections/CardsSection";
 import { DisplaySection } from "./sections/DisplaySection";
 import { FeedbackSection } from "./sections/FeedbackSection";
@@ -50,6 +52,7 @@ const sectionIds = [
   "display",
   "feedback",
   "cards",
+  "blog",
   "layout",
 ] as const;
 
@@ -89,10 +92,28 @@ const brand = (
 // TRANSLATIONS
 // ============================================
 
+type DemoBranch = { demo: Record<string, unknown> };
+
+const mergeLanguage = (
+  library: object,
+  demo: DemoBranch,
+  blog: DemoBranch,
+) => ({
+  ...library,
+  demo: {
+    ...demo.demo,
+    ...blog.demo,
+    sections: {
+      ...(demo.demo.sections as object),
+      ...(blog.demo.sections as object),
+    },
+  },
+});
+
 const appTranslations = {
-  en: { ...translations.en, ...demoTranslations.en },
-  fa: { ...translations.fa, ...demoTranslations.fa },
-  fr: { ...translations.fr, ...demoTranslations.fr },
+  en: mergeLanguage(translations.en, demoTranslations.en, blogTranslations.en),
+  fa: mergeLanguage(translations.fa, demoTranslations.fa, blogTranslations.fa),
+  fr: mergeLanguage(translations.fr, demoTranslations.fr, blogTranslations.fr),
 };
 
 // ============================================
@@ -380,6 +401,7 @@ function Shell() {
             <DisplaySection />
             <FeedbackSection />
             <CardsSection />
+            <BlogSection />
             <LayoutSection />
           </div>
         </div>
