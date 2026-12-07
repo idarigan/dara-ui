@@ -78,4 +78,44 @@ export const fr = {
     disabledTooltip: "Cette infobulle est désactivée",
     noArrow: "Pas de flèche sur cette infobulle",
   },
+  code: {
+    copy: "Copier",
+    copied: "Copié",
+    copyAria: "Copier le code",
+  },
+  callout: {
+    info: "Info",
+    tip: "Astuce",
+    warning: "Attention",
+    danger: "Danger",
+  },
+  tag: {
+    remove: "Retirer",
+  },
+  pagination: {
+    label: "Pagination",
+    previous: "Précédent",
+    next: "Suivant",
+    first: "Première page",
+    last: "Dernière page",
+    page: "Page {{page}}",
+    pageOf: "Page {{page}} sur {{total}}",
+    loadMore: "Charger plus",
+    loading: "Chargement...",
+    showing: "{{loaded}} sur {{total}} affichés",
+  },
+  breadcrumbs: {
+    label: "Fil d'Ariane",
+    expand: "Afficher les pages masquées",
+  },
+  readingProgress: {
+    label: "Progression de lecture",
+  },
+  toc: {
+    title: "Sur cette page",
+  },
+  post: {
+    views: "{{count}} vues",
+    updated: "Mis à jour",
+  },
 };

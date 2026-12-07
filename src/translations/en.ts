@@ -78,4 +78,44 @@ export const en = {
     disabledTooltip: "This tooltip is disabled",
     noArrow: "No arrow on this tooltip",
   },
+  code: {
+    copy: "Copy",
+    copied: "Copied",
+    copyAria: "Copy code",
+  },
+  callout: {
+    info: "Info",
+    tip: "Tip",
+    warning: "Warning",
+    danger: "Danger",
+  },
+  tag: {
+    remove: "Remove",
+  },
+  pagination: {
+    label: "Pagination",
+    previous: "Previous",
+    next: "Next",
+    first: "First page",
+    last: "Last page",
+    page: "Page {{page}}",
+    pageOf: "Page {{page}} of {{total}}",
+    loadMore: "Load more",
+    loading: "Loading...",
+    showing: "Showing {{loaded}} of {{total}}",
+  },
+  breadcrumbs: {
+    label: "Breadcrumb",
+    expand: "Show hidden pages",
+  },
+  readingProgress: {
+    label: "Reading progress",
+  },
+  toc: {
+    title: "On this page",
+  },
+  post: {
+    views: "{{count}} views",
+    updated: "Updated",
+  },
 };

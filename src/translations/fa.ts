@@ -79,4 +79,44 @@ export const fa = {
     disabledTooltip: "این راهنما غیرفعال است",
     noArrow: "این راهنما پیکان ندارد",
   },
+  code: {
+    copy: "کپی",
+    copied: "کپی شد",
+    copyAria: "کپی کد",
+  },
+  callout: {
+    info: "اطلاعات",
+    tip: "نکته",
+    warning: "هشدار",
+    danger: "خطر",
+  },
+  tag: {
+    remove: "حذف",
+  },
+  pagination: {
+    label: "صفحه‌بندی",
+    previous: "قبلی",
+    next: "بعدی",
+    first: "صفحه‌ی اول",
+    last: "صفحه‌ی آخر",
+    page: "صفحه {{page}}",
+    pageOf: "صفحه {{page}} از {{total}}",
+    loadMore: "بارگذاری بیشتر",
+    loading: "در حال بارگذاری...",
+    showing: "نمایش {{loaded}} از {{total}}",
+  },
+  breadcrumbs: {
+    label: "مسیر صفحه",
+    expand: "نمایش صفحه‌های پنهان",
+  },
+  readingProgress: {
+    label: "پیشرفت مطالعه",
+  },
+  toc: {
+    title: "در این صفحه",
+  },
+  post: {
+    views: "{{count}} بازدید",
+    updated: "به‌روزرسانی",
+  },
 };
