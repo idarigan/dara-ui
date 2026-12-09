@@ -25,7 +25,7 @@ export interface ModalProps {
    * Modal size
    * @default "md"
    */
-  size?: "sm" | "md" | "lg" | "xl";
+  size?: "sm" | "md" | "lg" | "xl" | "full";
   /**
    * Close on backdrop click
    * @default true
@@ -52,6 +52,30 @@ export interface ModalProps {
    * Additional className for modal content
    */
   className?: string;
+  /**
+   * Remove the padding, header and footer so the content fills the surface
+   * @default false
+   */
+  bare?: boolean;
+  /**
+   * Vertical position of the modal
+   * @default "center"
+   */
+  placement?: "center" | "top";
+  /**
+   * Show the close button
+   * @default true
+   */
+  showClose?: boolean;
+  /**
+   * Accessible name when there is no title
+   */
+  ariaLabel?: string;
+  /**
+   * Accessible label of the close button
+   * @default "Close modal"
+   */
+  closeLabel?: string;
 }
 
 /**
@@ -79,6 +103,11 @@ export const Modal: React.FC<ModalProps> = ({
   cancelText,
   onConfirm,
   className = "",
+  bare = false,
+  placement = "center",
+  showClose = true,
+  ariaLabel,
+  closeLabel = "Close modal",
 }) => {
   const modalRef = useRef<HTMLDivElement>(null);
   const previousFocusRef = useRef<HTMLElement | null>(null);
@@ -92,6 +121,7 @@ export const Modal: React.FC<ModalProps> = ({
     md: "max-w-md",
     lg: "max-w-lg",
     xl: "max-w-xl",
+    full: "max-w-6xl",
   };
 
   // Handle open/close animation
@@ -189,7 +219,8 @@ export const Modal: React.FC<ModalProps> = ({
       ref={modalRef}
       className={`
         fixed inset-0 z-[10001]
-        flex items-center justify-center
+        flex justify-center
+        ${placement === "top" ? "items-start pt-[12vh]" : "items-center"}
         bg-[var(--color-bg-primary)]/60 backdrop-blur-[6px]
         transition-all duration-300 ease-[var(--ease-in-out,cubic-bezier(0.4,0,0.2,1))]
         ${visible ? "opacity-100 pointer-events-auto" : "opacity-0 pointer-events-none"}
@@ -198,11 +229,13 @@ export const Modal: React.FC<ModalProps> = ({
       role="dialog"
       aria-modal="true"
       aria-labelledby={title ? "modal-title" : undefined}
+      aria-label={!title ? ariaLabel : undefined}
       tabIndex={-1}
     >
       <div
         className={`
-          glass-heavy p-8
+          glass-heavy
+          ${bare ? "relative max-h-[88vh] overflow-hidden" : "p-8"}
           w-[90%] ${sizeStyles[size]}
           transition-all duration-300 ease-[var(--ease-in-out,cubic-bezier(0.4,0,0.2,1))]
           ${visible ? "scale-100 opacity-100" : "scale-90 opacity-0"}
@@ -210,46 +243,66 @@ export const Modal: React.FC<ModalProps> = ({
         `}
         onClick={(e) => e.stopPropagation()}
       >
-        {/* Header */}
-        <div className="flex items-center justify-between mb-6">
-          {title && (
-            <h3
-              id="modal-title"
-              className="font-heading text-xl font-bold text-[var(--color-text-primary)] flex items-center gap-2"
-            >
-              <FolderIcon className="h-5 w-5 flex-shrink-0 text-[var(--color-primary)]" />
-              {title}
-            </h3>
-          )}
-          <button
-            onClick={onClose}
-            className="text-[var(--color-text-tertiary)] hover:text-[var(--color-text-primary)] text-2xl leading-none transition-colors duration-180"
-            aria-label="Close modal"
-            title="Close"
-          >
-            &times;
-          </button>
-        </div>
-
-        {/* Body */}
-        <div className="text-[var(--color-text-secondary)] mb-4 font-sans text-sm leading-relaxed">
-          {children}
-        </div>
-
-        {/* Footer - using Button component */}
-        {(confirmText || cancelText) && (
-          <div className="flex gap-3 mt-6 [&_button:focus-visible]:outline-none [&_button:focus-visible]:shadow-[0_0_0_4px_color-mix(in_srgb,var(--color-primary)_22%,transparent)]">
-            {confirmText && (
-              <Button variant="primary" onClick={handleConfirm}>
-                {confirmText}
-              </Button>
+        {bare ? (
+          <>
+            {showClose && (
+              <button
+                onClick={onClose}
+                className="absolute end-3 top-3 z-10 flex h-9 w-9 items-center justify-center rounded-full border border-[var(--glass-border-strong)] bg-[var(--color-bg-elevated)]/70 text-xl leading-none text-[var(--color-text-secondary)] backdrop-blur transition-colors duration-180 hover:text-[var(--color-text-primary)]"
+                aria-label={closeLabel}
+                title={closeLabel}
+              >
+                &times;
+              </button>
             )}
-            {cancelText && (
-              <Button variant="glass" onClick={onClose}>
-                {cancelText}
-              </Button>
+            {children}
+          </>
+        ) : (
+          <>
+            {/* Header */}
+            <div className="flex items-center justify-between mb-6">
+              {title && (
+                <h3
+                  id="modal-title"
+                  className="font-heading text-xl font-bold text-[var(--color-text-primary)] flex items-center gap-2"
+                >
+                  <FolderIcon className="h-5 w-5 flex-shrink-0 text-[var(--color-primary)]" />
+                  {title}
+                </h3>
+              )}
+              {showClose && (
+                <button
+                  onClick={onClose}
+                  className="text-[var(--color-text-tertiary)] hover:text-[var(--color-text-primary)] text-2xl leading-none transition-colors duration-180"
+                  aria-label={closeLabel}
+                  title="Close"
+                >
+                  &times;
+                </button>
+              )}
+            </div>
+
+            {/* Body */}
+            <div className="text-[var(--color-text-secondary)] mb-4 font-sans text-sm leading-relaxed">
+              {children}
+            </div>
+
+            {/* Footer - using Button component */}
+            {(confirmText || cancelText) && (
+              <div className="flex gap-3 mt-6 [&_button:focus-visible]:outline-none [&_button:focus-visible]:shadow-[0_0_0_4px_color-mix(in_srgb,var(--color-primary)_22%,transparent)]">
+                {confirmText && (
+                  <Button variant="primary" onClick={handleConfirm}>
+                    {confirmText}
+                  </Button>
+                )}
+                {cancelText && (
+                  <Button variant="glass" onClick={onClose}>
+                    {cancelText}
+                  </Button>
+                )}
+              </div>
             )}
-          </div>
+          </>
         )}
       </div>
     </div>,

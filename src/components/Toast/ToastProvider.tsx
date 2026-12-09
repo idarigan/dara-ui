@@ -196,4 +196,10 @@ export const useToast = (): ToastContextValue => {
   return context;
 };
 
+/**
+ * useOptionalToast hook - same as useToast but returns undefined without a provider
+ */
+export const useOptionalToast = (): ToastContextValue | undefined =>
+  useContext(ToastContext);
+
 export default useToast;
