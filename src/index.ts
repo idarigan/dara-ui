@@ -9,6 +9,9 @@ import { applyDefaultFavicon } from "./components/shared/defaultFavicon";
 export { Button } from "./components/Button/Button";
 export type { ButtonProps } from "./components/Button/Button";
 
+export { IconButton, Toggle } from "./components/IconButton";
+export type { IconButtonProps, IconButtonColor } from "./components/IconButton";
+
 export { Badge } from "./components/Badge/Badge";
 export type { BadgeProps } from "./components/Badge/Badge";
 
@@ -41,6 +44,17 @@ export type { ModalProps } from "./components/Modal/Modal";
 
 export { Tag } from "./components/Tag/Tag";
 export type { TagProps, TagVariant } from "./components/Tag/Tag";
+
+export { Divider, Separator } from "./components/Divider";
+export type { DividerProps } from "./components/Divider";
+
+export { Table } from "./components/Table";
+export type {
+  TableProps,
+  TableColumn,
+  TableSort,
+  SortDirection,
+} from "./components/Table";
 
 // ----- Form Components -----
 export { Checkbox } from "./components/Checkbox/Checkbox";
@@ -91,12 +105,20 @@ export type {
 export { Pagination } from "./components/Pagination/Pagination";
 export type { PaginationProps } from "./components/Pagination/Pagination";
 
+export { SearchDialog, SearchTrigger } from "./components/SearchDialog";
+export type {
+  SearchDialogProps,
+  SearchItem,
+  SearchTriggerProps,
+} from "./components/SearchDialog";
+
 // ----- Toast -----
 export {
   Toast,
   ToastContainer,
   ToastProvider,
   useToast,
+  useOptionalToast,
 } from "./components/Toast";
 export type { ToastProps, ToastType, ToastOptions } from "./components/Toast";
 
@@ -114,6 +136,26 @@ export type {
 // ----- Progress -----
 export { Progress } from "./components/Progress/Progress";
 export type { ProgressProps } from "./components/Progress/Progress";
+
+// ----- Loading & Empty States -----
+export {
+  Skeleton,
+  SkeletonText,
+  SkeletonCard,
+  SkeletonArticle,
+} from "./components/Skeleton";
+export type {
+  SkeletonProps,
+  SkeletonTextProps,
+  SkeletonCardProps,
+  SkeletonArticleProps,
+} from "./components/Skeleton";
+
+export { EmptyState } from "./components/EmptyState";
+export type {
+  EmptyStateProps,
+  EmptyStateVariant,
+} from "./components/EmptyState";
 
 // ----- Product & Blog Cards -----
 export { ProductCard } from "./components/ProductCard/ProductCard";
@@ -147,6 +189,44 @@ export type {
   TableOfContentsProps,
   TocItem,
 } from "./components/TableOfContents";
+
+export { ImageZoom } from "./components/ImageZoom";
+export type { ImageZoomProps } from "./components/ImageZoom";
+
+export { ReaderControls } from "./components/ReaderControls";
+export type {
+  ReaderControlsProps,
+  ReaderSettings,
+  ReaderWidth,
+} from "./components/ReaderControls";
+
+// ----- Engagement Components -----
+export { AuthorCard } from "./components/AuthorCard";
+export type { AuthorCardProps, AuthorLink } from "./components/AuthorCard";
+
+export { ShareBar } from "./components/ShareBar";
+export type { ShareBarProps, SharePlatform } from "./components/ShareBar";
+
+export { PostNav } from "./components/PostNav";
+export type { PostNavProps, PostNavLink } from "./components/PostNav";
+
+export { Comments } from "./components/Comments";
+export type {
+  CommentsProps,
+  CommentData,
+  CommentAuthor,
+  CommentSubmit,
+} from "./components/Comments";
+
+export { NewsletterCTA } from "./components/NewsletterCTA";
+export type { NewsletterCTAProps } from "./components/NewsletterCTA";
+
+export { ReactionBar } from "./components/ReactionBar";
+export type {
+  ReactionBarProps,
+  Reaction,
+  ReactionOption,
+} from "./components/ReactionBar";
 
 // ----- Theme & Language Changers -----
 export {
@@ -273,7 +353,7 @@ export { applyDefaultFavicon } from "./components/shared/defaultFavicon";
 applyDefaultFavicon();
 
 // ----- Metadata -----
-export const version = "0.8.0";
+export const version = "0.6.0";
 
 // ----- Deafult Icons -----
 export * from "./components/Icons";
