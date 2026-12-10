@@ -1,79 +1,36 @@
 import { useMemo, useState } from "react";
 import {
-  AuroraBlobs,
   BackToTop,
-  CustomCursor,
-  Dropdown,
+  EmptyState,
   Footer,
-  GlowBackdrop,
-  GradientRing,
-  Globe,
   I18nProvider,
   LanguageChanger,
-  Matrix,
   Navbar,
   NoiseOverlay,
   PageLoaderProvider,
-  Particles,
-  Rain,
-  Range,
   SearchDialog,
   SearchTrigger,
   SocialMedia,
-  Switch,
-  Tetris,
   ThemeChanger,
   ThemeProvider,
   ToastProvider,
-  Topography,
   translations,
   useI18n,
-  version,
 } from "../index";
 import type { LanguageOption, NavLink, SearchItem } from "../index";
-import { DocsLink } from "./DocsLink";
-import { DocsNav } from "./DocsNav";
+import { BackgroundLayer, BackgroundProvider } from "./background";
 import { blogTranslations } from "./blogTranslations";
 import { demoTranslations } from "./demoTranslations";
+import { DocsLayout } from "./DocsLayout";
 import { engagementTranslations } from "./engagementTranslations";
-import { useActiveSection } from "./useActiveSection";
-import { ActionsSection } from "./sections/ActionsSection";
-import { BlogSection } from "./sections/BlogSection";
-import { CardsSection } from "./sections/CardsSection";
-import { DisplaySection } from "./sections/DisplaySection";
-import { EngagementSection } from "./sections/EngagementSection";
-import { FeedbackSection } from "./sections/FeedbackSection";
-import { FormsSection } from "./sections/FormsSection";
-import { LayoutSection } from "./sections/LayoutSection";
+import { HomePage } from "./pages/HomePage";
+import { hrefFor, navigate, useLinkInterceptor, useRoute } from "./router";
+import { findPage, firstPage, pageGroups, pages, pageText } from "./routes";
+import { siteTranslations } from "./siteTranslations";
 
 // ============================================
 // NAVIGATION
 // ============================================
-
-const sectionIds = [
-  "actions",
-  "forms",
-  "display",
-  "feedback",
-  "cards",
-  "blog",
-  "engagement",
-  "layout",
-] as const;
-
-const backgroundValues = [
-  "topography",
-  "particles",
-  "rain",
-  "tetris",
-  "matrix",
-  "globe",
-  "aurora",
-  "glow",
-  "none",
-] as const;
-
-const soundBackgrounds = ["rain", "tetris", "matrix", "globe"];
 
 const STORYBOOK_URL = import.meta.env.DEV
   ? "http://localhost:6006"
@@ -120,18 +77,21 @@ const appTranslations = {
     demoTranslations.en,
     blogTranslations.en,
     engagementTranslations.en,
+    siteTranslations.en,
   ),
   fa: mergeLanguage(
     translations.fa,
     demoTranslations.fa,
     blogTranslations.fa,
     engagementTranslations.fa,
+    siteTranslations.fa,
   ),
   fr: mergeLanguage(
     translations.fr,
     demoTranslations.fr,
     blogTranslations.fr,
     engagementTranslations.fr,
+    siteTranslations.fr,
   ),
 };
 
@@ -146,163 +106,77 @@ const languages: LanguageOption[] = [
 ];
 
 // ============================================
-// BACKGROUND MAPPING
-// ============================================
-
-const toLineCount = (density: number) => Math.round(6 + (density / 100) * 34);
-
-const toParticleCount = (density: number) => Math.round(200 + density * 5);
-
-const toRainCount = (density: number) => Math.round(60 + density * 7);
-
-const toTetrisCount = (density: number) => Math.round(8 + density * 0.4);
-
-const toMatrixDensity = (density: number) => 0.15 + density * 0.008;
-
-const toGlobeCount = (density: number) => Math.round(3200 + density * 60);
-
-const toAuroraSizes = (density: number): [number, number, number] => {
-  const scale = 0.6 + density * 0.012;
-  return [
-    Math.round(500 * scale),
-    Math.round(400 * scale),
-    Math.round(350 * scale),
-  ];
-};
-
-const toAuroraBlur = (value: number) => 80 + value;
-
-const toAuroraOpacity = (value: number) => Math.min(1, (value / 100) * 2.5);
-
-const toGlowIntensity = (density: number) => 0.1 + density * 0.005;
-
-const toBlur = (value: number) => Math.round(value * 0.2);
-
-// ============================================
 // SHELL
 // ============================================
 
 function Shell() {
   const { t } = useI18n();
-  const [background, setBackground] = useState("topography");
-  const [cursor, setCursor] = useState(true);
-  const [lightning, setLightning] = useState(false);
-  const [sound, setSound] = useState(false);
-  const [volume, setVolume] = useState(50);
-  const [opacity, setOpacity] = useState(30);
-  const [density, setDensity] = useState(25);
-  const [blur, setBlur] = useState(10);
+  const path = useRoute();
   const [searchOpen, setSearchOpen] = useState(false);
-  const activeSection = useActiveSection(sectionIds);
+  const page = findPage(path);
 
-  const hasSound = soundBackgrounds.includes(background);
-
-  const sections = useMemo(
-    () =>
-      sectionIds.map((id) => ({
-        id,
-        label: t(`demo.sections.${id}.title`),
-      })),
-    [t],
-  );
-
-  const backgrounds = useMemo(
-    () =>
-      backgroundValues.map((value) => ({
-        value,
-        label: t(`demo.backgrounds.${value}`),
-      })),
-    [t],
-  );
+  useLinkInterceptor();
 
   const navLinks: NavLink[] = useMemo(
-    () => sections.map((s) => ({ label: s.label, href: `#${s.id}` })),
-    [sections],
+    () =>
+      pageGroups.map((group) => ({
+        label: t(`demo.site.nav.${group === "guides" ? "docs" : group}`),
+        href: hrefFor(firstPage(group).path),
+        active: page?.group === group,
+      })),
+    [t, page],
   );
 
   const searchItems: SearchItem[] = useMemo(
     () =>
-      sections.map((s) => ({
-        id: s.id,
-        title: s.label,
-        description: t(`demo.sections.${s.id}.description`),
-        category: t("demo.engagement.search.categoryPages"),
-        href: `#${s.id}`,
+      pages.map((entry) => {
+        const text = pageText(t, entry);
+        return {
+          id: entry.path,
+          title: text.title,
+          description: text.description,
+          category: t(`demo.site.groups.${entry.group}`),
+          href: hrefFor(entry.path),
+        };
+      }),
+    [t],
+  );
+
+  const footerColumns = useMemo(
+    () => [
+      ...pageGroups.map((group) => ({
+        title: t(`demo.site.groups.${group}`),
+        links: pages
+          .filter((entry) => entry.group === group)
+          .map((entry) => ({
+            label: pageText(t, entry).title,
+            href: hrefFor(entry.path),
+          })),
       })),
-    [sections, t],
+      {
+        title: t("demo.footer.project"),
+        links: [
+          {
+            label: "GitHub",
+            href: "https://github.com/idarigan",
+            external: true,
+          },
+          {
+            label: "Storybook",
+            href: STORYBOOK_URL,
+            external: true,
+          },
+        ],
+      },
+    ],
+    [t],
   );
 
   return (
     <>
       {/* Effects */}
       <NoiseOverlay />
-      {background === "topography" && (
-        <Topography
-          opacity={opacity / 100}
-          lineCount={toLineCount(density)}
-          blur={toBlur(blur)}
-        />
-      )}
-      {background === "particles" && (
-        <Particles
-          opacity={opacity / 100}
-          count={toParticleCount(density)}
-          blur={toBlur(blur)}
-        />
-      )}
-      {background === "rain" && (
-        <Rain
-          opacity={opacity / 100}
-          count={toRainCount(density)}
-          blur={toBlur(blur)}
-          lightning={lightning}
-          sound={sound}
-          volume={volume / 100}
-        />
-      )}
-      {background === "tetris" && (
-        <Tetris
-          opacity={opacity / 100}
-          count={toTetrisCount(density)}
-          blur={toBlur(blur)}
-          sound={sound}
-          volume={volume / 100}
-        />
-      )}
-      {background === "matrix" && (
-        <Matrix
-          opacity={opacity / 100}
-          density={toMatrixDensity(density)}
-          blur={toBlur(blur)}
-          sound={sound}
-          volume={volume / 100}
-        />
-      )}
-      {background === "globe" && (
-        <Globe
-          opacity={opacity / 100}
-          count={toGlobeCount(density)}
-          blur={toBlur(blur)}
-          sound={sound}
-          volume={volume / 100}
-        />
-      )}
-      {background === "aurora" && (
-        <div style={{ opacity: toAuroraOpacity(opacity) }}>
-          <AuroraBlobs
-            sizes={toAuroraSizes(density)}
-            blur={toAuroraBlur(blur)}
-          />
-        </div>
-      )}
-      {background === "glow" && (
-        <GlowBackdrop
-          opacity={opacity / 100}
-          intensity={toGlowIntensity(density)}
-          blur={toBlur(blur)}
-        />
-      )}
-      {cursor && <CustomCursor />}
+      <BackgroundLayer />
 
       {/* Search */}
       <SearchDialog
@@ -310,13 +184,13 @@ function Shell() {
         onOpenChange={setSearchOpen}
         items={searchItems}
         recent={searchItems.slice(0, 4)}
+        navigate={navigate}
       />
 
       {/* Navbar */}
       <Navbar
         brand={brand}
         links={navLinks}
-        scrollSpy
         showSearch={false}
         showSecondaryNav
         secondaryLinks={secondaryLinks}
@@ -333,149 +207,23 @@ function Shell() {
         }
       />
 
-      <main className="relative z-10 mx-auto max-w-6xl overflow-x-clip px-4 pt-32 pb-24">
-        {/* Hero */}
-        <section className="relative mb-24 text-center">
-          <GradientRing />
-          <span className="section-label block mb-4">
-            {t("demo.hero.version", { version })}
-          </span>
-          <h1 className="font-heading text-6xl md:text-8xl font-bold mb-6 tracking-tight text-gradient-hero">
-            {t("demo.hero.title")}
-          </h1>
-          <p className="mx-auto mb-10 max-w-2xl text-lg md:text-xl leading-relaxed text-[var(--color-text-secondary)]">
-            {t("demo.hero.subtitle")}
-          </p>
-
-          <div className="glass mx-auto flex max-w-3xl flex-wrap items-end justify-center gap-6 p-5 hover:z-20 focus-within:z-20">
-            <Dropdown
-              label={t("demo.controls.background")}
-              options={backgrounds}
-              value={background}
-              onChange={setBackground}
-            />
-            <div className="hidden md:block">
-              <Switch
-                label={t("demo.controls.customCursor")}
-                checked={cursor}
-                onCheckedChange={setCursor}
-                glow
-              />
-            </div>
-            {background === "rain" && (
-              <Switch
-                label={t("demo.controls.lightning")}
-                checked={lightning}
-                onCheckedChange={setLightning}
-                glow
-              />
-            )}
-            {hasSound && (
-              <>
-                <Switch
-                  label={t("demo.controls.sound")}
-                  checked={sound}
-                  onCheckedChange={setSound}
-                  glow
-                />
-                {sound && (
-                  <Range
-                    label={t("demo.controls.volume")}
-                    value={volume}
-                    onChange={setVolume}
-                    min={0}
-                    max={100}
-                    color="accent"
-                    fullWidth={false}
-                    className="w-44"
-                  />
-                )}
-              </>
-            )}
-            {background !== "none" && (
-              <>
-                <Range
-                  label={t("demo.controls.opacity")}
-                  value={opacity}
-                  onChange={setOpacity}
-                  min={0}
-                  max={100}
-                  fullWidth={false}
-                  className="w-44"
-                />
-                <Range
-                  label={t("demo.controls.density")}
-                  value={density}
-                  onChange={setDensity}
-                  min={0}
-                  max={100}
-                  color="secondary"
-                  fullWidth={false}
-                  className="w-44"
-                />
-                <Range
-                  label={t("demo.controls.blur")}
-                  value={blur}
-                  onChange={setBlur}
-                  min={0}
-                  max={100}
-                  color="warning"
-                  fullWidth={false}
-                  className="w-44"
-                />
-              </>
-            )}
+      <main className="relative z-10 overflow-x-clip">
+        {path === "" ? (
+          <HomePage />
+        ) : page ? (
+          <DocsLayout page={page} />
+        ) : (
+          <div className="mx-auto max-w-3xl px-4 pt-24">
+            <EmptyState variant="notFound" fullPage homeHref={hrefFor("")} />
           </div>
-        </section>
-
-        {/* Docs */}
-        <div className="lg:grid lg:grid-cols-[13rem_minmax(0,1fr)] lg:gap-12">
-          <aside className="hidden lg:block">
-            <DocsNav
-              items={sections}
-              activeId={activeSection}
-              label={t("demo.navLabel")}
-            />
-          </aside>
-
-          <div className="min-w-0">
-            <ActionsSection />
-            <FormsSection />
-            <DisplaySection />
-            <FeedbackSection />
-            <CardsSection />
-            <BlogSection />
-            <EngagementSection />
-            <LayoutSection />
-          </div>
-        </div>
+        )}
       </main>
 
       {/* Footer */}
       <Footer
         brand={brand}
         tagline={t("demo.hero.subtitle")}
-        columns={[
-          {
-            title: t("demo.footer.components"),
-            links: sections.map((s) => ({ label: s.label, href: `#${s.id}` })),
-          },
-          {
-            title: t("demo.footer.project"),
-            links: [
-              {
-                label: "GitHub",
-                href: "https://github.com/idarigan",
-                external: true,
-              },
-              {
-                label: "Storybook",
-                href: STORYBOOK_URL,
-                external: true,
-              },
-            ],
-          },
-        ]}
+        columns={footerColumns}
         bottomBar={<>{t("demo.footer.rights")}</>}
       />
 
@@ -489,7 +237,6 @@ function Shell() {
         size="md"
       />
 
-      <DocsLink href={STORYBOOK_URL} />
       <BackToTop label={t("demo.backToTop")} />
     </>
   );
@@ -508,9 +255,11 @@ function App() {
         defaultLanguage="fa"
       >
         <ThemeProvider defaultTheme="nightfall">
-          <PageLoaderProvider>
-            <Shell />
-          </PageLoaderProvider>
+          <BackgroundProvider>
+            <PageLoaderProvider>
+              <Shell />
+            </PageLoaderProvider>
+          </BackgroundProvider>
         </ThemeProvider>
       </I18nProvider>
     </ToastProvider>

@@ -1,4 +1,16 @@
 import React from "react";
+import { CodeBlock } from "../index";
+
+// ============================================
+// HELPERS
+// ============================================
+
+export const slugify = (text: string) =>
+  text
+    .trim()
+    .toLowerCase()
+    .replace(/[^\p{L}\p{N}]+/gu, "-")
+    .replace(/^-+|-+$/g, "") || "section";
 
 // ============================================
 // SECTION
@@ -17,19 +29,29 @@ export const Section: React.FC<SectionProps> = ({
   description,
   children,
 }) => (
-  <section id={id} className="scroll-mt-28 mb-20">
-    <header className="mb-8">
-      <h2 className="font-heading text-3xl font-bold text-gradient-primary">
+  <section id={id}>
+    <header className="mb-10">
+      <h1 className="font-heading text-4xl md:text-5xl font-bold tracking-tight text-gradient-primary">
         {title}
-      </h2>
+      </h1>
       {description && (
-        <p className="mt-2 max-w-2xl text-[var(--color-text-secondary)]">
+        <p className="mt-3 max-w-2xl text-lg leading-relaxed text-[var(--color-text-secondary)]">
           {description}
         </p>
       )}
     </header>
-    <div className="flex flex-col gap-6">{children}</div>
+    <div className="flex flex-col gap-8">{children}</div>
   </section>
+);
+
+// ============================================
+// HEADING
+// ============================================
+
+export const DocHeading: React.FC<{ children: string }> = ({ children }) => (
+  <h2 id={slugify(children)} data-toc-heading className="scroll-mt-28">
+    {children}
+  </h2>
 );
 
 // ============================================
@@ -51,9 +73,13 @@ export const Preview: React.FC<PreviewProps> = ({
 }) => (
   <div className="glass focus-within:z-20">
     <div className="px-5 py-3 border-b border-[var(--color-border-secondary)]">
-      <h3 className="font-heading text-sm font-semibold text-[var(--color-text-primary)]">
+      <h2
+        id={slugify(title)}
+        data-toc-heading
+        className="scroll-mt-28 font-heading text-sm font-semibold text-[var(--color-text-primary)]"
+      >
         {title}
-      </h3>
+      </h2>
     </div>
 
     <div
@@ -67,12 +93,9 @@ export const Preview: React.FC<PreviewProps> = ({
     </div>
 
     {code && (
-      <pre
-        className="code-block m-0 overflow-x-auto rounded-b-[var(--radius-standard)] border-t border-[var(--color-border-secondary)] !bg-[var(--color-bg-tertiary)]/60 p-4 text-xs"
-        dir="ltr"
-      >
-        <code className="code-block !bg-transparent !p-0">{code}</code>
-      </pre>
+      <div className="border-t border-[var(--color-border-secondary)] p-4">
+        <CodeBlock code={code} showLineNumbers={false} />
+      </div>
     )}
   </div>
 );
