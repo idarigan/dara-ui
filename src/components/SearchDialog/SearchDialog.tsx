@@ -5,10 +5,10 @@ import React, {
   useRef,
   useState,
 } from "react";
-import { IconButton } from "../IconButton/IconButton";
 import { SearchIcon } from "../Icons";
 import { useI18n } from "../LanguageChanger/LanguageChanger";
 import { Modal } from "../Modal/Modal";
+import { IconButton } from "../IconButton/IconButton";
 
 export interface SearchItem {
   /**
