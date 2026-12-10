@@ -19,11 +19,11 @@ export const blogTranslations = {
         header: {
           title: "Post header",
           overlay: "Overlay post header",
-          postTitle: "Building a glass interface for the digital archive",
+          postTitle: "Building a calm glass interface",
           excerpt:
             "A walk through the tokens, the blur and the glow that make a dark reading experience feel calm.",
           category: "Design",
-          author: "Dara Rahimi",
+          author: "Site editor",
           role: "Design lead",
           tagOne: "glass",
           tagTwo: "typography",
@@ -45,8 +45,8 @@ export const blogTranslations = {
           listTwo: "Logical spacing that mirrors in RTL",
           listThree: "Headings that leave room for a sticky navbar",
           caption: "A cover image inside the article",
-          quote: "The dark is not to be feared - it is to be archived.",
-          quoteAuthor: "Dara",
+          quote: "Good interfaces stay quiet until you need them.",
+          quoteAuthor: "Design notes",
           heading3: "Code and notes",
           paragraph3:
             "Code stays left-to-right even on right-to-left pages, and callouts keep the same glass surface.",
@@ -55,7 +55,7 @@ export const blogTranslations = {
           warningText: "Blur is expensive on very large layers.",
           dangerText: "Never put secrets in a public component.",
           pull: "Calm interfaces are built from small, quiet decisions.",
-          pullAuthor: "Design notes",
+          pullAuthor: "Style guide",
         },
         textarea: {
           title: "Textarea",
@@ -80,7 +80,7 @@ export const blogTranslations = {
           guides: "Guides",
           theming: "Theming",
           design: "Design",
-          post: "Building a glass interface",
+          post: "Building a calm glass interface",
         },
       },
     },
@@ -102,11 +102,11 @@ export const blogTranslations = {
         header: {
           title: "سرآیند نوشته",
           overlay: "سرآیند نوشته با چیدمان روی تصویر",
-          postTitle: "ساخت یک رابط شیشه‌ای برای آرشیو دیجیتال",
+          postTitle: "ساخت یک رابط شیشه‌ای آرام",
           excerpt:
             "مروری بر توکن‌ها، محوشدگی و درخششی که تجربه‌ی خواندن در تاریکی را آرام می‌کنند.",
           category: "طراحی",
-          author: "دارا رحیمی",
+          author: "ویراستار سایت",
           role: "سرپرست طراحی",
           tagOne: "شیشه‌ای",
           tagTwo: "تایپوگرافی",
@@ -128,8 +128,8 @@ export const blogTranslations = {
           listTwo: "فاصله‌گذاری منطقی که در RTL آینه می‌شود",
           listThree: "عنوان‌هایی که برای نوار ناوبری ثابت جا می‌گذارند",
           caption: "یک تصویر شاخص داخل مقاله",
-          quote: "از تاریکی نباید ترسید - باید آن را بایگانی کرد.",
-          quoteAuthor: "دارا",
+          quote: "رابط‌های خوب تا وقتی به آن‌ها نیاز ندارید ساکت می‌مانند.",
+          quoteAuthor: "یادداشت‌های طراحی",
           heading3: "کد و یادداشت‌ها",
           paragraph3:
             "کد حتی در صفحه‌های راست‌به‌چپ چپ‌به‌راست می‌ماند و یادداشت‌ها همان سطح شیشه‌ای را حفظ می‌کنند.",
@@ -138,7 +138,7 @@ export const blogTranslations = {
           warningText: "محوشدگی روی لایه‌های بسیار بزرگ پرهزینه است.",
           dangerText: "هرگز رمز و کلید را داخل کامپوننت عمومی نگذارید.",
           pull: "رابط‌های آرام از تصمیم‌های کوچک و بی‌صدا ساخته می‌شوند.",
-          pullAuthor: "یادداشت‌های طراحی",
+          pullAuthor: "راهنمای سبک",
         },
         textarea: {
           title: "تکست‌اریا",
@@ -163,7 +163,7 @@ export const blogTranslations = {
           guides: "راهنماها",
           theming: "تم‌سازی",
           design: "طراحی",
-          post: "ساخت یک رابط شیشه‌ای",
+          post: "ساخت یک رابط شیشه‌ای آرام",
         },
       },
     },
@@ -185,12 +185,11 @@ export const blogTranslations = {
         header: {
           title: "En-tête d'article",
           overlay: "En-tête d'article en superposition",
-          postTitle:
-            "Construire une interface en verre pour l'archive numérique",
+          postTitle: "Construire une interface en verre apaisante",
           excerpt:
             "Un tour des tokens, du flou et de la lueur qui rendent la lecture dans le noir apaisante.",
           category: "Design",
-          author: "Dara Rahimi",
+          author: "Rédaction du site",
           role: "Responsable design",
           tagOne: "verre",
           tagTwo: "typographie",
@@ -213,8 +212,9 @@ export const blogTranslations = {
           listThree:
             "Des titres qui laissent la place à une barre de navigation fixe",
           caption: "Une image de couverture dans l'article",
-          quote: "L'obscurité n'est pas à craindre - elle est à archiver.",
-          quoteAuthor: "Dara",
+          quote:
+            "Les bonnes interfaces restent discrètes jusqu'à ce qu'on en ait besoin.",
+          quoteAuthor: "Notes de design",
           heading3: "Code et notes",
           paragraph3:
             "Le code reste de gauche à droite même sur les pages de droite à gauche, et les encadrés gardent la même surface en verre.",
@@ -223,7 +223,7 @@ export const blogTranslations = {
           warningText: "Le flou coûte cher sur de très grandes couches.",
           dangerText: "Ne mettez jamais de secrets dans un composant public.",
           pull: "Les interfaces apaisantes sont faites de petites décisions discrètes.",
-          pullAuthor: "Notes de design",
+          pullAuthor: "Guide de style",
         },
         textarea: {
           title: "Zone de texte",
@@ -248,7 +248,7 @@ export const blogTranslations = {
           guides: "Guides",
           theming: "Thèmes",
           design: "Design",
-          post: "Construire une interface en verre",
+          post: "Construire une interface en verre apaisante",
         },
       },
     },

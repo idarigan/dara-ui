@@ -81,7 +81,7 @@ export const ActionsSection = () => {
         </Button>
         <Button
           as="a"
-          href="https://github.com/idarigan"
+          href="https://github.com"
           target="_blank"
           rel="noopener noreferrer"
           variant="outline"
@@ -141,20 +141,20 @@ export const ActionsSection = () => {
       <Preview title={t("demo.actions.avatar.title")}>
         <div className="flex w-full flex-wrap items-center gap-4">
           {avatarSizes.map((size) => (
-            <Avatar key={size} size={size} fallbackText="JD" />
+            <Avatar key={size} size={size} fallbackText="AB" />
           ))}
         </div>
         <div className="flex w-full flex-wrap items-center gap-4">
           {avatarShapes.map((shape) => (
-            <Avatar key={shape} shape={shape} fallbackText="JD" bordered />
+            <Avatar key={shape} shape={shape} fallbackText="AB" bordered />
           ))}
           {avatarStatuses.map((status) => (
-            <Avatar key={status} status={status} fallbackText="AK" />
+            <Avatar key={status} status={status} fallbackText="CD" />
           ))}
         </div>
         <div className="flex w-full flex-wrap items-center gap-4">
           {avatarGlows.map((glow) => (
-            <Avatar key={glow} glow={glow} fallbackText="JS" />
+            <Avatar key={glow} glow={glow} fallbackText="EF" />
           ))}
           <Avatar
             size="lg"
@@ -162,9 +162,9 @@ export const ActionsSection = () => {
             glow="accent"
           />
           <Avatar group size="md">
-            <Avatar fallbackText="JD" />
-            <Avatar fallbackText="JS" />
-            <Avatar fallbackText="AK" />
+            <Avatar fallbackText="AB" />
+            <Avatar fallbackText="CD" />
+            <Avatar fallbackText="EF" />
           </Avatar>
         </div>
       </Preview>
@@ -183,7 +183,7 @@ export const ActionsSection = () => {
               {t("demo.actions.avatar.name")}
             </h4>
             <p className="text-sm text-[var(--color-primary)]" dir="ltr">
-              @dara_ui
+              @username
             </p>
             <p className="mt-1 text-sm leading-relaxed text-[var(--color-text-secondary)]">
               {t("demo.actions.avatar.bio")}

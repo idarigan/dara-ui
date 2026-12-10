@@ -78,26 +78,27 @@ export const CardsSection = () => {
 
       <Preview title={t("demo.cards.character.title")} grid>
         <CharacterCard
-          name={t("demo.cards.character.daraName")}
-          subtitle={t("demo.cards.character.daraSubtitle")}
-          quote={t("demo.cards.character.daraQuote")}
+          name={t("demo.cards.character.explorerName")}
+          subtitle={t("demo.cards.character.explorerSubtitle")}
+          quote={t("demo.cards.character.explorerQuote")}
           icon={<MoonIcon className="h-6 w-6" />}
-          mbti="INTJ"
-          species={t("demo.cards.character.humanCyborg")}
-          affiliation={t("demo.cards.character.jediOrder")}
+          traits={[
+            t("demo.cards.character.curious"),
+            t("demo.cards.character.patient"),
+          ]}
           stats={[
             {
-              label: t("demo.cards.character.force"),
+              label: t("demo.cards.character.focus"),
               value: 73,
               color: "primary",
             },
             {
-              label: t("demo.cards.character.combat"),
+              label: t("demo.cards.character.speed"),
               value: 85,
               color: "secondary",
             },
             {
-              label: t("demo.cards.character.intelligence"),
+              label: t("demo.cards.character.logic"),
               value: 92,
               color: "accent",
             },
@@ -107,22 +108,22 @@ export const CardsSection = () => {
         <div className="md:col-span-1 xl:col-span-2">
           <CharacterCard
             layout="horizontal"
-            name={t("demo.cards.character.cipherName")}
-            subtitle={t("demo.cards.character.cipherSubtitle")}
-            quote={t("demo.cards.character.cipherQuote")}
+            name={t("demo.cards.character.builderName")}
+            subtitle={t("demo.cards.character.builderSubtitle")}
+            quote={t("demo.cards.character.builderQuote")}
             portrait="https://i.pravatar.cc/150?img=33"
-            mbti="INTP"
-            species={t("demo.cards.character.cyborg")}
-            affiliation={t("demo.cards.character.netwatch")}
-            traits={["INTP", t("demo.cards.character.cyborg")]}
+            traits={[
+              t("demo.cards.character.precise"),
+              t("demo.cards.character.calm"),
+            ]}
             stats={[
               {
-                label: t("demo.cards.character.hacking"),
+                label: t("demo.cards.character.coding"),
                 value: 95,
                 color: "secondary",
               },
               {
-                label: t("demo.cards.character.stealth"),
+                label: t("demo.cards.character.precision"),
                 value: 78,
                 color: "accent",
               },
@@ -132,7 +133,7 @@ export const CardsSection = () => {
                 color: "warning",
               },
               {
-                label: t("demo.cards.character.wisdom"),
+                label: t("demo.cards.character.insight"),
                 value: 71,
                 color: "success",
               },
@@ -144,23 +145,23 @@ export const CardsSection = () => {
 
       <Preview title={t("demo.cards.stats.title")} grid>
         <StatsWidget
-          title={t("demo.cards.stats.force")}
+          title={t("demo.cards.stats.skills")}
           glow="secondary"
           stats={[
             {
-              label: t("demo.cards.character.force"),
+              label: t("demo.cards.character.focus"),
               value: 73,
               color: "primary",
               trend: 12,
             },
             {
-              label: t("demo.cards.character.combat"),
+              label: t("demo.cards.character.speed"),
               value: 85,
               color: "secondary",
               trend: 8,
             },
             {
-              label: t("demo.cards.character.wisdom"),
+              label: t("demo.cards.character.insight"),
               value: 68,
               color: "warning",
               trend: -3,
@@ -202,30 +203,30 @@ export const CardsSection = () => {
       <Preview
         title={t("demo.cards.product.title")}
         grid
-        code={`<ProductCard title="Holocron" price={149.99} link="/products/holocron" />`}
+        code={`<ProductCard title="Desk lamp" price={49.99} link="/products/lamp" />`}
       >
         <ProductCard
-          title={t("demo.cards.product.items.cyberpunk.title")}
+          title={t("demo.cards.product.items.box.title")}
           price={79.99}
-          image="https://picsum.photos/seed/cyberpunk/300/300"
-          description={t("demo.cards.product.items.cyberpunk.description")}
+          image="https://picsum.photos/seed/box-set/300/300"
+          description={t("demo.cards.product.items.box.description")}
           rating={4.5}
           reviewCount={128}
-          category={t("demo.cards.product.items.cyberpunk.category")}
+          category={t("demo.cards.product.items.box.category")}
           badge={t("demo.cards.product.limited")}
           badgeVariant="danger"
           link="#"
         />
         <ProductCard
-          title={t("demo.cards.product.items.holocron.title")}
-          price={149.99}
-          originalPrice={199.99}
+          title={t("demo.cards.product.items.lamp.title")}
+          price={49.99}
+          originalPrice={69.99}
           onSale
-          image="https://picsum.photos/seed/holocron/300/300"
-          description={t("demo.cards.product.items.holocron.description")}
+          image="https://picsum.photos/seed/desk-lamp/300/300"
+          description={t("demo.cards.product.items.lamp.description")}
           rating={5}
           reviewCount={89}
-          category={t("demo.cards.product.items.holocron.category")}
+          category={t("demo.cards.product.items.lamp.category")}
           glow="primary"
           link="#"
         />
@@ -246,15 +247,15 @@ export const CardsSection = () => {
         <div className="md:col-span-2">
           <ProductCard
             layout="horizontal"
-            title={t("demo.cards.product.items.holocron.title")}
-            price={149.99}
-            originalPrice={199.99}
+            title={t("demo.cards.product.items.lamp.title")}
+            price={49.99}
+            originalPrice={69.99}
             onSale
-            image="https://picsum.photos/seed/holocron-wide/300/300"
-            description={t("demo.cards.product.items.holocron.description")}
+            image="https://picsum.photos/seed/desk-lamp-wide/300/300"
+            description={t("demo.cards.product.items.lamp.description")}
             rating={5}
             reviewCount={89}
-            category={t("demo.cards.product.items.holocron.category")}
+            category={t("demo.cards.product.items.lamp.category")}
             glow="accent"
             link="#"
           />
@@ -262,9 +263,9 @@ export const CardsSection = () => {
         <div className="flex flex-col gap-4">
           <ProductCard
             layout="compact"
-            title={t("demo.cards.product.items.shard.title")}
+            title={t("demo.cards.product.items.drive.title")}
             price={24.99}
-            image="https://picsum.photos/seed/shard/100/100"
+            image="https://picsum.photos/seed/drive/100/100"
             glow="secondary"
           />
           <ProductCard
@@ -309,13 +310,13 @@ export const CardsSection = () => {
         <div className="md:col-span-2">
           <BlogCard
             featured
-            title={t("demo.cards.blog.items.cyberpunk.title")}
-            excerpt={t("demo.cards.blog.items.cyberpunk.excerpt")}
-            coverImage="https://picsum.photos/seed/cyberpunk-aesthetic/800/400"
-            author={t("demo.cards.blog.items.cyberpunk.author")}
+            title={t("demo.cards.blog.items.motion.title")}
+            excerpt={t("demo.cards.blog.items.motion.excerpt")}
+            coverImage="https://picsum.photos/seed/motion-design/800/400"
+            author={t("demo.cards.blog.items.motion.author")}
             date={new Date("2024-10-28")}
             readTime={6}
-            category={t("demo.cards.blog.items.cyberpunk.category")}
+            category={t("demo.cards.blog.items.motion.category")}
             glow="accent"
             link="#"
           />

@@ -18,13 +18,13 @@ export const engagementTranslations = {
       engagement: {
         author: {
           title: "Author card",
-          name: "Dara Rahimi",
+          name: "Site editor",
           role: "Design lead",
-          bio: "Building futuristic interfaces one glass card at a time. Archivist of the digital snowstorm.",
+          bio: "Writes about interface design, accessibility and the small details that make software feel calm.",
         },
         share: {
           title: "Share bar",
-          postTitle: "Building a glass interface",
+          postTitle: "Building a calm glass interface",
         },
         buttons: {
           title: "Icon buttons and toggles",
@@ -54,8 +54,8 @@ export const engagementTranslations = {
           switch: "Loading",
           cardTitle: "The Future of Glassmorphism in UI Design",
           cardExcerpt:
-            "Explore how glassmorphism is evolving and why it has become the go-to aesthetic.",
-          cardAuthor: "Jane Doe",
+            "Explore how glassmorphism is evolving and why it has become a go-to style.",
+          cardAuthor: "Guest writer",
           article: "Article placeholder",
         },
         emptyState: {
@@ -68,7 +68,7 @@ export const engagementTranslations = {
           hint: "Press Ctrl+K anywhere on this page to open the global search.",
           categoryPosts: "Posts",
           categoryPages: "Pages",
-          post1: "Building a glass interface",
+          post1: "Building a calm glass interface",
           post1Desc: "Tokens, blur and glow",
           post2: "Designing calm dark interfaces",
           post2Desc: "Contrast and quiet motion",
@@ -81,13 +81,13 @@ export const engagementTranslations = {
         },
         comments: {
           title: "Comments",
-          author1: "Sam Lee",
+          author1: "First reader",
           body1:
             "The glow on the cards is perfect. Did you tune the blur per theme?",
-          author2: "Dara Rahimi",
+          author2: "Site editor",
           badge: "Author",
           body2: "Yes, daylight uses a softer blur and a brighter highlight.",
-          author3: "Niloo Karimi",
+          author3: "Second reader",
           body3: "Loved the RTL section, the threads mirror really well.",
         },
         newsletter: {
@@ -146,13 +146,13 @@ export const engagementTranslations = {
       engagement: {
         author: {
           title: "کارت نویسنده",
-          name: "دارا رحیمی",
+          name: "ویراستار سایت",
           role: "سرپرست طراحی",
-          bio: "ساخت رابط‌های آینده‌نگرانه، هر بار با یک کارت شیشه‌ای. بایگان طوفان برفی دیجیتال.",
+          bio: "درباره‌ی طراحی رابط، دسترس‌پذیری و جزئیات کوچکی می‌نویسد که نرم‌افزار را آرام می‌کنند.",
         },
         share: {
           title: "نوار اشتراک‌گذاری",
-          postTitle: "ساخت یک رابط شیشه‌ای",
+          postTitle: "ساخت یک رابط شیشه‌ای آرام",
         },
         buttons: {
           title: "دکمه‌های آیکونی و کلیدها",
@@ -182,8 +182,8 @@ export const engagementTranslations = {
           switch: "در حال بارگذاری",
           cardTitle: "آینده‌ی شیشه‌ای‌گرایی در طراحی رابط کاربری",
           cardExcerpt:
-            "بررسی می‌کنیم شیشه‌ای‌گرایی چگونه تکامل می‌یابد و چرا به زیبایی‌شناسی اصلی تبدیل شده است.",
-          cardAuthor: "جین دو",
+            "بررسی می‌کنیم شیشه‌ای‌گرایی چگونه تکامل می‌یابد و چرا به سبکی محبوب تبدیل شده است.",
+          cardAuthor: "نویسنده‌ی مهمان",
           article: "جای‌نگهدار مقاله",
         },
         emptyState: {
@@ -196,7 +196,7 @@ export const engagementTranslations = {
           hint: "در هر جای این صفحه Ctrl+K را بزنید تا جستجوی سراسری باز شود.",
           categoryPosts: "نوشته‌ها",
           categoryPages: "صفحه‌ها",
-          post1: "ساخت یک رابط شیشه‌ای",
+          post1: "ساخت یک رابط شیشه‌ای آرام",
           post1Desc: "توکن‌ها، محوشدگی و درخشش",
           post2: "طراحی رابط‌های تاریک و آرام",
           post2Desc: "کنتراست و حرکت بی‌صدا",
@@ -209,14 +209,14 @@ export const engagementTranslations = {
         },
         comments: {
           title: "دیدگاه‌ها",
-          author1: "سام لی",
+          author1: "خواننده‌ی اول",
           body1:
             "درخشش کارت‌ها عالی است. محوشدگی را برای هر تم جداگانه تنظیم کردید؟",
-          author2: "دارا رحیمی",
+          author2: "ویراستار سایت",
           badge: "نویسنده",
           body2:
             "بله، تم روشن از محوشدگی ملایم‌تر و هایلایت روشن‌تری استفاده می‌کند.",
-          author3: "نیلو کریمی",
+          author3: "خواننده‌ی دوم",
           body3: "بخش RTL را دوست داشتم، رشته‌ی دیدگاه‌ها عالی آینه می‌شوند.",
         },
         newsletter: {
@@ -275,13 +275,13 @@ export const engagementTranslations = {
       engagement: {
         author: {
           title: "Carte d'auteur",
-          name: "Dara Rahimi",
+          name: "Rédaction du site",
           role: "Responsable design",
-          bio: "Construction d'interfaces futuristes, une carte en verre à la fois. Archiviste de la tempête de neige numérique.",
+          bio: "Écrit sur le design d'interface, l'accessibilité et les petits détails qui rendent un logiciel apaisant.",
         },
         share: {
           title: "Barre de partage",
-          postTitle: "Construire une interface en verre",
+          postTitle: "Construire une interface en verre apaisante",
         },
         buttons: {
           title: "Boutons icône et bascules",
@@ -311,8 +311,8 @@ export const engagementTranslations = {
           switch: "Chargement",
           cardTitle: "L'avenir du glassmorphisme dans le design d'interface",
           cardExcerpt:
-            "Découvrez comment le glassmorphisme évolue et pourquoi il est devenu l'esthétique de référence.",
-          cardAuthor: "Jane Doe",
+            "Découvrez comment le glassmorphisme évolue et pourquoi il est devenu un style de référence.",
+          cardAuthor: "Auteur invité",
           article: "Aperçu d'article",
         },
         emptyState: {
@@ -325,7 +325,7 @@ export const engagementTranslations = {
           hint: "Appuyez sur Ctrl+K n'importe où sur cette page pour ouvrir la recherche globale.",
           categoryPosts: "Articles",
           categoryPages: "Pages",
-          post1: "Construire une interface en verre",
+          post1: "Construire une interface en verre apaisante",
           post1Desc: "Tokens, flou et lueur",
           post2: "Concevoir des interfaces sombres et apaisantes",
           post2Desc: "Contraste et mouvement discret",
@@ -338,14 +338,14 @@ export const engagementTranslations = {
         },
         comments: {
           title: "Commentaires",
-          author1: "Sam Lee",
+          author1: "Premier lecteur",
           body1:
             "La lueur des cartes est parfaite. Avez-vous réglé le flou pour chaque thème ?",
-          author2: "Dara Rahimi",
+          author2: "Rédaction du site",
           badge: "Auteur",
           body2:
             "Oui, le thème clair utilise un flou plus doux et un reflet plus lumineux.",
-          author3: "Niloo Karimi",
+          author3: "Second lecteur",
           body3:
             "J'ai adoré la section RTL, les fils de discussion s'inversent très bien.",
         },

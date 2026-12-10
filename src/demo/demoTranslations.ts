@@ -9,10 +9,10 @@ export const demoTranslations = {
   en: {
     demo: {
       hero: {
-        version: "v{{version}} - The Digital Archives",
+        version: "v{{version}} - Glass design system",
         title: "DARA UI",
         subtitle:
-          "A design system discovered inside a futuristic archive hidden beneath the snow.",
+          "A glass-first React design system with soft glow, calm motion and full right-to-left support.",
       },
       navLabel: "Sections",
       docs: "Storybook docs",
@@ -115,8 +115,8 @@ export const demoTranslations = {
         avatar: {
           title: "Avatars",
           profile: "Profile block",
-          name: "Dara",
-          bio: "Building futuristic interfaces one glass card at a time. Archivist of the digital snowstorm.",
+          name: "Profile name",
+          bio: "Designer and developer who enjoys building calm, accessible interfaces.",
         },
         tooltip: {
           title: "Tooltips",
@@ -178,29 +178,29 @@ export const demoTranslations = {
       display: {
         tabs: {
           title: "Tabs",
-          archive: "Archive",
-          quests: "Quests",
-          stats: "Stats",
+          archive: "Files",
+          quests: "Tasks",
+          stats: "Reports",
           settings: "Settings",
           archiveContent:
-            "Browse encrypted Jedi records, holocrons and mission logs from the archive.",
+            "Browse shared files, recent uploads and documents from your workspace.",
           questsContent:
-            "Active missions, bounties and side quests await your attention, Padawan.",
+            "Open tasks, due dates and assignments are collected here.",
           statsContent:
-            "Track your Force alignment, XP gains and cybernetic enhancement levels.",
+            "Track weekly activity, completed work and team progress.",
           settingsContent:
-            "Configure your HUD, theme mode and archive encryption preferences.",
+            "Configure notifications, theme mode and privacy preferences.",
         },
         accordion: {
           title: "Accordions",
           single: "Single",
           multiple: "Multiple",
           q1: "What is Dara UI?",
-          a1: "Dara UI is a design system that feels like an interface discovered inside a futuristic archive hidden beneath the snow. It blends glassmorphism, cyberpunk, gothic aesthetics, Apple minimalism and anime HUD elements.",
+          a1: "Dara UI is a React design system built around glass surfaces, soft glow and calm motion. Every component reads its colors from the active theme.",
           q2: "Which themes are available?",
           a2: "Nightfall (default), Daylight (light) and Dracula (purple).",
           q3: "How do I install it?",
-          a3: "Run npm install dara-ui, then import { Button, Card, Input } from 'dara-ui'. It works with Vite, Next.js and CRA.",
+          a3: "Run npm install dara-ui, then import { Button, Card, Input } from 'dara-ui'. It works with Vite, Next.js and other React setups.",
         },
         progress: {
           title: "Progress",
@@ -229,20 +229,20 @@ export const demoTranslations = {
           error: "Error toast",
           warning: "Warning toast",
           info: "Info toast",
-          successMessage: "Mission complete! +300 XP earned.",
+          successMessage: "Task complete! +300 XP earned.",
           errorMessage: "Connection lost. Retrying...",
           warningMessage: "Please check your connection.",
-          infoMessage: "Archives are being indexed.",
+          infoMessage: "Files are being indexed.",
         },
         modal: {
           title: "Modals",
           open: "Open modal",
           openLarge: "Open large modal",
-          archiveAccess: "Archive access",
-          accept: "Accept mission",
+          archiveAccess: "Confirm action",
+          accept: "Confirm",
           description:
-            "You've discovered a sealed Jedi archive fragment. This modal uses a heavy glass surface with a 30px blur, a scale-in animation and renders through a React portal.",
-          largeTitle: "Sealed vault",
+            "This modal uses a heavy glass surface with a 30px blur, a scale-in animation and renders through a React portal.",
+          largeTitle: "Large modal",
           largeDescription:
             "Close it with the cross, the backdrop or the Escape key.",
         },
@@ -268,41 +268,41 @@ export const demoTranslations = {
         hover: "Hover to float",
         quest: {
           title: "Quest cards",
-          buildCMS: "Build CMS",
+          buildCMS: "Build the CMS",
           buildCMSDesc:
-            "Deploy the encrypted Jedi archive interface before the snow melts.",
-          secureArchives: "Secure archives",
+            "Ship the new content manager before the end of the sprint.",
+          secureArchives: "Secure storage",
           secureArchivesDesc:
-            "Implement end-to-end encryption for all data stored in the archive.",
+            "Add end-to-end encryption for every stored file.",
           reviews: "Complete 3 code reviews",
           tests: "Write 5 unit tests",
         },
         character: {
           title: "Character cards",
-          daraName: "Dara",
-          daraSubtitle: "Jedi Archivist",
-          daraQuote: "The dark is not to be feared - it is to be archived.",
-          humanCyborg: "Human/Cyborg",
-          jediOrder: "Jedi Order",
-          cipherName: "Cipher",
-          cipherSubtitle: "Netrunner",
-          cipherQuote: "The code is the key to everything.",
-          cyborg: "Cyborg",
-          netwatch: "Netwatch",
-          force: "Force",
-          combat: "Combat",
-          intelligence: "Intelligence",
-          wisdom: "Wisdom",
-          hacking: "Hacking",
-          stealth: "Stealth",
+          explorerName: "Explorer",
+          explorerSubtitle: "Field researcher",
+          explorerQuote: "Every question is a door worth opening.",
+          builderName: "Builder",
+          builderSubtitle: "Systems engineer",
+          builderQuote: "Good tools disappear while you use them.",
+          curious: "Curious",
+          patient: "Patient",
+          precise: "Precise",
+          calm: "Calm",
+          focus: "Focus",
+          speed: "Speed",
+          logic: "Logic",
+          insight: "Insight",
+          coding: "Coding",
+          precision: "Precision",
           agility: "Agility",
         },
         stats: {
           title: "Stats widgets",
-          force: "FORCE STATS",
+          skills: "SKILL STATS",
           vitals: "VITALS",
           health: "Health",
-          mana: "Mana",
+          mana: "Energy",
           stamina: "Stamina",
         },
         product: {
@@ -310,29 +310,29 @@ export const demoTranslations = {
           layouts: "Product layouts",
           limited: "Limited",
           items: {
-            cyberpunk: {
-              title: "Cyberpunk 2077 - Collector's Edition",
+            box: {
+              title: "Collector's box set",
               description:
-                "Limited edition collector's set with art book, steelbook case and exclusive digital content.",
+                "Limited box set with an art book, a metal case and bonus digital content.",
               category: "Gaming",
             },
-            holocron: {
-              title: "Jedi Holocron - Limited Run",
+            lamp: {
+              title: "Smart desk lamp",
               description:
-                "Authentic Jedi holocron replica with light and sound effects. Limited to 500 units worldwide.",
-              category: "Collectibles",
+                "Adjustable desk lamp with warm and cool light modes and a touch dimmer.",
+              category: "Home",
             },
             controller: {
-              title: "Neon Samurai Controller",
+              title: "Wireless controller",
               description:
-                "Wireless controller with RGB lighting, programmable back buttons and a low-latency connection.",
+                "Wireless controller with RGB lighting, programmable back buttons and low latency.",
               category: "Accessories",
             },
-            shard: {
-              title: "Data Shard - Encrypted",
+            drive: {
+              title: "Portable drive",
               description:
-                "Encrypted data shard holding classified archive fragments. Requires level 5 clearance.",
-              category: "Data",
+                "Compact encrypted drive with fast transfers and a rugged shell.",
+              category: "Storage",
             },
           },
         },
@@ -345,30 +345,30 @@ export const demoTranslations = {
             glass: {
               title: "The Future of Glassmorphism in UI Design",
               excerpt:
-                "Explore how glassmorphism is evolving and why it has become the go-to aesthetic for modern interfaces.",
-              author: "Jane Doe",
+                "Explore how glassmorphism is evolving and why it has become a go-to style for modern interfaces.",
+              author: "Guest writer",
               category: "Design",
             },
             system: {
               title: "Building a Design System from Scratch",
               excerpt:
                 "A practical guide to building a design system that scales, from tokens to components.",
-              author: "John Smith",
+              author: "Staff writer",
               category: "Development",
             },
             tilt: {
               title: "Mastering 3D Hover Effects in React",
               excerpt:
                 "Learn how to build smooth 3D tilt effects for cards, images and interactive elements.",
-              author: "Alex Rivers",
+              author: "Front-end team",
               category: "React",
             },
-            cyberpunk: {
-              title: "The Art of Cyberpunk Aesthetics",
+            motion: {
+              title: "Designing Motion That Explains",
               excerpt:
-                "Dive into the cyberpunk aesthetic and how it shapes modern UI design.",
-              author: "Taylor Night",
-              category: "Aesthetics",
+                "How short, purposeful animations help people understand what just happened.",
+              author: "Design team",
+              category: "Motion",
             },
           },
         },
@@ -404,10 +404,10 @@ export const demoTranslations = {
   fa: {
     demo: {
       hero: {
-        version: "نسخه {{version}} - آرشیو دیجیتال",
+        version: "نسخه {{version}} - سیستم طراحی شیشه‌ای",
         title: "دارا UI",
         subtitle:
-          "یک سیستم طراحی که در آرشیوی آینده‌نگرانه و پنهان‌شده زیر برف کشف شده است.",
+          "یک سیستم طراحی ری‌اکت با سطح‌های شیشه‌ای، درخشش نرم، حرکت آرام و پشتیبانی کامل راست‌به‌چپ.",
       },
       navLabel: "بخش‌ها",
       docs: "مستندات استوری‌بوک",
@@ -509,8 +509,8 @@ export const demoTranslations = {
         avatar: {
           title: "آواتارها",
           profile: "بلوک پروفایل",
-          name: "دارا",
-          bio: "ساخت رابط‌های آینده‌نگرانه، هر بار با یک کارت شیشه‌ای. بایگان طوفان برفی دیجیتال.",
+          name: "نام پروفایل",
+          bio: "طراح و توسعه‌دهنده‌ای که از ساخت رابط‌های آرام و دسترس‌پذیر لذت می‌برد.",
         },
         tooltip: {
           title: "راهنماها",
@@ -572,29 +572,28 @@ export const demoTranslations = {
       display: {
         tabs: {
           title: "تب‌ها",
-          archive: "آرشیو",
-          quests: "ماموریت‌ها",
-          stats: "آمار",
+          archive: "فایل‌ها",
+          quests: "کارها",
+          stats: "گزارش‌ها",
           settings: "تنظیمات",
           archiveContent:
-            "سوابق رمزگذاری‌شده‌ی جدای، هولوکرون‌ها و گزارش ماموریت‌های آرشیو را مرور کنید.",
-          questsContent:
-            "ماموریت‌های فعال، جایزه‌ها و ماموریت‌های فرعی منتظر شما هستند، پادوان.",
+            "فایل‌های مشترک، بارگذاری‌های اخیر و اسناد فضای کاری خود را مرور کنید.",
+          questsContent: "کارهای باز، سررسیدها و وظایف اینجا جمع شده‌اند.",
           statsContent:
-            "هم‌ترازی نیرو، افزایش XP و سطح ارتقاهای سایبرنتیک خود را دنبال کنید.",
+            "فعالیت هفتگی، کارهای انجام‌شده و پیشرفت تیم را دنبال کنید.",
           settingsContent:
-            "رابط HUD، حالت تم و تنظیمات رمزگذاری آرشیو را پیکربندی کنید.",
+            "اعلان‌ها، حالت تم و تنظیمات حریم خصوصی را پیکربندی کنید.",
         },
         accordion: {
           title: "آکاردئون‌ها",
           single: "تکی",
           multiple: "چندگانه",
           q1: "دارا UI چیست؟",
-          a1: "دارا UI یک سیستم طراحی است که حس رابطی را دارد که در آرشیوی آینده‌نگرانه و پنهان‌شده زیر برف کشف شده است. این سیستم شیشه‌ای‌گرایی، سایبرپانک، زیبایی‌شناسی گوتیک، مینیمالیسم اپل و عناصر HUD انیمه را با هم ترکیب می‌کند.",
+          a1: "دارا UI یک سیستم طراحی ری‌اکت است که بر پایه‌ی سطح‌های شیشه‌ای، درخشش نرم و حرکت آرام ساخته شده است. هر کامپوننت رنگ‌هایش را از تم فعال می‌خواند.",
           q2: "چه تم‌هایی در دسترس است؟",
           a2: "Nightfall (پیش‌فرض)، Daylight (روشن) و Dracula (بنفش).",
           q3: "چگونه آن را نصب کنم؟",
-          a3: "دستور npm install dara-ui را اجرا کنید، سپس import { Button, Card, Input } from 'dara-ui' را بنویسید. با Vite، Next.js و CRA کار می‌کند.",
+          a3: "دستور npm install dara-ui را اجرا کنید، سپس import { Button, Card, Input } from 'dara-ui' را بنویسید. با Vite، Next.js و دیگر پروژه‌های ری‌اکت کار می‌کند.",
         },
         progress: {
           title: "پیشرفت",
@@ -623,20 +622,20 @@ export const demoTranslations = {
           error: "توست خطا",
           warning: "توست هشدار",
           info: "توست اطلاعات",
-          successMessage: "ماموریت انجام شد! +300 XP دریافت شد.",
+          successMessage: "کار انجام شد! +300 XP دریافت شد.",
           errorMessage: "اتصال قطع شد. در حال تلاش مجدد...",
           warningMessage: "لطفاً اتصال خود را بررسی کنید.",
-          infoMessage: "آرشیوها در حال نمایه‌سازی هستند.",
+          infoMessage: "فایل‌ها در حال نمایه‌سازی هستند.",
         },
         modal: {
           title: "مودال‌ها",
           open: "باز کردن مودال",
           openLarge: "باز کردن مودال بزرگ",
-          archiveAccess: "دسترسی به آرشیو",
-          accept: "پذیرش ماموریت",
+          archiveAccess: "تأیید عملیات",
+          accept: "تأیید",
           description:
-            "شما یک قطعه‌ی مهروموم‌شده از آرشیو جدای را کشف کرده‌اید. این مودال از سطح شیشه‌ای ضخیم با محوشدگی ۳۰ پیکسل و انیمیشن بزرگ‌شدن استفاده می‌کند و از طریق پورتال ری‌اکت رندر می‌شود.",
-          largeTitle: "طاق مهروموم‌شده",
+            "این مودال از سطح شیشه‌ای ضخیم با محوشدگی ۳۰ پیکسل و انیمیشن بزرگ‌شدن استفاده می‌کند و از طریق پورتال ری‌اکت رندر می‌شود.",
+          largeTitle: "مودال بزرگ",
           largeDescription:
             "آن را با دکمه‌ی بستن، کلیک روی پس‌زمینه یا کلید Escape ببندید.",
         },
@@ -662,41 +661,40 @@ export const demoTranslations = {
         hover: "برای شناور شدن، نشانگر را روی آن ببرید",
         quest: {
           title: "کارت‌های ماموریت",
-          buildCMS: "ساخت CMS",
-          buildCMSDesc:
-            "رابط آرشیو رمزگذاری‌شده‌ی جدای را پیش از آب‌شدن برف‌ها مستقر کنید.",
-          secureArchives: "ایمن‌سازی آرشیو",
+          buildCMS: "ساخت سیستم مدیریت محتوا",
+          buildCMSDesc: "مدیر محتوای تازه را پیش از پایان اسپرینت منتشر کنید.",
+          secureArchives: "ایمن‌سازی فضای ذخیره",
           secureArchivesDesc:
-            "رمزگذاری سرتاسری را برای همه‌ی داده‌های ذخیره‌شده در آرشیو پیاده کنید.",
+            "رمزگذاری سرتاسری را برای همه‌ی فایل‌های ذخیره‌شده اضافه کنید.",
           reviews: "انجام ۳ بازبینی کد",
           tests: "نوشتن ۵ تست واحد",
         },
         character: {
           title: "کارت‌های شخصیت",
-          daraName: "دارا",
-          daraSubtitle: "بایگان جدای",
-          daraQuote: "از تاریکی نباید ترسید - باید آن را بایگانی کرد.",
-          humanCyborg: "انسان/سایبورگ",
-          jediOrder: "فرقه‌ی جدای",
-          cipherName: "سایفر",
-          cipherSubtitle: "نت‌رانر",
-          cipherQuote: "کد، کلید همه‌چیز است.",
-          cyborg: "سایبورگ",
-          netwatch: "نت‌واچ",
-          force: "نیرو",
-          combat: "رزم",
-          intelligence: "هوش",
-          wisdom: "خرد",
-          hacking: "هک",
-          stealth: "پنهان‌کاری",
+          explorerName: "کاوشگر",
+          explorerSubtitle: "پژوهشگر میدانی",
+          explorerQuote: "هر پرسش، دری است که ارزش باز کردن دارد.",
+          builderName: "سازنده",
+          builderSubtitle: "مهندس سیستم",
+          builderQuote: "ابزار خوب هنگام استفاده دیده نمی‌شود.",
+          curious: "کنجکاو",
+          patient: "صبور",
+          precise: "دقیق",
+          calm: "آرام",
+          focus: "تمرکز",
+          speed: "سرعت",
+          logic: "منطق",
+          insight: "بینش",
+          coding: "برنامه‌نویسی",
+          precision: "دقت",
           agility: "چابکی",
         },
         stats: {
           title: "ویجت‌های آمار",
-          force: "آمار نیرو",
+          skills: "آمار مهارت",
           vitals: "نشانه‌های حیاتی",
           health: "سلامت",
-          mana: "مانا",
+          mana: "انرژی",
           stamina: "استقامت",
         },
         product: {
@@ -704,29 +702,29 @@ export const demoTranslations = {
           layouts: "چیدمان‌های محصول",
           limited: "محدود",
           items: {
-            cyberpunk: {
-              title: "سایبرپانک ۲۰۷۷ - نسخه‌ی کلکسیونی",
+            box: {
+              title: "بسته‌ی کلکسیونی",
               description:
-                "مجموعه‌ی کلکسیونی نسخه‌ی محدود با کتاب هنری، قاب فلزی و محتوای دیجیتال اختصاصی.",
+                "بسته‌ی محدود با کتاب هنری، قاب فلزی و محتوای دیجیتال اضافه.",
               category: "بازی",
             },
-            holocron: {
-              title: "هولوکرون جدای - نسخه‌ی محدود",
+            lamp: {
+              title: "چراغ مطالعه‌ی هوشمند",
               description:
-                "نمونه‌ی بازسازی‌شده‌ی اصیل هولوکرون جدای با جلوه‌های نور و صدا. محدود به ۵۰۰ عدد در سراسر جهان.",
-              category: "کلکسیونی",
+                "چراغ مطالعه‌ی قابل تنظیم با نور گرم و سرد و کم‌نورکننده‌ی لمسی.",
+              category: "خانه",
             },
             controller: {
-              title: "کنترلر سامورایی نئون",
+              title: "کنترلر بی‌سیم",
               description:
                 "کنترلر بی‌سیم با نورپردازی RGB، دکمه‌های پشتی قابل برنامه‌ریزی و تأخیر کم.",
               category: "لوازم جانبی",
             },
-            shard: {
-              title: "شارد داده - رمزگذاری‌شده",
+            drive: {
+              title: "حافظه‌ی قابل حمل",
               description:
-                "شارد داده‌ی رمزگذاری‌شده شامل قطعه‌های طبقه‌بندی‌شده‌ی آرشیو. نیازمند مجوز سطح ۵.",
-              category: "داده",
+                "حافظه‌ی رمزگذاری‌شده‌ی کوچک با انتقال سریع و بدنه‌ی مقاوم.",
+              category: "ذخیره‌سازی",
             },
           },
         },
@@ -739,30 +737,30 @@ export const demoTranslations = {
             glass: {
               title: "آینده‌ی شیشه‌ای‌گرایی در طراحی رابط کاربری",
               excerpt:
-                "بررسی می‌کنیم شیشه‌ای‌گرایی چگونه تکامل می‌یابد و چرا به زیبایی‌شناسی اصلی رابط‌های مدرن تبدیل شده است.",
-              author: "جین دو",
+                "بررسی می‌کنیم شیشه‌ای‌گرایی چگونه تکامل می‌یابد و چرا به سبک محبوب رابط‌های مدرن تبدیل شده است.",
+              author: "نویسنده‌ی مهمان",
               category: "طراحی",
             },
             system: {
               title: "ساخت یک سیستم طراحی از صفر",
               excerpt:
                 "راهنمای عملی ساخت سیستم طراحی مقیاس‌پذیر، از توکن‌ها تا کامپوننت‌ها.",
-              author: "جان اسمیت",
+              author: "نویسنده‌ی تحریریه",
               category: "توسعه",
             },
             tilt: {
               title: "تسلط بر جلوه‌های هاور سه‌بعدی در ری‌اکت",
               excerpt:
                 "یاد بگیرید جلوه‌های چرخش سه‌بعدی نرم را برای کارت‌ها، تصاویر و عناصر تعاملی بسازید.",
-              author: "الکس ریورز",
+              author: "تیم فرانت‌اند",
               category: "ری‌اکت",
             },
-            cyberpunk: {
-              title: "هنر زیبایی‌شناسی سایبرپانک",
+            motion: {
+              title: "طراحی حرکتی که توضیح می‌دهد",
               excerpt:
-                "به زیبایی‌شناسی سایبرپانک و تأثیر آن بر طراحی رابط کاربری مدرن می‌پردازیم.",
-              author: "تیلور نایت",
-              category: "زیبایی‌شناسی",
+                "انیمیشن‌های کوتاه و هدفمند چطور به کاربر کمک می‌کنند بفهمد چه اتفاقی افتاد.",
+              author: "تیم طراحی",
+              category: "حرکت",
             },
           },
         },
@@ -798,10 +796,10 @@ export const demoTranslations = {
   fr: {
     demo: {
       hero: {
-        version: "v{{version}} - Les Archives Numériques",
+        version: "v{{version}} - Système de design en verre",
         title: "DARA UI",
         subtitle:
-          "Un système de design découvert dans une archive futuriste cachée sous la neige.",
+          "Un système de design React en verre, avec une lueur douce, des mouvements calmes et une prise en charge complète du RTL.",
       },
       navLabel: "Sections",
       docs: "Documentation Storybook",
@@ -904,8 +902,8 @@ export const demoTranslations = {
         avatar: {
           title: "Avatars",
           profile: "Bloc de profil",
-          name: "Dara",
-          bio: "Construction d'interfaces futuristes, une carte en verre à la fois. Archiviste de la tempête de neige numérique.",
+          name: "Nom du profil",
+          bio: "Designer et développeur qui aime créer des interfaces calmes et accessibles.",
         },
         tooltip: {
           title: "Infobulles",
@@ -967,29 +965,29 @@ export const demoTranslations = {
       display: {
         tabs: {
           title: "Onglets",
-          archive: "Archives",
-          quests: "Quêtes",
-          stats: "Statistiques",
+          archive: "Fichiers",
+          quests: "Tâches",
+          stats: "Rapports",
           settings: "Paramètres",
           archiveContent:
-            "Parcourez les enregistrements Jedi chiffrés, les holocrons et les journaux de mission de l'archive.",
+            "Parcourez les fichiers partagés, les envois récents et les documents de votre espace.",
           questsContent:
-            "Missions actives, primes et quêtes secondaires attendent votre attention, Padawan.",
+            "Les tâches ouvertes, échéances et attributions sont regroupées ici.",
           statsContent:
-            "Suivez votre alignement avec la Force, vos gains d'XP et vos niveaux d'amélioration cybernétique.",
+            "Suivez l'activité de la semaine, le travail terminé et la progression de l'équipe.",
           settingsContent:
-            "Configurez votre HUD, votre mode de thème et vos préférences de chiffrement d'archive.",
+            "Configurez les notifications, le mode de thème et la confidentialité.",
         },
         accordion: {
           title: "Accordéons",
           single: "Unique",
           multiple: "Multiple",
           q1: "Qu'est-ce que Dara UI ?",
-          a1: "Dara UI est un système de design qui donne l'impression d'une interface découverte dans une archive futuriste cachée sous la neige. Il mêle glassmorphisme, cyberpunk, esthétique gothique, minimalisme d'Apple et éléments de HUD d'anime.",
+          a1: "Dara UI est un système de design React fondé sur des surfaces en verre, une lueur douce et des mouvements calmes. Chaque composant lit ses couleurs dans le thème actif.",
           q2: "Quels thèmes sont disponibles ?",
           a2: "Nightfall (par défaut), Daylight (clair) et Dracula (violet).",
           q3: "Comment l'installer ?",
-          a3: "Lancez npm install dara-ui, puis import { Button, Card, Input } from 'dara-ui'. Compatible avec Vite, Next.js et CRA.",
+          a3: "Lancez npm install dara-ui, puis import { Button, Card, Input } from 'dara-ui'. Compatible avec Vite, Next.js et d'autres projets React.",
         },
         progress: {
           title: "Progression",
@@ -1018,20 +1016,20 @@ export const demoTranslations = {
           error: "Toast d'erreur",
           warning: "Toast d'avertissement",
           info: "Toast d'information",
-          successMessage: "Mission terminée ! +300 XP gagnés.",
+          successMessage: "Tâche terminée ! +300 XP gagnés.",
           errorMessage: "Connexion perdue. Nouvelle tentative...",
           warningMessage: "Veuillez vérifier votre connexion.",
-          infoMessage: "Les archives sont en cours d'indexation.",
+          infoMessage: "Les fichiers sont en cours d'indexation.",
         },
         modal: {
           title: "Modales",
           open: "Ouvrir la modale",
           openLarge: "Ouvrir la grande modale",
-          archiveAccess: "Accès aux archives",
-          accept: "Accepter la mission",
+          archiveAccess: "Confirmer l'action",
+          accept: "Confirmer",
           description:
-            "Vous avez découvert un fragment d'archive Jedi scellé. Cette modale utilise une surface de verre épaisse avec un flou de 30 px, une animation d'apparition et un rendu via un portail React.",
-          largeTitle: "Chambre forte scellée",
+            "Cette modale utilise une surface de verre épaisse avec un flou de 30 px, une animation d'apparition et un rendu via un portail React.",
+          largeTitle: "Grande modale",
           largeDescription:
             "Fermez-la avec la croix, l'arrière-plan ou la touche Échap.",
         },
@@ -1059,39 +1057,40 @@ export const demoTranslations = {
           title: "Cartes de quête",
           buildCMS: "Construire le CMS",
           buildCMSDesc:
-            "Déployez l'interface d'archive Jedi chiffrée avant la fonte des neiges.",
-          secureArchives: "Sécuriser les archives",
+            "Livrez le nouveau gestionnaire de contenu avant la fin du sprint.",
+          secureArchives: "Sécuriser le stockage",
           secureArchivesDesc:
-            "Mettez en place un chiffrement de bout en bout pour toutes les données de l'archive.",
+            "Ajoutez un chiffrement de bout en bout pour chaque fichier stocké.",
           reviews: "Terminer 3 revues de code",
           tests: "Écrire 5 tests unitaires",
         },
         character: {
           title: "Cartes de personnage",
-          daraName: "Dara",
-          daraSubtitle: "Archiviste Jedi",
-          daraQuote: "L'obscurité n'est pas à craindre - elle est à archiver.",
-          humanCyborg: "Humain/Cyborg",
-          jediOrder: "Ordre Jedi",
-          cipherName: "Cipher",
-          cipherSubtitle: "Netrunner",
-          cipherQuote: "Le code est la clé de tout.",
-          cyborg: "Cyborg",
-          netwatch: "Netwatch",
-          force: "Force",
-          combat: "Combat",
-          intelligence: "Intelligence",
-          wisdom: "Sagesse",
-          hacking: "Piratage",
-          stealth: "Furtivité",
+          explorerName: "Explorateur",
+          explorerSubtitle: "Chercheur de terrain",
+          explorerQuote:
+            "Chaque question est une porte qui mérite d'être ouverte.",
+          builderName: "Bâtisseur",
+          builderSubtitle: "Ingénieur systèmes",
+          builderQuote: "Les bons outils disparaissent quand on les utilise.",
+          curious: "Curieux",
+          patient: "Patient",
+          precise: "Précis",
+          calm: "Calme",
+          focus: "Concentration",
+          speed: "Vitesse",
+          logic: "Logique",
+          insight: "Intuition",
+          coding: "Code",
+          precision: "Précision",
           agility: "Agilité",
         },
         stats: {
           title: "Widgets de statistiques",
-          force: "STATS DE LA FORCE",
+          skills: "STATS DE COMPÉTENCES",
           vitals: "CONSTANTES",
           health: "Santé",
-          mana: "Mana",
+          mana: "Énergie",
           stamina: "Endurance",
         },
         product: {
@@ -1099,29 +1098,29 @@ export const demoTranslations = {
           layouts: "Dispositions produit",
           limited: "Édition limitée",
           items: {
-            cyberpunk: {
-              title: "Cyberpunk 2077 - Édition Collector",
+            box: {
+              title: "Coffret collector",
               description:
-                "Coffret collector en édition limitée avec artbook, boîtier steelbook et contenu numérique exclusif.",
+                "Coffret limité avec artbook, boîtier métal et contenu numérique bonus.",
               category: "Jeux",
             },
-            holocron: {
-              title: "Holocron Jedi - Édition limitée",
+            lamp: {
+              title: "Lampe de bureau connectée",
               description:
-                "Réplique authentique d'holocron Jedi avec effets lumineux et sonores. Limitée à 500 exemplaires dans le monde.",
-              category: "Objets de collection",
+                "Lampe de bureau réglable avec lumière chaude ou froide et variateur tactile.",
+              category: "Maison",
             },
             controller: {
-              title: "Manette Samouraï Néon",
+              title: "Manette sans fil",
               description:
-                "Manette sans fil avec éclairage RGB, boutons arrière programmables et connexion à faible latence.",
+                "Manette sans fil avec éclairage RGB, boutons arrière programmables et faible latence.",
               category: "Accessoires",
             },
-            shard: {
-              title: "Fragment de données - Chiffré",
+            drive: {
+              title: "Disque portable",
               description:
-                "Fragment de données chiffré contenant des extraits d'archives classifiés. Nécessite une habilitation de niveau 5.",
-              category: "Données",
+                "Disque chiffré compact avec transferts rapides et coque robuste.",
+              category: "Stockage",
             },
           },
         },
@@ -1134,30 +1133,30 @@ export const demoTranslations = {
             glass: {
               title: "L'avenir du glassmorphisme dans le design d'interface",
               excerpt:
-                "Découvrez comment le glassmorphisme évolue et pourquoi il est devenu l'esthétique de référence des interfaces modernes.",
-              author: "Jane Doe",
+                "Découvrez comment le glassmorphisme évolue et pourquoi il est devenu un style de référence des interfaces modernes.",
+              author: "Auteur invité",
               category: "Design",
             },
             system: {
               title: "Construire un système de design de zéro",
               excerpt:
                 "Un guide pratique pour bâtir un système de design évolutif, des tokens aux composants.",
-              author: "John Smith",
+              author: "Rédaction",
               category: "Développement",
             },
             tilt: {
               title: "Maîtriser les effets de survol 3D dans React",
               excerpt:
                 "Apprenez à créer des effets d'inclinaison 3D fluides pour les cartes, images et éléments interactifs.",
-              author: "Alex Rivers",
+              author: "Équipe front-end",
               category: "React",
             },
-            cyberpunk: {
-              title: "L'art de l'esthétique cyberpunk",
+            motion: {
+              title: "Concevoir des animations qui expliquent",
               excerpt:
-                "Plongez dans l'esthétique cyberpunk et son influence sur le design d'interface moderne.",
-              author: "Taylor Night",
-              category: "Esthétique",
+                "Comment des animations courtes et utiles aident à comprendre ce qui vient de se passer.",
+              author: "Équipe design",
+              category: "Animation",
             },
           },
         },

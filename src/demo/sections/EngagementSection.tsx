@@ -31,6 +31,7 @@ import {
   useTheme,
 } from "../../index";
 import type { CommentData, SearchItem, TableColumn } from "../../index";
+import { hrefFor, navigate } from "../router";
 import { Preview, Section } from "../Section";
 
 interface Row {
@@ -47,6 +48,16 @@ const rows: Row[] = [
   { name: "Toast", category: "feedback", size: 5.1, status: "stable" },
   { name: "Comments", category: "blog", size: 17.3, status: "beta" },
 ];
+
+const authorLinks = [
+  { url: "https://github.com" },
+  { url: "https://x.com" },
+  { url: "https://linkedin.com" },
+  { url: "https://example.com" },
+  { url: "mailto:hello@example.com" },
+];
+
+const shareUrl = "https://example.com/blog/glass-interface";
 
 const hoursAgo = (count: number) => new Date(Date.now() - count * 3600 * 1000);
 
@@ -96,14 +107,14 @@ export const EngagementSection = () => {
       title: t("demo.engagement.search.post1"),
       description: t("demo.engagement.search.post1Desc"),
       category: t("demo.engagement.search.categoryPosts"),
-      href: "#blog",
+      href: hrefFor("components/blog"),
     },
     {
       id: "p2",
       title: t("demo.engagement.search.post2"),
       description: t("demo.engagement.search.post2Desc"),
       category: t("demo.engagement.search.categoryPosts"),
-      href: "#blog",
+      href: hrefFor("examples/blog-post"),
     },
     {
       id: "p3",
@@ -111,21 +122,21 @@ export const EngagementSection = () => {
       description: t("demo.engagement.search.post3Desc"),
       category: t("demo.engagement.search.categoryPosts"),
       keywords: ["rtl", "persian"],
-      href: "#blog",
+      href: hrefFor("docs/localization"),
     },
     {
       id: "g1",
       title: t("demo.engagement.search.page1"),
       description: t("demo.engagement.search.page1Desc"),
       category: t("demo.engagement.search.categoryPages"),
-      href: "#actions",
+      href: hrefFor("components/actions"),
     },
     {
       id: "g2",
       title: t("demo.engagement.search.page2"),
       description: t("demo.engagement.search.page2Desc"),
       category: t("demo.engagement.search.categoryPages"),
-      href: "#layout",
+      href: hrefFor("docs/theming"),
     },
   ];
 
@@ -190,13 +201,7 @@ export const EngagementSection = () => {
           followers={12800}
           showFollow
           glow="primary"
-          links={[
-            { url: "https://github.com/idarigan" },
-            { url: "https://x.com/dara" },
-            { url: "https://linkedin.com/in/dara" },
-            { url: "https://dara-ui.dev" },
-            { url: "mailto:hello@dara-ui.dev" },
-          ]}
+          links={authorLinks}
         />
         <div className="flex flex-col justify-center gap-6 md:col-span-1 xl:col-span-2">
           <AuthorCard
@@ -208,10 +213,7 @@ export const EngagementSection = () => {
             posts={42}
             followers={12800}
             showFollow
-            links={[
-              { url: "https://github.com/idarigan" },
-              { url: "https://x.com/dara" },
-            ]}
+            links={authorLinks.slice(0, 2)}
           />
           <AuthorCard
             layout="compact"
@@ -225,12 +227,12 @@ export const EngagementSection = () => {
       <Preview title={t("demo.engagement.share.title")}>
         <div className="flex w-full flex-wrap items-start gap-10">
           <ShareBar
-            url="https://dara-ui.dev/blog/glass-interface"
+            url={shareUrl}
             title={t("demo.engagement.share.postTitle")}
             platforms={["x", "linkedin", "telegram", "copy", "native"]}
           />
           <ShareBar
-            url="https://dara-ui.dev/blog/glass-interface"
+            url={shareUrl}
             title={t("demo.engagement.share.postTitle")}
             showLabels
             variant="outline"
@@ -238,7 +240,7 @@ export const EngagementSection = () => {
             label={false}
           />
           <ShareBar
-            url="https://dara-ui.dev/blog/glass-interface"
+            url={shareUrl}
             title={t("demo.engagement.share.postTitle")}
             layout="vertical"
             variant="ghost"
@@ -374,7 +376,11 @@ export const EngagementSection = () => {
         <EmptyState size="sm" variant="empty" />
         <EmptyState size="sm" variant="error" onRetry={() => {}} />
         <div className="col-span-full">
-          <EmptyState variant="notFound" size="lg" homeHref="#actions" />
+          <EmptyState
+            variant="notFound"
+            size="lg"
+            homeHref={hrefFor("components/actions")}
+          />
         </div>
       </Preview>
 
@@ -393,6 +399,7 @@ export const EngagementSection = () => {
           items={searchItems}
           recent={searchItems.slice(0, 3)}
           shortcut={false}
+          navigate={navigate}
         />
       </Preview>
 
