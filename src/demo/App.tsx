@@ -17,6 +17,8 @@ import {
   Particles,
   Rain,
   Range,
+  SearchDialog,
+  SearchTrigger,
   SocialMedia,
   Switch,
   Tetris,
@@ -28,16 +30,18 @@ import {
   useI18n,
   version,
 } from "../index";
-import type { LanguageOption, NavLink } from "../index";
+import type { LanguageOption, NavLink, SearchItem } from "../index";
 import { DocsLink } from "./DocsLink";
 import { DocsNav } from "./DocsNav";
 import { blogTranslations } from "./blogTranslations";
 import { demoTranslations } from "./demoTranslations";
+import { engagementTranslations } from "./engagementTranslations";
 import { useActiveSection } from "./useActiveSection";
 import { ActionsSection } from "./sections/ActionsSection";
 import { BlogSection } from "./sections/BlogSection";
 import { CardsSection } from "./sections/CardsSection";
 import { DisplaySection } from "./sections/DisplaySection";
+import { EngagementSection } from "./sections/EngagementSection";
 import { FeedbackSection } from "./sections/FeedbackSection";
 import { FormsSection } from "./sections/FormsSection";
 import { LayoutSection } from "./sections/LayoutSection";
@@ -53,6 +57,7 @@ const sectionIds = [
   "feedback",
   "cards",
   "blog",
+  "engagement",
   "layout",
 ] as const;
 
@@ -94,26 +99,40 @@ const brand = (
 
 type DemoBranch = { demo: Record<string, unknown> };
 
-const mergeLanguage = (
-  library: object,
-  demo: DemoBranch,
-  blog: DemoBranch,
-) => ({
+const mergeLanguage = (library: object, ...parts: DemoBranch[]) => ({
   ...library,
-  demo: {
-    ...demo.demo,
-    ...blog.demo,
-    sections: {
-      ...(demo.demo.sections as object),
-      ...(blog.demo.sections as object),
-    },
-  },
+  demo: parts.reduce<Record<string, unknown>>(
+    (merged, part) => ({
+      ...merged,
+      ...part.demo,
+      sections: {
+        ...(merged.sections as object | undefined),
+        ...(part.demo.sections as object),
+      },
+    }),
+    {},
+  ),
 });
 
 const appTranslations = {
-  en: mergeLanguage(translations.en, demoTranslations.en, blogTranslations.en),
-  fa: mergeLanguage(translations.fa, demoTranslations.fa, blogTranslations.fa),
-  fr: mergeLanguage(translations.fr, demoTranslations.fr, blogTranslations.fr),
+  en: mergeLanguage(
+    translations.en,
+    demoTranslations.en,
+    blogTranslations.en,
+    engagementTranslations.en,
+  ),
+  fa: mergeLanguage(
+    translations.fa,
+    demoTranslations.fa,
+    blogTranslations.fa,
+    engagementTranslations.fa,
+  ),
+  fr: mergeLanguage(
+    translations.fr,
+    demoTranslations.fr,
+    blogTranslations.fr,
+    engagementTranslations.fr,
+  ),
 };
 
 // ============================================
@@ -173,6 +192,7 @@ function Shell() {
   const [opacity, setOpacity] = useState(30);
   const [density, setDensity] = useState(25);
   const [blur, setBlur] = useState(10);
+  const [searchOpen, setSearchOpen] = useState(false);
   const activeSection = useActiveSection(sectionIds);
 
   const hasSound = soundBackgrounds.includes(background);
@@ -198,6 +218,18 @@ function Shell() {
   const navLinks: NavLink[] = useMemo(
     () => sections.map((s) => ({ label: s.label, href: `#${s.id}` })),
     [sections],
+  );
+
+  const searchItems: SearchItem[] = useMemo(
+    () =>
+      sections.map((s) => ({
+        id: s.id,
+        title: s.label,
+        description: t(`demo.sections.${s.id}.description`),
+        category: t("demo.engagement.search.categoryPages"),
+        href: `#${s.id}`,
+      })),
+    [sections, t],
   );
 
   return (
@@ -272,6 +304,14 @@ function Shell() {
       )}
       {cursor && <CustomCursor />}
 
+      {/* Search */}
+      <SearchDialog
+        open={searchOpen}
+        onOpenChange={setSearchOpen}
+        items={searchItems}
+        recent={searchItems.slice(0, 4)}
+      />
+
       {/* Navbar */}
       <Navbar
         brand={brand}
@@ -288,6 +328,9 @@ function Shell() {
         showThemeChanger
         themeChanger={<ThemeChanger iconOnly size="sm" />}
         themeChangerMobile={<ThemeChanger iconOnly size="sm" openUpward />}
+        rightContent={
+          <SearchTrigger compact onClick={() => setSearchOpen(true)} />
+        }
       />
 
       <main className="relative z-10 mx-auto max-w-6xl overflow-x-clip px-4 pt-32 pb-24">
@@ -402,6 +445,7 @@ function Shell() {
             <FeedbackSection />
             <CardsSection />
             <BlogSection />
+            <EngagementSection />
             <LayoutSection />
           </div>
         </div>
