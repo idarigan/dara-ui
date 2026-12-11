@@ -32,7 +32,7 @@ export interface ParticlesProps {
    */
   opacityRange?: [number, number];
   /**
-   * Size range [min, max] in pixels
+   * Radius range [min, max] in pixels
    * @default [0.5, 2.5]
    */
   sizeRange?: [number, number];
@@ -91,6 +91,7 @@ const DEFAULT_SIZE: [number, number] = [0.5, 2.5];
 const DEFAULT_SPEED: [number, number] = [0.1, 0.4];
 const LEVELS = 4;
 const FPS = 30;
+const TAU = Math.PI * 2;
 
 // ============================================
 // HELPERS
@@ -118,7 +119,7 @@ const resolveToken = (value: string): string => {
  * Dara UI Particles - Animated starfield/particle background
  *
  * Features:
- * - Configurable particle count, colors, sizes, and speeds
+ * - Round particles with configurable count, colors, sizes, and speeds
  * - Theme-aware default colors that follow the active theme tokens
  * - One color or many, passed as a string or an array
  * - Layer opacity and blur control
@@ -335,13 +336,10 @@ export const Particles: React.FC<ParticlesProps> = React.memo(
           ctx.beginPath();
 
           group.forEach((particle) => {
-            const size = particle.size * 2;
-            ctx.rect(
-              particle.x + particle.dx - particle.size,
-              particle.y + particle.dy - particle.size,
-              size,
-              size,
-            );
+            const x = particle.x + particle.dx;
+            const y = particle.y + particle.dy;
+            ctx.moveTo(x + particle.size, y);
+            ctx.arc(x, y, particle.size, 0, TAU);
           });
 
           ctx.fill();
