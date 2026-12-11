@@ -20,6 +20,11 @@ interface ButtonBaseProps {
     | "success"
     | "outline";
   /**
+   * Color the gradient variant is built from
+   * @default "primary"
+   */
+  tone?: "primary" | "secondary" | "accent";
+  /**
    * Button size
    * @default "md"
    */
@@ -70,6 +75,8 @@ type ButtonElement = HTMLButtonElement | HTMLAnchorElement;
  *
  * Features:
  * - Multiple variants: primary, secondary, accent, gradient, glass, danger, success, outline
+ * - Gradient variant runs from the tone color to its darker or lighter shade
+ * - Outline variant shares the glass button border
  * - Three sizes: sm, md, lg
  * - Glow effects with theme-aware shadows
  * - Loading state with spinner
@@ -84,6 +91,7 @@ export const Button = React.forwardRef<ButtonElement, ButtonProps>(
       as: Component = "button",
       children,
       variant = "primary",
+      tone = "primary",
       size = "md",
       fullWidth = false,
       loading = false,
@@ -103,14 +111,32 @@ export const Button = React.forwardRef<ButtonElement, ButtonProps>(
       disabled?: boolean;
     };
 
+    const gradientAttr =
+      variant === "gradient" && tone !== "primary"
+        ? { "data-gradient": tone }
+        : {};
+
     // Conditionally build the final props object
     const elementProps =
       Component === "button"
-        ? { ...restWithoutDisabled, disabled: disabled || loading }
-        : restWithoutDisabled;
+        ? {
+            ...restWithoutDisabled,
+            ...gradientAttr,
+            disabled: disabled || loading,
+          }
+        : { ...restWithoutDisabled, ...gradientAttr };
 
     const baseStyles =
       "btn-shine inline-flex items-center justify-center gap-2 font-heading font-semibold tracking-wide transition-all duration-180 rounded-full active:scale-95 disabled:opacity-45 disabled:cursor-not-allowed disabled:pointer-events-none relative overflow-hidden hover:-translate-y-0.5 no-underline hover:no-underline";
+
+    const gradientShadows = {
+      primary:
+        "shadow-[var(--shadow-btn-primary)] hover:shadow-[var(--shadow-btn-primary-hover)]",
+      secondary:
+        "shadow-[var(--shadow-btn-secondary)] hover:shadow-[var(--shadow-btn-secondary-hover)]",
+      accent:
+        "shadow-[var(--shadow-btn-accent)] hover:shadow-[var(--shadow-btn-accent-hover)]",
+    };
 
     const variants = {
       primary:
@@ -119,8 +145,7 @@ export const Button = React.forwardRef<ButtonElement, ButtonProps>(
         "bg-[var(--color-secondary-solid)] !text-white shadow-[var(--shadow-btn-secondary)] hover:bg-[var(--color-secondary-hover)] hover:shadow-[var(--shadow-btn-secondary-hover)] hover:brightness-105",
       accent:
         "bg-[var(--color-accent-solid)] !text-white shadow-[var(--shadow-btn-accent)] hover:bg-[var(--color-accent-hover)] hover:shadow-[var(--shadow-btn-accent-hover)] hover:brightness-105",
-      gradient:
-        "bg-[image:var(--gradient-primary)] !text-white shadow-[var(--shadow-btn-primary)] hover:shadow-[var(--shadow-btn-primary-hover)] hover:brightness-110",
+      gradient: `bg-[image:var(--gradient-primary)] !text-white hover:brightness-110 ${gradientShadows[tone]}`,
       glass:
         "glass !text-[var(--color-text-primary)] hover:bg-[var(--color-bg-elevated)]/40 hover:border-[var(--color-border-secondary)] hover:shadow-[var(--shadow-float)]",
       danger:
@@ -128,8 +153,7 @@ export const Button = React.forwardRef<ButtonElement, ButtonProps>(
       success:
         "bg-[var(--color-success-solid)] !text-white shadow-[var(--shadow-btn-success)] hover:bg-[var(--color-success-hover)] hover:shadow-[var(--shadow-btn-success-hover)] hover:brightness-105",
       outline:
-        // border-current: the border is always the exact text colour (idle, hover, custom className text-*)
-        "bg-transparent !text-[var(--color-text-primary)] border-2 border-current hover:bg-[var(--color-primary-light)] hover:!text-[var(--color-primary)] hover:shadow-[var(--shadow-btn-primary)]",
+        "bg-transparent !text-[var(--color-text-primary)] border border-[var(--glass-border-strong)] outline outline-1 outline-[color:var(--glass-outline)] hover:bg-[var(--color-primary-light)] hover:!text-[var(--color-primary)] hover:border-[var(--color-primary)]",
     };
 
     const sizes = {
@@ -139,12 +163,9 @@ export const Button = React.forwardRef<ButtonElement, ButtonProps>(
     };
 
     const glowStyles = {
-      primary:
-        "hover:shadow-[var(--shadow-glow-primary-strong)]",
-      secondary:
-        "hover:shadow-[var(--shadow-glow-secondary-strong)]",
-      accent:
-        "hover:shadow-[var(--shadow-glow-accent-strong)]",
+      primary: "hover:shadow-[var(--shadow-glow-primary-strong)]",
+      secondary: "hover:shadow-[var(--shadow-glow-secondary-strong)]",
+      accent: "hover:shadow-[var(--shadow-glow-accent-strong)]",
     };
 
     const classes = [
@@ -177,4 +198,3 @@ export const Button = React.forwardRef<ButtonElement, ButtonProps>(
 
 Button.displayName = "Button";
 export default Button;
-

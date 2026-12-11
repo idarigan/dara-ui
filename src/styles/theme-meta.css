@@ -13,6 +13,7 @@
   --theme-mode: dark;
   --backdrop-strength: 1;
   --glass-sheen: rgba(255, 255, 255, 0.07);
+  --gradient-shade: white;
 }
 
 /* ----- Daylight ----- */
@@ -20,6 +21,7 @@
   --theme-mode: light;
   --backdrop-strength: 0.55;
   --glass-sheen: rgba(255, 255, 255, 0.55);
+  --gradient-shade: black;
 }
 
 /* ----- Dracula ----- */
@@ -27,4 +29,86 @@
   --theme-mode: dark;
   --backdrop-strength: 1;
   --glass-sheen: rgba(255, 255, 255, 0.06);
+  --gradient-shade: white;
+}
+
+/* =============================================
+   GRADIENTS
+   ============================================= */
+
+/* ----- Tones ----- */
+:root,
+[data-theme] {
+  --tone-gradient-primary: linear-gradient(
+    135deg,
+    var(--color-primary-solid) 0%,
+    color-mix(in srgb, var(--color-primary-solid) 78%, var(--gradient-shade))
+      100%
+  );
+  --tone-gradient-secondary: linear-gradient(
+    135deg,
+    var(--color-secondary-solid) 0%,
+    color-mix(in srgb, var(--color-secondary-solid) 78%, var(--gradient-shade))
+      100%
+  );
+  --tone-gradient-accent: linear-gradient(
+    135deg,
+    var(--color-accent-solid) 0%,
+    color-mix(in srgb, var(--color-accent-solid) 78%, var(--gradient-shade))
+      100%
+  );
+  --tone-gradient-success: linear-gradient(
+    135deg,
+    var(--color-success-solid) 0%,
+    color-mix(in srgb, var(--color-success-solid) 78%, var(--gradient-shade))
+      100%
+  );
+  --tone-gradient-danger: linear-gradient(
+    135deg,
+    var(--color-danger-solid) 0%,
+    color-mix(in srgb, var(--color-danger-solid) 78%, var(--gradient-shade))
+      100%
+  );
+
+  --tone-hero-primary: linear-gradient(
+    135deg,
+    var(--color-text-primary) 0%,
+    color-mix(in srgb, var(--color-primary) 72%, var(--gradient-shade)) 55%,
+    var(--color-primary-solid) 100%
+  );
+  --tone-hero-secondary: linear-gradient(
+    135deg,
+    var(--color-text-primary) 0%,
+    color-mix(in srgb, var(--color-secondary) 72%, var(--gradient-shade)) 55%,
+    var(--color-secondary-solid) 100%
+  );
+  --tone-hero-accent: linear-gradient(
+    135deg,
+    var(--color-text-primary) 0%,
+    color-mix(in srgb, var(--color-accent) 72%, var(--gradient-shade)) 55%,
+    var(--color-accent-solid) 100%
+  );
+
+  --gradient-secondary: var(--tone-gradient-secondary);
+  --gradient-accent: var(--tone-gradient-accent);
+  --gradient-success: var(--tone-gradient-success);
+  --gradient-danger: var(--tone-gradient-danger);
+}
+
+/* ----- Active tone ----- */
+:root,
+[data-theme],
+[data-gradient="primary"] {
+  --gradient-primary: var(--tone-gradient-primary);
+  --gradient-hero: var(--tone-hero-primary);
+}
+
+[data-gradient="secondary"] {
+  --gradient-primary: var(--tone-gradient-secondary);
+  --gradient-hero: var(--tone-hero-secondary);
+}
+
+[data-gradient="accent"] {
+  --gradient-primary: var(--tone-gradient-accent);
+  --gradient-hero: var(--tone-hero-accent);
 }
