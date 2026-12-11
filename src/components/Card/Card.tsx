@@ -1,5 +1,6 @@
-import React, { useState, useRef } from "react";
+import React, { useRef } from "react";
 import { useHoverPop } from "../../hooks/useHoverPop";
+import { useTilt } from "../../hooks/useTilt";
 
 export interface CardProps extends React.HTMLAttributes<HTMLDivElement> {
   /**
@@ -57,34 +58,10 @@ export const Card = React.forwardRef<HTMLDivElement, CardProps>(
     },
     ref,
   ) => {
-    const [rotation, setRotation] = useState({ x: 0, y: 0 });
-    const [isHovering, setIsHovering] = useState(false);
     const cardRef = useRef<HTMLDivElement>(null);
 
     useHoverPop(cardRef);
-
-    const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
-      if (!cardRef.current || !float) return;
-      const rect = cardRef.current.getBoundingClientRect();
-      const x = e.clientX - rect.left;
-      const y = e.clientY - rect.top;
-      cardRef.current.style.setProperty("--x", `${x}px`);
-      cardRef.current.style.setProperty("--y", `${y}px`);
-      const centerX = rect.width / 2;
-      const centerY = rect.height / 2;
-      const rotateX = ((y - centerY) / centerY) * -6;
-      const rotateY = ((x - centerX) / centerX) * 6;
-      setRotation({ x: rotateX, y: rotateY });
-    };
-
-    const handleMouseEnter = () => {
-      if (float) setIsHovering(true);
-    };
-
-    const handleMouseLeave = () => {
-      setIsHovering(false);
-      setRotation({ x: 0, y: 0 });
-    };
+    useTilt(cardRef, { enabled: float });
 
     const variants = {
       glass: "glass",
@@ -142,19 +119,12 @@ export const Card = React.forwardRef<HTMLDivElement, CardProps>(
         className={classes}
         style={{
           borderRadius: radiusVars[radius],
-          transform:
-            float && isHovering
-              ? `perspective(800px) rotateX(${rotation.x}deg) rotateY(${rotation.y}deg) scale(1.02)`
-              : "perspective(800px) rotateX(0deg) rotateY(0deg) scale(1)",
           transformStyle: float ? "preserve-3d" : "flat",
           transition: float
             ? "transform 0.2s ease-out, box-shadow 0.4s ease, border-radius 0.2s ease"
             : "border-radius 0.2s ease",
           ...style,
         }}
-        onMouseMove={handleMouseMove}
-        onMouseEnter={handleMouseEnter}
-        onMouseLeave={handleMouseLeave}
         {...props}
       >
         {children}
