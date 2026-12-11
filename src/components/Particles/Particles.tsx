@@ -76,7 +76,10 @@ interface Particle {
   colorIndex: number;
 }
 
-// Stable defaults
+// ============================================
+// CONSTANTS
+// ============================================
+
 const DEFAULT_COLORS = [
   "var(--color-primary)",
   "var(--color-secondary)",
@@ -86,6 +89,12 @@ const DEFAULT_COLORS = [
 const DEFAULT_OPACITY: [number, number] = [0.15, 0.5];
 const DEFAULT_SIZE: [number, number] = [0.5, 2.5];
 const DEFAULT_SPEED: [number, number] = [0.1, 0.4];
+const LEVELS = 4;
+const FPS = 30;
+
+// ============================================
+// HELPERS
+// ============================================
 
 const normalizeColors = (colors?: string | string[]): string[] => {
   const list = (Array.isArray(colors) ? colors : colors ? [colors] : []).filter(
@@ -113,6 +122,8 @@ const resolveToken = (value: string): string => {
  * - Theme-aware default colors that follow the active theme tokens
  * - One color or many, passed as a string or an array
  * - Layer opacity and blur control
+ * - Particles drawn in a few batches, one fill per color and opacity level
+ * - Frame rate cap with time-based motion
  * - Optional mouse interaction with a single cheap distance check per particle
  * - Pauses while the tab is hidden and respects reduced motion
  * - Particles are created once (and on width change / count change only)
@@ -136,6 +147,7 @@ export const Particles: React.FC<ParticlesProps> = React.memo(
     const wrapperRef = useRef<HTMLDivElement>(null);
     const canvasRef = useRef<HTMLCanvasElement>(null);
     const particlesRef = useRef<Particle[]>([]);
+    const groupsRef = useRef<Particle[][]>([]);
     const paletteRef = useRef<string[]>([]);
     const animationIdRef = useRef<number>(0);
     const pointerRef = useRef({ x: -9999, y: -9999, active: false });
@@ -190,10 +202,16 @@ export const Particles: React.FC<ParticlesProps> = React.memo(
 
       const { count, opacityRange, sizeRange, speedRange } = configRef.current;
       const paletteSize = Math.max(1, paletteRef.current.length);
+      const span = Math.max(1e-6, opacityRange[1] - opacityRange[0]);
 
       const particles: Particle[] = [];
+      const groups: Particle[][] = Array.from(
+        { length: paletteSize * LEVELS },
+        () => [],
+      );
+
       for (let i = 0; i < count; i++) {
-        particles.push({
+        const particle: Particle = {
           x: Math.random() * canvas.width,
           y: Math.random() * canvas.height,
           dx: 0,
@@ -208,9 +226,18 @@ export const Particles: React.FC<ParticlesProps> = React.memo(
             Math.random() * (opacityRange[1] - opacityRange[0]) +
             opacityRange[0],
           colorIndex: Math.floor(Math.random() * paletteSize),
-        });
+        };
+        const level = Math.min(
+          LEVELS - 1,
+          Math.floor(((particle.opacity - opacityRange[0]) / span) * LEVELS),
+        );
+
+        particles.push(particle);
+        groups[particle.colorIndex * LEVELS + level].push(particle);
       }
+
       particlesRef.current = particles;
+      groupsRef.current = groups;
     }, []);
 
     // Mount once: start loop, handle resize and pointer
@@ -236,7 +263,7 @@ export const Particles: React.FC<ParticlesProps> = React.memo(
         attributeFilter: ["data-theme"],
       });
 
-      const draw = () => {
+      const draw = (dt: number) => {
         ctx.clearRect(0, 0, canvas.width, canvas.height);
 
         const { interactive, interactionRadius, interactionStrength } =
@@ -246,11 +273,16 @@ export const Particles: React.FC<ParticlesProps> = React.memo(
         const radius = interactionRadius;
         const radiusSq = radius * radius;
         const palette = paletteRef.current;
+        const k = dt * 60;
+        const decay = Math.pow(0.9, k);
+        const settle = Math.pow(0.97, k);
+        const { opacityRange } = configRef.current;
+        const span = opacityRange[1] - opacityRange[0];
 
         particlesRef.current.forEach((particle) => {
           if (!reduceMotion) {
-            particle.y += particle.speedY;
-            particle.x += particle.speedX;
+            particle.y += particle.speedY * k;
+            particle.x += particle.speedX * k;
           }
 
           if (particle.y > canvas.height + 10) {
@@ -269,43 +301,79 @@ export const Particles: React.FC<ParticlesProps> = React.memo(
             if (distSq < radiusSq && distSq > 0.01) {
               const dist = Math.sqrt(distSq);
               const falloff = 1 - dist / radius;
-              const force = falloff * falloff * 2.2 * interactionStrength;
+              const force = falloff * falloff * 2.2 * interactionStrength * k;
               particle.vx += (diffX / dist) * force;
               particle.vy += (diffY / dist) * force;
             }
           }
 
-          particle.vx *= 0.9;
-          particle.vy *= 0.9;
-          particle.dx = (particle.dx + particle.vx) * 0.97;
-          particle.dy = (particle.dy + particle.vy) * 0.97;
+          if (particle.vx !== 0 || particle.vy !== 0 || particle.dx !== 0) {
+            particle.vx *= decay;
+            particle.vy *= decay;
+            particle.dx = (particle.dx + particle.vx) * settle;
+            particle.dy = (particle.dy + particle.vy) * settle;
 
-          ctx.beginPath();
-          ctx.arc(
-            particle.x + particle.dx,
-            particle.y + particle.dy,
-            particle.size,
-            0,
-            Math.PI * 2,
-          );
-          ctx.fillStyle =
-            palette[particle.colorIndex % palette.length] || "#fff";
-          ctx.globalAlpha = particle.opacity;
-          ctx.fill();
-          ctx.globalAlpha = 1;
+            if (
+              Math.abs(particle.vx) < 0.001 &&
+              Math.abs(particle.vy) < 0.001 &&
+              Math.abs(particle.dx) < 0.01 &&
+              Math.abs(particle.dy) < 0.01
+            ) {
+              particle.vx = particle.vy = particle.dx = particle.dy = 0;
+            }
+          }
         });
+
+        groupsRef.current.forEach((group, key) => {
+          if (group.length === 0) return;
+
+          const level = key % LEVELS;
+          const colorIndex = Math.floor(key / LEVELS);
+
+          ctx.globalAlpha = opacityRange[0] + ((level + 0.5) / LEVELS) * span;
+          ctx.fillStyle = palette[colorIndex % palette.length] || "#fff";
+          ctx.beginPath();
+
+          group.forEach((particle) => {
+            const size = particle.size * 2;
+            ctx.rect(
+              particle.x + particle.dx - particle.size,
+              particle.y + particle.dy - particle.size,
+              size,
+              size,
+            );
+          });
+
+          ctx.fill();
+        });
+
+        ctx.globalAlpha = 1;
       };
 
-      const animate = () => {
+      let lastDraw = 0;
+
+      const animate = (now: number) => {
         animationIdRef.current = requestAnimationFrame(animate);
-        if (document.hidden) return;
-        draw();
+
+        if (document.hidden) {
+          lastDraw = 0;
+          return;
+        }
+
+        if (lastDraw && now - lastDraw < 1000 / FPS - 2) return;
+
+        const dt = lastDraw
+          ? Math.min(0.1, Math.max(0, (now - lastDraw) / 1000))
+          : 1 / FPS;
+        lastDraw = now;
+
+        draw(dt);
       };
 
       if (reduceMotion) {
-        draw();
+        draw(0);
       } else {
-        animate();
+        animationIdRef.current = requestAnimationFrame(animate);
       }
 
       const onPointerMove = (e: PointerEvent) => {
@@ -326,7 +394,7 @@ export const Particles: React.FC<ParticlesProps> = React.memo(
 
       const resizeObserver = new ResizeObserver(() => {
         if (resizeCanvas()) createParticles();
-        if (reduceMotion) draw();
+        if (reduceMotion) draw(0);
       });
       resizeObserver.observe(wrapper);
 
