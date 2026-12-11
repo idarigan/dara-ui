@@ -84,6 +84,105 @@ export interface TooltipProps {
   className?: string;
 }
 
+type Side = "top" | "bottom" | "left" | "right";
+
+// ============================================
+// STYLES
+// ============================================
+
+const ANIMATION_DURATION = 160;
+
+const surfaces = {
+  glass: {
+    background: "color-mix(in srgb, var(--color-bg-elevated) 92%, transparent)",
+    border: "var(--glass-border-strong)",
+    color: "var(--color-text-primary)",
+  },
+  solid: {
+    background: "var(--color-text-primary)",
+    border: "var(--color-text-primary)",
+    color: "var(--color-bg-primary)",
+  },
+  outline: {
+    background: "var(--color-bg-primary)",
+    border: "var(--color-primary)",
+    color: "var(--color-text-primary)",
+  },
+};
+
+const sizes = {
+  sm: "px-2 py-1 text-xs",
+  md: "px-3 py-1.5 text-[13px]",
+  lg: "px-4 py-2 text-sm",
+};
+
+const hiddenTransform: Record<Side, string> = {
+  top: "translate3d(0, 4px, 0) scale(0.96)",
+  bottom: "translate3d(0, -4px, 0) scale(0.96)",
+  left: "translate3d(4px, 0, 0) scale(0.96)",
+  right: "translate3d(-4px, 0, 0) scale(0.96)",
+};
+
+const origins: Record<Side, string> = {
+  top: "50% 100%",
+  bottom: "50% 0",
+  left: "100% 50%",
+  right: "0 50%",
+};
+
+const arrowShapes: Record<Side, { w: number; h: number; d: string }> = {
+  top: { w: 12, h: 7, d: "M0 0L6 6L12 0" },
+  bottom: { w: 12, h: 7, d: "M0 7L6 1L12 7" },
+  left: { w: 7, h: 12, d: "M0 0L6 6L0 12" },
+  right: { w: 7, h: 12, d: "M7 0L1 6L7 12" },
+};
+
+// ============================================
+// ARROW
+// ============================================
+
+const Arrow: React.FC<{
+  side: Side;
+  align: string;
+  fill: string;
+  stroke: string;
+}> = ({ side, align, fill, stroke }) => {
+  const shape = arrowShapes[side];
+  const vertical = side === "top" || side === "bottom";
+
+  const along: React.CSSProperties = vertical
+    ? align === "left"
+      ? { left: 12 }
+      : align === "right"
+        ? { right: 12 }
+        : { left: "calc(50% - 6px)" }
+    : { top: "calc(50% - 6px)" };
+
+  return (
+    <svg
+      width={shape.w}
+      height={shape.h}
+      viewBox={`0 0 ${shape.w} ${shape.h}`}
+      aria-hidden="true"
+      style={{
+        position: "absolute",
+        overflow: "visible",
+        [side]: "100%",
+        ...along,
+      }}
+    >
+      <path d={`${shape.d}Z`} fill={fill} />
+      <path
+        d={shape.d}
+        fill="none"
+        stroke={stroke}
+        strokeWidth="1"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+};
+
 /**
  * Dara UI Tooltip - Popup tooltips with positioning and animations
  *
@@ -91,12 +190,12 @@ export interface TooltipProps {
  * - Multiple placements (top, bottom, left, right, corners)
  * - Placements are physical, left stays left in RTL
  * - Glass, solid, and outline variants
- * - Arrow indicator
+ * - Arrow drawn as an outlined SVG that joins the border
+ * - Fade and slide from the side it points to
  * - Delay controls
  * - Controlled/Uncontrolled modes
  * - Portal rendering for correct z-index
- * - Proper fade + position (no corner jump)
- * - RTL text direction via MutationObserver
+ * - Text direction follows the content
  */
 export const Tooltip: React.FC<TooltipProps> = ({
   content,
@@ -118,7 +217,6 @@ export const Tooltip: React.FC<TooltipProps> = ({
   const [mounted, setMounted] = useState(false);
   const [visible, setVisible] = useState(false);
   const [coords, setCoords] = useState({ top: -9999, left: -9999 });
-  const [isRTL, setIsRTL] = useState(false);
   const tooltipId = React.useId();
   const triggerRef = useRef<HTMLDivElement>(null);
   const tooltipRef = useRef<HTMLDivElement>(null);
@@ -128,37 +226,8 @@ export const Tooltip: React.FC<TooltipProps> = ({
   const isControlled = controlledOpen !== undefined;
   const isVisible = isControlled ? controlledOpen : isOpen;
 
-  // RTL detection - listen for dir attribute changes
-  useEffect(() => {
-    const updateDir = () => {
-      setIsRTL(document.documentElement.dir === "rtl");
-    };
-    updateDir();
-
-    const observer = new MutationObserver(updateDir);
-    observer.observe(document.documentElement, {
-      attributes: true,
-      attributeFilter: ["dir"],
-    });
-
-    return () => observer.disconnect();
-  }, []);
-
-  const sizeStyles = {
-    sm: "px-2.5 py-1.5 text-xs",
-    md: "px-3.5 py-2 text-sm",
-    lg: "px-[18px] py-2.5 text-base",
-  };
-
-  // Real design-system surfaces
-  const variantClass =
-    variant === "solid"
-      ? "glass-solid"
-      : variant === "outline"
-        ? "glass-outline"
-        : "glass";
-
-  const ANIMATION_DURATION = 150;
+  const [side, align = "center"] = placement.split("-") as [Side, string?];
+  const surface = surfaces[variant];
 
   const calculatePosition = useCallback(() => {
     const trigger = triggerRef.current;
@@ -171,67 +240,49 @@ export const Tooltip: React.FC<TooltipProps> = ({
 
     if (tooltipWidth === 0 || tooltipHeight === 0) return false;
 
-    const gap = 8;
-    let top: number;
-    let left: number;
-
+    const gap = arrow ? 10 : 6;
     const cx = triggerRect.left + triggerRect.width / 2;
     const cy = triggerRect.top + triggerRect.height / 2;
 
-    switch (placement) {
-      case "top":
-        top = triggerRect.top - tooltipHeight - gap;
-        left = cx - tooltipWidth / 2;
-        break;
-      case "bottom":
-        top = triggerRect.bottom + gap;
-        left = cx - tooltipWidth / 2;
-        break;
-      case "left":
-        top = cy - tooltipHeight / 2;
-        left = triggerRect.left - tooltipWidth - gap;
-        break;
-      case "right":
-        top = cy - tooltipHeight / 2;
-        left = triggerRect.right + gap;
-        break;
-      case "top-left":
-        top = triggerRect.top - tooltipHeight - gap;
-        left = triggerRect.left;
-        break;
-      case "top-right":
-        top = triggerRect.top - tooltipHeight - gap;
-        left = triggerRect.right - tooltipWidth;
-        break;
-      case "bottom-left":
-        top = triggerRect.bottom + gap;
-        left = triggerRect.left;
-        break;
-      case "bottom-right":
-        top = triggerRect.bottom + gap;
-        left = triggerRect.right - tooltipWidth;
-        break;
+    let top: number;
+    let left: number;
+
+    if (side === "left" || side === "right") {
+      top = cy - tooltipHeight / 2;
+      left =
+        side === "left"
+          ? triggerRect.left - tooltipWidth - gap
+          : triggerRect.right + gap;
+    } else {
+      top =
+        side === "top"
+          ? triggerRect.top - tooltipHeight - gap
+          : triggerRect.bottom + gap;
+      left =
+        align === "left"
+          ? triggerRect.left
+          : align === "right"
+            ? triggerRect.right - tooltipWidth
+            : cx - tooltipWidth / 2;
     }
 
     const vw = window.innerWidth;
     const vh = window.innerHeight;
-    if (left < 8) left = 8;
-    if (left + tooltipWidth > vw - 8) left = vw - tooltipWidth - 8;
-    if (top < 8) top = 8;
-    if (top + tooltipHeight > vh - 8) top = vh - tooltipHeight - 8;
+    left = Math.max(8, Math.min(left, vw - tooltipWidth - 8));
+    top = Math.max(8, Math.min(top, vh - tooltipHeight - 8));
 
     setCoords({ top, left });
     return true;
-  }, [placement]);
+  }, [side, align, arrow]);
 
   useLayoutEffect(() => {
     if (!isVisible) {
       setVisible(false);
-      const t = setTimeout(() => {
+      const timer = setTimeout(() => {
         setMounted(false);
         setCoords({ top: -9999, left: -9999 });
       }, ANIMATION_DURATION);
-      return () => clearTimeout(t);
+      return () => clearTimeout(timer);
     }
 
     setMounted(true);
@@ -242,27 +293,16 @@ export const Tooltip: React.FC<TooltipProps> = ({
 
     const tryMeasure = () => {
       attempts += 1;
-      if (calculatePosition()) {
+      if (calculatePosition() || attempts >= 8) {
         setVisible(true);
         return;
       }
-      if (attempts < 8) {
-        raf = requestAnimationFrame(tryMeasure);
-      } else {
-        setVisible(true);
-      }
+      raf = requestAnimationFrame(tryMeasure);
     };
 
     raf = requestAnimationFrame(tryMeasure);
     return () => cancelAnimationFrame(raf);
   }, [isVisible, calculatePosition]);
-
-  // Re-calculate position when RTL changes
-  useEffect(() => {
-    if (isVisible && mounted) {
-      calculatePosition();
-    }
-  }, [isRTL, isVisible, mounted, calculatePosition]);
 
   useEffect(() => {
     if (!isVisible) return;
@@ -277,14 +317,8 @@ export const Tooltip: React.FC<TooltipProps> = ({
 
   const showTooltip = useCallback(() => {
     if (disabled) return;
-    if (showTimeout.current) {
-      clearTimeout(showTimeout.current);
-      showTimeout.current = null;
-    }
-    if (hideTimeout.current) {
-      clearTimeout(hideTimeout.current);
-      hideTimeout.current = null;
-    }
+    if (showTimeout.current) clearTimeout(showTimeout.current);
+    if (hideTimeout.current) clearTimeout(hideTimeout.current);
     showTimeout.current = setTimeout(() => {
       if (!isControlled) setIsOpen(true);
       onOpen?.();
@@ -292,10 +326,7 @@ export const Tooltip: React.FC<TooltipProps> = ({
   }, [disabled, delay, isControlled, onOpen]);
 
   const hideTooltip = useCallback(() => {
-    if (showTimeout.current) {
-      clearTimeout(showTimeout.current);
-      showTimeout.current = null;
-    }
+    if (showTimeout.current) clearTimeout(showTimeout.current);
     hideTimeout.current = setTimeout(() => {
       if (!isControlled) setIsOpen(false);
       onClose?.();
@@ -308,21 +339,6 @@ export const Tooltip: React.FC<TooltipProps> = ({
       if (hideTimeout.current) clearTimeout(hideTimeout.current);
     };
   }, []);
-
-  const arrowPos: Record<TooltipPlacement, string> = {
-    top: "bottom-[-5px] left-1/2 -translate-x-1/2",
-    bottom: "top-[-5px] left-1/2 -translate-x-1/2",
-    left: "right-[-5px] top-1/2 -translate-y-1/2",
-    right: "left-[-5px] top-1/2 -translate-y-1/2",
-    "top-left": "bottom-[-5px] left-3",
-    "top-right": "bottom-[-5px] right-3",
-    "bottom-left": "top-[-5px] left-3",
-    "bottom-right": "top-[-5px] right-3",
-  };
-
-  const getArrowPos = (): string => {
-    return arrowPos[placement] || arrowPos["top"];
-  };
 
   return (
     <>
@@ -342,39 +358,38 @@ export const Tooltip: React.FC<TooltipProps> = ({
         createPortal(
           <div
             ref={tooltipRef}
-            className={`
-              z-[10002]
-              font-sans text-[var(--color-text-primary)]
-              transition-opacity duration-150 ease-out
-              pointer-events-none
-              ${visible ? "opacity-100" : "opacity-0"}
-              ${variantClass}
-              ${sizeStyles[size]}
-              ${className}
-              ${isRTL ? "text-right" : "text-left"}
-            `}
+            id={tooltipId}
+            role="tooltip"
+            dir="auto"
+            className={`pointer-events-none font-sans font-medium ${sizes[size]} ${className}`}
             style={{
               position: "fixed",
               top: coords.top,
               left: coords.left,
               maxWidth,
-              direction: isRTL ? "rtl" : "ltr",
+              zIndex: 10002,
+              background: surface.background,
+              color: surface.color,
+              border: `1px solid ${surface.border}`,
+              borderRadius: 10,
+              boxShadow:
+                "0 10px 30px color-mix(in srgb, var(--shadow-color) 28%, transparent)",
+              backdropFilter: variant === "glass" ? "blur(14px)" : undefined,
+              WebkitBackdropFilter:
+                variant === "glass" ? "blur(14px)" : undefined,
+              opacity: visible ? 1 : 0,
+              transform: visible ? "none" : hiddenTransform[side],
+              transformOrigin: origins[side],
+              transition: `opacity ${ANIMATION_DURATION - 20}ms ease-out, transform ${ANIMATION_DURATION}ms cubic-bezier(0.22, 1, 0.36, 1)`,
             }}
-            id={tooltipId}
-            role="tooltip"
-            dir={isRTL ? "rtl" : "ltr"}
           >
-            {content}
-
+            <div className="leading-snug">{content}</div>
             {arrow && (
-              <div
-                className={`absolute w-2.5 h-2.5 rotate-45 ${getArrowPos()}`}
-                style={{
-                  background: "inherit",
-                  border:
-                    "1px solid var(--glass-border, rgba(255,255,255,0.12))",
-                }}
-                aria-hidden="true"
+              <Arrow
+                side={side}
+                align={align}
+                fill={surface.background}
+                stroke={surface.border}
               />
             )}
           </div>,
