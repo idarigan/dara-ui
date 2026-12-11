@@ -72,11 +72,12 @@ interface Stream {
 // ============================================
 
 const GLYPH_SET = "ｱｲｳｴｵｶｷｸｹｺｻｼｽｾｿﾀﾁﾂﾃﾄﾅﾆﾇﾈﾉﾊﾋﾌﾍﾎﾏﾐﾑﾒﾓﾔﾕﾖﾗﾘﾙﾚﾛﾜﾝ0123456789";
-const GLYPH_POOL = 48;
+const GLYPH_POOL = 32;
 const DEFAULT_SPEED: [number, number] = [9, 24];
 const HEAD_COLOR = "#ffffff";
-const MAX_RATIO = 1.5;
-const FPS = 30;
+const MAX_RATIO = 1;
+const FPS = 24;
+const TRAIL: [number, number] = [8, 18];
 
 // ============================================
 // HELPERS
@@ -150,7 +151,7 @@ export const Matrix: React.FC<MatrixProps> = React.memo(
       const canvas = canvasRef.current;
       if (!wrapper || !canvas) return;
 
-      const ctx = canvas.getContext("2d");
+      const ctx = canvas.getContext("2d", { alpha: false });
       if (!ctx) return;
 
       const reduce = window.matchMedia(
@@ -183,7 +184,7 @@ export const Matrix: React.FC<MatrixProps> = React.memo(
       const rowCount = () => Math.ceil(view.height / size) + 1;
 
       const createStream = (scatter: boolean): Stream => {
-        const length = Math.round(rand(10, 26));
+        const length = Math.round(rand(TRAIL[0], TRAIL[1]));
         const [min, max] = cfg.current.speedRange;
 
         return {
@@ -198,7 +199,7 @@ export const Matrix: React.FC<MatrixProps> = React.memo(
       const recycle = (stream: Stream) => {
         const [min, max] = cfg.current.speedRange;
         stream.col = Math.floor(Math.random() * columnCount());
-        stream.length = Math.round(rand(10, 26));
+        stream.length = Math.round(rand(TRAIL[0], TRAIL[1]));
         stream.head = -rand(0, 10);
         stream.speed = rand(min, max);
       };
@@ -258,10 +259,7 @@ export const Matrix: React.FC<MatrixProps> = React.memo(
           if (head >= 0 && head < rows) {
             ctx.fillStyle = HEAD_COLOR;
             ctx.globalAlpha = 1;
-            ctx.shadowColor = palette.glyph;
-            ctx.shadowBlur = size * 0.9;
             ctx.fillText(stream.glyphs[head % GLYPH_POOL], x, head * size);
-            ctx.shadowBlur = 0;
           }
         });
 
