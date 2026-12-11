@@ -6,6 +6,7 @@ import {
   ProductCard,
   QuestCard,
   StatsWidget,
+  SwordsIcon,
   useI18n,
 } from "../../index";
 import { Preview, Section } from "../Section";
@@ -20,6 +21,13 @@ const glows = ["primary", "secondary", "accent"] as const;
 
 export const CardsSection = () => {
   const { t } = useI18n();
+
+  const stats = [
+    { label: t("demo.cards.character.focus"), value: 73 },
+    { label: t("demo.cards.character.speed"), value: 85, color: "secondary" },
+    { label: t("demo.cards.character.logic"), value: 92, color: "accent" },
+    { label: t("demo.cards.character.insight"), value: 68, color: "warning" },
+  ];
 
   return (
     <Section
@@ -81,64 +89,74 @@ export const CardsSection = () => {
           name={t("demo.cards.character.explorerName")}
           subtitle={t("demo.cards.character.explorerSubtitle")}
           quote={t("demo.cards.character.explorerQuote")}
-          icon={<MoonIcon className="h-6 w-6" />}
+          icon={<MoonIcon />}
+          rank="S"
+          level={14}
+          color="primary"
+          details={[{ label: t("characterLabels.mbti"), value: "INTJ" }]}
           traits={[
             t("demo.cards.character.curious"),
             t("demo.cards.character.patient"),
           ]}
+          stats={stats}
+        />
+        <CharacterCard
+          name={t("demo.cards.character.builderName")}
+          subtitle={t("demo.cards.character.builderSubtitle")}
+          quote={t("demo.cards.character.builderQuote")}
+          portrait="https://i.pravatar.cc/400?img=33"
+          rank="A"
+          level={9}
+          color="secondary"
+          statsView="bars"
+          traits={[
+            t("demo.cards.character.precise"),
+            t("demo.cards.character.calm"),
+          ]}
           stats={[
             {
-              label: t("demo.cards.character.focus"),
-              value: 73,
-              color: "primary",
+              label: t("demo.cards.character.coding"),
+              value: 95,
             },
             {
-              label: t("demo.cards.character.speed"),
-              value: 85,
-              color: "secondary",
-            },
-            {
-              label: t("demo.cards.character.logic"),
-              value: 92,
+              label: t("demo.cards.character.precision"),
+              value: 78,
               color: "accent",
             },
+            {
+              label: t("demo.cards.character.agility"),
+              value: 64,
+              color: "warning",
+            },
           ]}
-          glow="primary"
         />
-        <div className="md:col-span-1 xl:col-span-2">
+        <CharacterCard
+          name={t("demo.cards.character.explorerName")}
+          subtitle={t("demo.cards.character.builderSubtitle")}
+          icon={<SwordsIcon />}
+          rank="B+"
+          level={5}
+          color="#f59e0b"
+          statsView="rings"
+          holo={false}
+          stats={stats.slice(0, 3)}
+        />
+        <div className="md:col-span-2 xl:col-span-3">
           <CharacterCard
             layout="horizontal"
             name={t("demo.cards.character.builderName")}
             subtitle={t("demo.cards.character.builderSubtitle")}
             quote={t("demo.cards.character.builderQuote")}
-            portrait="https://i.pravatar.cc/150?img=33"
+            portrait="https://i.pravatar.cc/400?img=12"
+            rank="S"
+            level={21}
+            color="accent"
+            details={[{ label: t("characterLabels.mbti"), value: "ENTP" }]}
             traits={[
               t("demo.cards.character.precise"),
               t("demo.cards.character.calm"),
             ]}
-            stats={[
-              {
-                label: t("demo.cards.character.coding"),
-                value: 95,
-                color: "secondary",
-              },
-              {
-                label: t("demo.cards.character.precision"),
-                value: 78,
-                color: "accent",
-              },
-              {
-                label: t("demo.cards.character.agility"),
-                value: 64,
-                color: "warning",
-              },
-              {
-                label: t("demo.cards.character.insight"),
-                value: 71,
-                color: "success",
-              },
-            ]}
-            glow="secondary"
+            stats={stats}
           />
         </div>
       </Preview>
@@ -208,13 +226,13 @@ export const CardsSection = () => {
         <ProductCard
           title={t("demo.cards.product.items.box.title")}
           price={79.99}
-          image="https://picsum.photos/seed/box-set/300/300"
+          image="https://picsum.photos/seed/box-set/400/300"
           description={t("demo.cards.product.items.box.description")}
           rating={4.5}
           reviewCount={128}
           category={t("demo.cards.product.items.box.category")}
           badge={t("demo.cards.product.limited")}
-          badgeVariant="danger"
+          badgeVariant="warning"
           link="#"
         />
         <ProductCard
@@ -222,7 +240,7 @@ export const CardsSection = () => {
           price={49.99}
           originalPrice={69.99}
           onSale
-          image="https://picsum.photos/seed/desk-lamp/300/300"
+          image="https://picsum.photos/seed/desk-lamp/400/300"
           description={t("demo.cards.product.items.lamp.description")}
           rating={5}
           reviewCount={89}
@@ -233,7 +251,7 @@ export const CardsSection = () => {
         <ProductCard
           title={t("demo.cards.product.items.controller.title")}
           price={59.99}
-          image="https://picsum.photos/seed/controller/300/300"
+          image="https://picsum.photos/seed/controller/400/300"
           description={t("demo.cards.product.items.controller.description")}
           rating={4}
           reviewCount={203}
@@ -241,41 +259,6 @@ export const CardsSection = () => {
           inStock={false}
           link="#"
         />
-      </Preview>
-
-      <Preview title={t("demo.cards.product.layouts")} grid>
-        <div className="md:col-span-2">
-          <ProductCard
-            layout="horizontal"
-            title={t("demo.cards.product.items.lamp.title")}
-            price={49.99}
-            originalPrice={69.99}
-            onSale
-            image="https://picsum.photos/seed/desk-lamp-wide/300/300"
-            description={t("demo.cards.product.items.lamp.description")}
-            rating={5}
-            reviewCount={89}
-            category={t("demo.cards.product.items.lamp.category")}
-            glow="accent"
-            link="#"
-          />
-        </div>
-        <div className="flex flex-col gap-4">
-          <ProductCard
-            layout="compact"
-            title={t("demo.cards.product.items.drive.title")}
-            price={24.99}
-            image="https://picsum.photos/seed/drive/100/100"
-            glow="secondary"
-          />
-          <ProductCard
-            layout="compact"
-            title={t("demo.cards.product.items.controller.title")}
-            price={59.99}
-            image="https://picsum.photos/seed/controller-compact/100/100"
-            inStock={false}
-          />
-        </div>
       </Preview>
 
       <Preview title={t("demo.cards.blog.title")} grid>
@@ -304,37 +287,17 @@ export const CardsSection = () => {
           glow="secondary"
           link="#"
         />
-      </Preview>
-
-      <Preview title={t("demo.cards.blog.layouts")} grid>
-        <div className="md:col-span-2">
-          <BlogCard
-            featured
-            title={t("demo.cards.blog.items.motion.title")}
-            excerpt={t("demo.cards.blog.items.motion.excerpt")}
-            coverImage="https://picsum.photos/seed/motion-design/800/400"
-            author={t("demo.cards.blog.items.motion.author")}
-            date={new Date("2024-10-28")}
-            readTime={6}
-            category={t("demo.cards.blog.items.motion.category")}
-            glow="accent"
-            link="#"
-          />
-        </div>
-        <div className="col-span-full">
-          <BlogCard
-            layout="horizontal"
-            title={t("demo.cards.blog.items.tilt.title")}
-            excerpt={t("demo.cards.blog.items.tilt.excerpt")}
-            coverImage="https://picsum.photos/seed/tilt-effects/400/250"
-            author={t("demo.cards.blog.items.tilt.author")}
-            date={new Date("2024-10-12")}
-            readTime={7}
-            category={t("demo.cards.blog.items.tilt.category")}
-            glow="primary"
-            link="#"
-          />
-        </div>
+        <BlogCard
+          title={t("demo.cards.blog.items.tilt.title")}
+          excerpt={t("demo.cards.blog.items.tilt.excerpt")}
+          coverImage="https://picsum.photos/seed/tilt-effects/400/250"
+          author={t("demo.cards.blog.items.tilt.author")}
+          date={new Date("2024-10-12")}
+          readTime={7}
+          category={t("demo.cards.blog.items.tilt.category")}
+          glow="accent"
+          link="#"
+        />
       </Preview>
     </Section>
   );
