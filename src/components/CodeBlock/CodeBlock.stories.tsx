@@ -63,6 +63,7 @@ export const Wrapped: Story = {
 };
 
 export const Languages: Story = {
+  args: { code: "" },
   render: () => (
     <div className="flex flex-col gap-4">
       <CodeBlock

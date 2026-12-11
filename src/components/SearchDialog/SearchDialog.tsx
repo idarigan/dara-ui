@@ -206,7 +206,14 @@ export const SearchTrigger = React.forwardRef<
   SearchTriggerProps
 >(
   (
-    { compact = false, label, showShortcut = true, className = "", ...props },
+    {
+      compact = false,
+      label,
+      showShortcut = true,
+      className = "",
+      color: _color,
+      ...props
+    },
     ref,
   ) => {
     const { t } = useI18n();
