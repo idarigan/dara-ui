@@ -53,6 +53,13 @@ const proseStyles = `
   margin-block-start: 1.25em;
 }
 
+.dara-prose p {
+  text-align: justify;
+  text-justify: inter-word;
+  hyphens: auto;
+  overflow-wrap: break-word;
+}
+
 .dara-prose h1,
 .dara-prose h2,
 .dara-prose h3,
@@ -271,6 +278,7 @@ const proseStyles = `
  *
  * Features:
  * - Styles headings, paragraphs, links, lists, inline code, quotes, images, tables and dividers
+ * - Paragraphs are justified with automatic hyphenation
  * - Heading font, theme colors and glass borders that follow the active theme
  * - Logical properties only, so lists, quotes and tables mirror in RTL
  * - Headings keep room for the sticky navbar when jumped to
