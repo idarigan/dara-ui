@@ -14,17 +14,38 @@ const extras: Record<string, Dictionary> = {
       noPrevious: "No earlier posts",
       noNext: "You're all caught up",
     },
+    carousel: {
+      label: "Carousel",
+      previous: "Previous slide",
+      next: "Next slide",
+      goTo: "Go to slide {{n}}",
+      slide: "Slide {{n}} of {{total}}",
+    },
   },
   fa: {
     postNav: {
       noPrevious: "نوشته‌ی قبلی‌ای وجود ندارد",
       noNext: "به آخرین نوشته رسیدید",
     },
+    carousel: {
+      label: "کاروسل",
+      previous: "اسلاید قبلی",
+      next: "اسلاید بعدی",
+      goTo: "رفتن به اسلاید {{n}}",
+      slide: "اسلاید {{n}} از {{total}}",
+    },
   },
   fr: {
     postNav: {
       noPrevious: "Aucun article plus ancien",
       noNext: "Vous avez tout lu",
+    },
+    carousel: {
+      label: "Carrousel",
+      previous: "Diapositive précédente",
+      next: "Diapositive suivante",
+      goTo: "Aller à la diapositive {{n}}",
+      slide: "Diapositive {{n}} sur {{total}}",
     },
   },
 };

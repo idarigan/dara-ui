@@ -210,6 +210,9 @@ export type { ShareBarProps, SharePlatform } from "./components/ShareBar";
 export { PostNav } from "./components/PostNav";
 export type { PostNavProps, PostNavLink } from "./components/PostNav";
 
+export { Carousel } from "./components/Carousel";
+export type { CarouselProps, CarouselPerView } from "./components/Carousel";
+
 export { Comments } from "./components/Comments";
 export type {
   CommentsProps,
