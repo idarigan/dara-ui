@@ -19,6 +19,9 @@ export interface NavLink {
 export interface NavbarProps {
   brand?: React.ReactNode;
   links?: NavLink[];
+  /**
+   * Show the more button with the secondary links
+   */
   showSecondaryNav?: boolean;
   secondaryLinks?: NavLink[];
   showSearch?: boolean;
@@ -57,8 +60,8 @@ export interface NavbarProps {
 const glassSurface: React.CSSProperties = {
   background:
     "linear-gradient(145deg, color-mix(in srgb, var(--color-bg-elevated) 82%, transparent), color-mix(in srgb, var(--color-bg-tertiary) 55%, transparent))",
-  backdropFilter: "blur(14px)",
-  WebkitBackdropFilter: "blur(14px)",
+  backdropFilter: "blur(10px)",
+  WebkitBackdropFilter: "blur(10px)",
   border: "1px solid var(--glass-border-strong)",
   boxShadow:
     "0 8px 26px rgba(0,0,0,0.16), inset 0 1px 0 var(--glass-highlight)",
@@ -66,8 +69,8 @@ const glassSurface: React.CSSProperties = {
 
 const glassSurfaceMerged: React.CSSProperties = {
   ...glassSurface,
-  backdropFilter: "blur(18px)",
-  WebkitBackdropFilter: "blur(18px)",
+  backdropFilter: "blur(12px)",
+  WebkitBackdropFilter: "blur(12px)",
   boxShadow:
     "0 12px 34px rgba(0,0,0,0.2), inset 0 1px 0 var(--glass-highlight)",
 };
@@ -78,8 +81,15 @@ const SurfaceLayer: React.FC<{
 }> = ({ visible, style }) => (
   <span
     aria-hidden="true"
-    className="pointer-events-none absolute inset-0 rounded-[inherit] transition-opacity duration-300 ease-[var(--ease-out)]"
-    style={{ ...style, opacity: visible ? 1 : 0 }}
+    className="pointer-events-none absolute inset-0 rounded-[inherit]"
+    style={{
+      ...style,
+      opacity: visible ? 1 : 0,
+      visibility: visible ? "visible" : "hidden",
+      transition: visible
+        ? "opacity 300ms ease, visibility 0s"
+        : "opacity 300ms ease, visibility 0s linear 300ms",
+    }}
   />
 );
 
@@ -174,16 +184,15 @@ export const Navbar: React.FC<NavbarProps> = ({
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [isSearchExpanded, setIsSearchExpanded] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
-  const [isSecondaryNavOpen, setIsSecondaryNavOpen] = useState(false);
+  const [isMoreOpen, setIsMoreOpen] = useState(false);
   const [isMobile, setIsMobile] = useState(false);
   const [activeSection, setActiveSection] = useState<string>("");
 
-  const navbarRef = useRef<HTMLElement>(null);
   const searchInputRef = useRef<HTMLInputElement>(null);
   const mobileMenuRef = useRef<HTMLDivElement>(null);
+  const moreRef = useRef<HTMLDivElement>(null);
 
   const primaryGlide = useGlide();
-  const secondaryGlide = useGlide();
 
   // RTL detection
   const isRTL =
@@ -281,6 +290,27 @@ export const Navbar: React.FC<NavbarProps> = ({
     return () => document.removeEventListener("keydown", handleEscape);
   }, [isMobileMenuOpen]);
 
+  // Outside click and Escape close the more menu
+  useEffect(() => {
+    if (!isMoreOpen) return;
+
+    const handlePointer = (e: MouseEvent) => {
+      if (moreRef.current && !moreRef.current.contains(e.target as Node)) {
+        setIsMoreOpen(false);
+      }
+    };
+    const handleKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setIsMoreOpen(false);
+    };
+
+    document.addEventListener("mousedown", handlePointer);
+    document.addEventListener("keydown", handleKey);
+    return () => {
+      document.removeEventListener("mousedown", handlePointer);
+      document.removeEventListener("keydown", handleKey);
+    };
+  }, [isMoreOpen]);
+
   useEffect(() => {
     if (isMobileMenuOpen) {
       document.body.style.overflow = "hidden";
@@ -327,14 +357,7 @@ export const Navbar: React.FC<NavbarProps> = ({
 
   const handleLinkClick = useCallback(() => {
     setIsMobileMenuOpen(false);
-  }, []);
-
-  const handleNavEnter = useCallback(() => {
-    setIsSecondaryNavOpen(true);
-  }, []);
-
-  const handleNavLeave = useCallback(() => {
-    setIsSecondaryNavOpen(false);
+    setIsMoreOpen(false);
   }, []);
 
   // Compute link.active dynamically when scrollSpy is on
@@ -378,11 +401,12 @@ export const Navbar: React.FC<NavbarProps> = ({
     return defaultBrand;
   }, [brand, defaultBrand]);
 
+  const hasMore = showSecondaryNav && secondaryLinks.length > 0;
+
   return (
     <>
       {/* MAIN NAVBAR */}
       <nav
-        ref={navbarRef}
         className={`fixed top-3 left-0 right-0 z-50 px-4 pointer-events-none ${className}`}
       >
         <div
@@ -392,8 +416,6 @@ export const Navbar: React.FC<NavbarProps> = ({
             width: isScrolled ? "min(960px, 100%)" : "100%",
             transition: "width 0.6s cubic-bezier(0.22, 1, 0.36, 1)",
           }}
-          onMouseEnter={handleNavEnter}
-          onMouseLeave={handleNavLeave}
         >
           {/* Merged pill surface */}
           <SurfaceLayer visible={isScrolled} style={glassSurfaceMerged} />
@@ -546,6 +568,71 @@ export const Navbar: React.FC<NavbarProps> = ({
                 {!isMobile && showLanguageChanger && languageChanger}
                 {!isMobile && showThemeChanger && themeChanger}
 
+                {/* More - Desktop */}
+                {hasMore && !isMobile && (
+                  <div ref={moreRef} className="relative">
+                    <button
+                      type="button"
+                      onClick={() => setIsMoreOpen((open) => !open)}
+                      aria-expanded={isMoreOpen}
+                      aria-haspopup="menu"
+                      aria-label={t("navbar.more")}
+                      className={`flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border transition-all duration-180 active:scale-95 ${
+                        isMoreOpen
+                          ? "border-[var(--color-primary)] bg-[var(--color-primary-light)] text-[var(--color-primary)]"
+                          : "border-[var(--color-border-primary)] bg-[var(--color-bg-tertiary)] text-[var(--color-text-primary)] hover:bg-[var(--color-bg-elevated)]"
+                      }`}
+                    >
+                      <svg
+                        className="h-5 w-5"
+                        viewBox="0 0 24 24"
+                        fill="currentColor"
+                        aria-hidden="true"
+                      >
+                        <circle cx="5" cy="12" r="1.8" />
+                        <circle cx="12" cy="12" r="1.8" />
+                        <circle cx="19" cy="12" r="1.8" />
+                      </svg>
+                    </button>
+                    <div
+                      role="menu"
+                      aria-hidden={!isMoreOpen}
+                      className={`absolute end-0 top-full mt-3 flex min-w-44 flex-col gap-0.5 rounded-[var(--radius-md)] p-1.5 transition-all duration-200 ${
+                        isMoreOpen
+                          ? "visible translate-y-0 opacity-100"
+                          : "pointer-events-none invisible -translate-y-1 opacity-0"
+                      }`}
+                      style={glassSurfaceMerged}
+                    >
+                      {secondaryLinks.map((link, index) => {
+                        const external = /^https?:\/\//.test(link.href);
+
+                        return (
+                          <a
+                            key={index}
+                            href={link.href}
+                            role="menuitem"
+                            target={external ? "_blank" : undefined}
+                            rel={external ? "noopener noreferrer" : undefined}
+                            tabIndex={isMoreOpen ? 0 : -1}
+                            onClick={handleLinkClick}
+                            className={`flex items-center gap-2 rounded-[var(--radius-sm)] px-3 py-2 text-sm font-medium transition-colors duration-150 ${
+                              link.active
+                                ? "bg-[var(--color-primary-solid)] !text-white"
+                                : "!text-[var(--color-text-secondary)] hover:bg-[var(--color-bg-elevated)] hover:!text-[var(--color-text-primary)]"
+                            }`}
+                          >
+                            {link.icon && (
+                              <span className="flex-shrink-0">{link.icon}</span>
+                            )}
+                            {link.label}
+                          </a>
+                        );
+                      })}
+                    </div>
+                  </div>
+                )}
+
                 {/* Right Content */}
                 {rightContent}
 
@@ -575,54 +662,6 @@ export const Navbar: React.FC<NavbarProps> = ({
               </div>
             </div>
           </div>
-
-          {/* Secondary Navigation (desktop) - drops below the bar */}
-          {showSecondaryNav && !isMobile && secondaryLinks.length > 0 && (
-            <div
-              className={`
-                absolute left-1/2 top-full -translate-x-1/2 pt-2
-                transition-all duration-300 ease-[var(--ease-in-out)]
-                ${
-                  isSecondaryNavOpen
-                    ? "opacity-100 translate-y-0 pointer-events-auto"
-                    : "opacity-0 -translate-y-2 pointer-events-none"
-                }
-              `}
-            >
-              <div
-                ref={secondaryGlide.ref}
-                className="relative flex items-center justify-center gap-1 rounded-full px-2 py-1.5"
-                style={glassSurface}
-                onMouseLeave={secondaryGlide.hide}
-                onBlur={secondaryGlide.hide}
-              >
-                <GlidePill pill={secondaryGlide.pill} />
-                {secondaryLinks.map((link, index) => (
-                  <a
-                    key={index}
-                    href={link.href}
-                    className={`
-                      relative z-[1]
-                      px-3 py-1 rounded-full text-xs font-medium transition-all duration-180 flex items-center gap-1.5
-                      ${
-                        link.active
-                          ? "bg-[var(--color-primary-solid)] !text-white shadow-[var(--shadow-glow-primary)]"
-                          : "!text-[var(--color-text-tertiary)] hover:!text-[var(--color-text-primary)]"
-                      }
-                    `}
-                    onClick={handleLinkClick}
-                    onMouseEnter={secondaryGlide.show}
-                    onFocus={secondaryGlide.show}
-                  >
-                    {link.icon && (
-                      <span className="flex-shrink-0">{link.icon}</span>
-                    )}
-                    {link.label}
-                  </a>
-                ))}
-              </div>
-            </div>
-          )}
         </div>
       </nav>
 
@@ -630,8 +669,8 @@ export const Navbar: React.FC<NavbarProps> = ({
       <div
         className={`
           fixed inset-0 z-[55]
-          bg-black/60 backdrop-blur-[6px]
-          transition-all duration-300 ease-[var(--ease-in-out)]
+          bg-black/70
+          transition-opacity duration-300 ease-[var(--ease-in-out)]
           md:hidden
           ${isMobileMenuOpen ? "opacity-100 pointer-events-auto" : "opacity-0 pointer-events-none"}
         `}
@@ -646,20 +685,11 @@ export const Navbar: React.FC<NavbarProps> = ({
           fixed top-0 z-[60]
           ${isRTL ? "left-0 rounded-r-[var(--radius-large)]" : "right-0 rounded-l-[var(--radius-large)]"}
           w-80 max-w-[85vw] h-full
-          bg-[var(--color-bg-secondary)]/98
-          backdrop-blur-[24px]
+          bg-[var(--color-bg-secondary)]
           border-l border-[var(--color-border-primary)]
           shadow-[var(--shadow-float)]
-          transition-all duration-400 ease-[var(--ease-in-out)]
           md:hidden
           flex flex-col
-          ${
-            isMobileMenuOpen
-              ? "translate-x-0 opacity-100"
-              : isRTL
-                ? "-translate-x-full opacity-0"
-                : "translate-x-full opacity-0"
-          }
         `}
         style={{
           transform: isMobileMenuOpen
@@ -667,8 +697,10 @@ export const Navbar: React.FC<NavbarProps> = ({
             : isRTL
               ? "translateX(-100%)"
               : "translateX(100%)",
-          transition:
-            "transform 0.4s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.3s ease",
+          visibility: isMobileMenuOpen ? "visible" : "hidden",
+          transition: isMobileMenuOpen
+            ? "transform 0.35s cubic-bezier(0.4, 0, 0.2, 1), visibility 0s"
+            : "transform 0.35s cubic-bezier(0.4, 0, 0.2, 1), visibility 0s linear 0.35s",
         }}
         role="dialog"
         aria-modal="true"
@@ -727,7 +759,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             );
           })}
 
-          {showSecondaryNav && secondaryLinks.length > 0 && (
+          {hasMore && (
             <div className="mt-6 pt-4 border-t border-[var(--color-border-primary)] space-y-1">
               <p
                 className="text-[10px] uppercase tracking-wider text-[var(--color-text-tertiary)] font-mono px-4 mb-2"
