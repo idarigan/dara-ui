@@ -101,7 +101,7 @@ export interface ProductCardProps {
  * - Same shell as BlogCard: cover, badges, divided footer, tilt and glow
  * - Sale badge with the discount percentage when both prices are numbers
  * - Out of stock layer over the cover and a disabled button
- * - Stars, review count, tags and a price row
+ * - Stars, review count, tags and a price row that wraps instead of overlapping
  * - Whole card links to the product through the title
  */
 export const ProductCard: React.FC<ProductCardProps> = ({
@@ -175,8 +175,8 @@ export const ProductCard: React.FC<ProductCardProps> = ({
       }
       footer={
         <div className="flex flex-col gap-3">
-          <div className="flex items-baseline justify-between gap-3">
-            <div className="flex items-baseline gap-2">
+          <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
+            <div className="flex items-baseline gap-2 whitespace-nowrap">
               <span
                 className={`font-heading text-xl font-bold ${onSale ? "text-[var(--color-danger)]" : "text-[var(--color-text-primary)]"}`}
               >
@@ -189,7 +189,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
               )}
             </div>
             {rating > 0 && (
-              <span className="flex items-center gap-1 text-xs">
+              <span className="ms-auto flex items-center gap-1 whitespace-nowrap text-xs">
                 <span
                   className="flex leading-none text-[var(--color-warning)]"
                   aria-hidden="true"
