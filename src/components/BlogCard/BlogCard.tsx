@@ -78,13 +78,15 @@ export interface BlogCardProps {
 }
 
 /**
- * Dara UI BlogCard - Glass blog card with a cover, meta chips and a footer
+ * Dara UI BlogCard - Glass blog card with a cover, justified excerpt and a full-width footer
  *
  * Features:
- * - One layout with the category on the cover and the read time over it
+ * - Category on the cover and the read time over it
+ * - Justified excerpt with automatic hyphenation
+ * - Author on one side and the date on the other, across the whole width
+ * - Full-width read more button under the meta row
  * - 3D tilt, cursor glow and cover zoom on hover
  * - Whole card links to the post through the title
- * - Tags, author, date and an arrow that follows the reading direction
  * - Dates formatted for the page language
  */
 export const BlogCard: React.FC<BlogCardProps> = ({
@@ -107,6 +109,7 @@ export const BlogCard: React.FC<BlogCardProps> = ({
 }) => {
   const { t, language } = useI18n();
   const dateText = formatDate(date, language);
+  const hasAuthor = showAuthor && !!author;
 
   return (
     <MediaCard
@@ -132,32 +135,32 @@ export const BlogCard: React.FC<BlogCardProps> = ({
         ) : undefined
       }
       footer={
-        <div className="flex items-center justify-between gap-3">
-          <div className="flex min-w-0 items-center gap-2">
-            {showAuthor && author && (
-              <Avatar src={authorAvatar} fallbackText={author} size="sm" />
-            )}
-            <div className="min-w-0 leading-tight">
-              {showAuthor && author && (
-                <p
-                  className="truncate text-sm font-medium text-[var(--color-text-primary)]"
-                  dir="auto"
-                >
-                  {author}
-                </p>
+        <div className="flex flex-col gap-3">
+          {(hasAuthor || dateText) && (
+            <div className="flex w-full items-center justify-between gap-3">
+              {hasAuthor && (
+                <div className="flex min-w-0 items-center gap-2">
+                  <Avatar src={authorAvatar} fallbackText={author} size="sm" />
+                  <p
+                    className="truncate text-sm font-medium text-[var(--color-text-primary)]"
+                    dir="auto"
+                  >
+                    {author}
+                  </p>
+                </div>
               )}
               {dateText && (
                 <time
                   dateTime={toIsoDate(date)}
-                  className="text-xs text-[var(--color-text-tertiary)]"
+                  className="ms-auto flex-shrink-0 text-xs text-[var(--color-text-tertiary)]"
                 >
                   {dateText}
                 </time>
               )}
             </div>
-          </div>
+          )}
           {link && (
-            <span className="flex flex-shrink-0 items-center gap-1 text-sm font-medium text-[var(--color-primary)]">
+            <span className="flex w-full items-center justify-center gap-1.5 rounded-full border border-[var(--glass-border-strong)] py-2 text-sm font-medium text-[var(--color-primary)] transition-colors duration-300 group-hover:border-[var(--color-primary)] group-hover:bg-[var(--color-primary-light)]">
               {t("blogLabels.readMore")}
               <ChevronRightIcon className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1 rtl:-scale-x-100 rtl:group-hover:-translate-x-1" />
             </span>
@@ -183,7 +186,7 @@ export const BlogCard: React.FC<BlogCardProps> = ({
       </h3>
 
       <p
-        className="mt-2 line-clamp-3 flex-1 text-sm text-[var(--color-text-secondary)]"
+        className="mt-2 line-clamp-3 flex-1 hyphens-auto text-justify text-sm text-[var(--color-text-secondary)]"
         dir="auto"
       >
         {excerpt}

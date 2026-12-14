@@ -95,13 +95,15 @@ export interface ProductCardProps {
 }
 
 /**
- * Dara UI ProductCard - Glass product card that matches the blog card
+ * Dara UI ProductCard - Glass product card built on the same shell as the blog card
  *
  * Features:
- * - Same shell as BlogCard: cover, badges, divided footer, tilt and glow
+ * - Same size, padding and cover ratio as BlogCard
+ * - Rating on its own row under the title, so nothing competes with the price
+ * - Price row where the old price sits beside the new one and wraps instead of overlapping
  * - Sale badge with the discount percentage when both prices are numbers
+ * - Justified description with automatic hyphenation
  * - Out of stock layer over the cover and a disabled button
- * - Stars, review count, tags and a price row that wraps instead of overlapping
  * - Whole card links to the product through the title
  */
 export const ProductCard: React.FC<ProductCardProps> = ({
@@ -145,7 +147,6 @@ export const ProductCard: React.FC<ProductCardProps> = ({
     <MediaCard
       image={image}
       alt={title}
-      aspect="4 / 3"
       glow={glow}
       onClick={onClick}
       label={title}
@@ -175,35 +176,15 @@ export const ProductCard: React.FC<ProductCardProps> = ({
       }
       footer={
         <div className="flex flex-col gap-3">
-          <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
-            <div className="flex items-baseline gap-2 whitespace-nowrap">
-              <span
-                className={`font-heading text-xl font-bold ${onSale ? "text-[var(--color-danger)]" : "text-[var(--color-text-primary)]"}`}
-              >
-                {formatPrice(price)}
-              </span>
-              {onSale && originalPrice && (
-                <span className="font-mono text-xs text-[var(--color-text-tertiary)] line-through">
-                  {formatPrice(originalPrice)}
-                </span>
-              )}
-            </div>
-            {rating > 0 && (
-              <span className="ms-auto flex items-center gap-1 whitespace-nowrap text-xs">
-                <span
-                  className="flex leading-none text-[var(--color-warning)]"
-                  aria-hidden="true"
-                >
-                  {"★".repeat(filled)}
-                  <span className="text-[var(--color-text-tertiary)]">
-                    {"☆".repeat(5 - filled)}
-                  </span>
-                </span>
-                {reviewCount > 0 && (
-                  <span className="text-[var(--color-text-tertiary)]">
-                    ({reviewCount})
-                  </span>
-                )}
+          <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
+            <span
+              className={`font-heading text-xl font-bold ${onSale ? "text-[var(--color-danger)]" : "text-[var(--color-text-primary)]"}`}
+            >
+              {formatPrice(price)}
+            </span>
+            {onSale && originalPrice && (
+              <span className="font-mono text-xs text-[var(--color-text-tertiary)] line-through">
+                {formatPrice(originalPrice)}
               </span>
             )}
           </div>
@@ -251,9 +232,29 @@ export const ProductCard: React.FC<ProductCardProps> = ({
         )}
       </h3>
 
+      {rating > 0 && (
+        <div
+          className="mt-1.5 flex items-center gap-1.5 text-xs"
+          role="img"
+          aria-label={`${rating} / 5`}
+        >
+          <span className="flex leading-none text-[var(--color-warning)]">
+            {"★".repeat(filled)}
+            <span className="text-[var(--color-text-tertiary)]">
+              {"☆".repeat(5 - filled)}
+            </span>
+          </span>
+          {reviewCount > 0 && (
+            <span className="text-[var(--color-text-tertiary)]">
+              ({reviewCount})
+            </span>
+          )}
+        </div>
+      )}
+
       {description && (
         <p
-          className="mt-2 line-clamp-2 flex-1 text-sm text-[var(--color-text-secondary)]"
+          className="mt-2 line-clamp-3 flex-1 hyphens-auto text-justify text-sm text-[var(--color-text-secondary)]"
           dir="auto"
         >
           {description}
