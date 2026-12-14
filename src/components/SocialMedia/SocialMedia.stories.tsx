@@ -20,15 +20,11 @@ const meta = {
     showLabels: {
       control: "boolean",
     },
-    offset: {
-      control: "number",
-    },
   },
   args: {
     position: "right",
     size: "md",
     showLabels: false,
-    offset: 20,
   },
 } satisfies Meta<typeof SocialMedia>;
 
@@ -80,7 +76,7 @@ export const Large: Story = {
   },
 };
 
-export const CustomLinks: Story = {
+export const CustomColors: Story = {
   args: {
     links: [
       {
@@ -89,14 +85,10 @@ export const CustomLinks: Story = {
         label: "GitHub",
       },
       {
-        platform: "twitter",
-        url: "https://twitter.com/dara-ui",
-        label: "Twitter",
-      },
-      {
         platform: "discord",
         url: "https://discord.gg/dara-ui",
         label: "Discord",
+        color: "#22d3ee",
       },
     ],
     showLabels: true,

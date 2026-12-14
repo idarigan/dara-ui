@@ -1,12 +1,12 @@
-import React, { useState, useRef, useEffect, useCallback } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import {
-  GithubIcon,
-  XTwitterIcon,
+  BlueskyIcon,
   DiscordIcon,
-  YoutubeIcon,
+  GithubIcon,
   InstagramIcon,
   LinkedinIcon,
-  BlueskyIcon,
+  XTwitterIcon,
+  YoutubeIcon,
 } from "../Icons";
 
 export interface SocialLink {
@@ -19,72 +19,100 @@ export interface SocialLink {
 
 export interface SocialMediaProps {
   links: SocialLink[];
+  /**
+   * Screen edge the panel is attached to, mirrored in RTL
+   * @default "right"
+   */
   position?: "left" | "right";
-  offset?: number;
+  /**
+   * Vertical position of the panel
+   * @default "50%"
+   */
   verticalOffset?: string | number;
+  /**
+   * Icon size
+   * @default "md"
+   */
   size?: "sm" | "md" | "lg";
+  /**
+   * Show the platform name beside each icon
+   * @default false
+   */
   showLabels?: boolean;
   className?: string;
 }
 
-// Platform data - maps platform names to icons.
-const PLATFORM_DATA: Record<string, { icon: React.ReactNode; color: string }> =
-  {
-    github: {
-      icon: <GithubIcon className="h-4 w-4" />,
-      color: "#f0f6fc",
-    },
-    twitter: {
-      icon: <XTwitterIcon className="h-4 w-4" />,
-      color: "#000000",
-    },
-    discord: {
-      icon: <DiscordIcon className="h-4 w-4" />,
-      color: "#5865F2",
-    },
-    youtube: {
-      icon: <YoutubeIcon className="h-4 w-4" />,
-      color: "#FF0000",
-    },
-    instagram: {
-      icon: <InstagramIcon className="h-4 w-4" />,
-      color: "#E4405F",
-    },
-    linkedin: {
-      icon: <LinkedinIcon className="h-4 w-4" />,
-      color: "#0A66C2",
-    },
-    bluesky: {
-      icon: <BlueskyIcon className="h-4 w-4" />,
-      color: "#1185FE",
-    },
-  };
+// ============================================
+// CONSTANTS
+// ============================================
+
+const HANDLE = 26;
+const SWIPE = 28;
+
+const BUTTON_SIZES = { sm: 36, md: 44, lg: 52 };
+
+type IconComponent = React.FC<{ className?: string }>;
+
+const PLATFORMS: Record<string, { Icon: IconComponent; color: string }> = {
+  github: { Icon: GithubIcon, color: "var(--color-text-primary)" },
+  twitter: { Icon: XTwitterIcon, color: "var(--color-text-primary)" },
+  discord: { Icon: DiscordIcon, color: "#5865F2" },
+  youtube: { Icon: YoutubeIcon, color: "#FF0000" },
+  instagram: { Icon: InstagramIcon, color: "#E4405F" },
+  linkedin: { Icon: LinkedinIcon, color: "#0A66C2" },
+  bluesky: { Icon: BlueskyIcon, color: "#1185FE" },
+};
+
+// ============================================
+// HELPERS
+// ============================================
+
+const detectPlatform = (url: string): string => {
+  const value = url.toLowerCase();
+  if (value.includes("github.com")) return "github";
+  if (value.includes("twitter.com") || value.includes("x.com"))
+    return "twitter";
+  if (value.includes("discord.com") || value.includes("discord.gg"))
+    return "discord";
+  if (value.includes("youtube.com") || value.includes("youtu.be"))
+    return "youtube";
+  if (value.includes("instagram.com")) return "instagram";
+  if (value.includes("linkedin.com")) return "linkedin";
+  if (value.includes("bsky.app") || value.includes("bluesky")) return "bluesky";
+  return "github";
+};
 
 /**
- * Dara UI SocialMedia - Floating social media links with expand/collapse
+ * Dara UI SocialMedia - Edge panel of social links that slides out on demand
  *
  * Features:
- * - Expandable side panel with social icons
- * - Self-contained SVG icons (no external dependencies)
- * - Light/dark mode adaptive colors
- * - Click outside to close
- * - Smooth expand/collapse animation
- * - Left or right positioning
- * - RTL aware, the panel jumps to the opposite side of the page
+ * - Tucked against the screen edge with only a small tab showing
+ * - Slides out on mouse hover or keyboard focus, and the tab click pins it open
+ * - On touch screens a tap or a swipe toward the screen opens it and a swipe back closes it
+ * - Outside click and Escape close a pinned panel
+ * - Platform icons with their own accent color on hover
+ * - Optional labels beside the icons
+ * - Mirrors to the opposite edge in RTL
  */
 export const SocialMedia: React.FC<SocialMediaProps> = ({
   links,
   position = "right",
-  offset = 5,
   verticalOffset = "50%",
   size = "md",
   showLabels = false,
   className = "",
 }) => {
-  const [isExpanded, setIsExpanded] = useState(false);
-  const [isClosing, setIsClosing] = useState(false);
+  const [pinned, setPinned] = useState(false);
+  const [hovered, setHovered] = useState(false);
+  const [focused, setFocused] = useState(false);
   const [isRTL, setIsRTL] = useState(false);
-  const containerRef = useRef<HTMLDivElement>(null);
+  const rootRef = useRef<HTMLDivElement>(null);
+  const swipe = useRef<{ x: number; moved: boolean } | null>(null);
+
+  const open = pinned || hovered || focused;
+  const side = isRTL ? (position === "left" ? "right" : "left") : position;
+  const isLeft = side === "left";
+  const px = BUTTON_SIZES[size];
 
   // Live RTL detection
   useEffect(() => {
@@ -98,181 +126,120 @@ export const SocialMedia: React.FC<SocialMediaProps> = ({
     return () => observer.disconnect();
   }, []);
 
-  const detectPlatform = (url: string): string => {
-    const urlLower = url.toLowerCase();
-    if (urlLower.includes("github.com")) return "github";
-    if (urlLower.includes("twitter.com") || urlLower.includes("x.com"))
-      return "twitter";
-    if (urlLower.includes("discord.com") || urlLower.includes("discord.gg"))
-      return "discord";
-    if (urlLower.includes("youtube.com") || urlLower.includes("youtu.be"))
-      return "youtube";
-    if (urlLower.includes("instagram.com")) return "instagram";
-    if (urlLower.includes("linkedin.com")) return "linkedin";
-    if (urlLower.includes("bsky.app") || urlLower.includes("bluesky"))
-      return "bluesky";
-    return "github";
-  };
-
-  const getPlatformData = (platform: string) => {
-    const key = platform.toLowerCase();
-    return PLATFORM_DATA[key] || PLATFORM_DATA.github;
-  };
-
-  const sizeMap = {
-    sm: {
-      button: "w-9 h-9 text-sm",
-      icon: "h-3.5 w-3.5",
-      chevron: "w-8 h-8",
-      gap: "gap-2",
-      buttonPx: 36,
-      chevronPx: 32,
-    },
-    md: {
-      button: "w-11 h-11 text-base",
-      icon: "h-4.5 w-4.5",
-      chevron: "w-10 h-10",
-      gap: "gap-2.5",
-      buttonPx: 44,
-      chevronPx: 40,
-    },
-    lg: {
-      button: "w-13 h-13 text-lg",
-      icon: "h-5.5 w-5.5",
-      chevron: "w-12 h-12",
-      gap: "gap-3",
-      buttonPx: 52,
-      chevronPx: 48,
-    },
-  };
-
-  const toggleExpanded = useCallback(() => {
-    if (isExpanded) {
-      setIsClosing(true);
-      setTimeout(() => {
-        setIsExpanded(false);
-        setIsClosing(false);
-      }, 300);
-    } else {
-      setIsExpanded(true);
-      setIsClosing(false);
-    }
-  }, [isExpanded]);
-
+  // Outside click and Escape close the panel
   useEffect(() => {
-    const handleClickOutside = (event: MouseEvent) => {
-      if (
-        containerRef.current &&
-        !containerRef.current.contains(event.target as Node) &&
-        isExpanded &&
-        !isClosing
-      ) {
-        toggleExpanded();
+    if (!pinned) return;
+
+    const onPointerDown = (e: PointerEvent) => {
+      if (rootRef.current && !rootRef.current.contains(e.target as Node)) {
+        setPinned(false);
       }
     };
-    if (isExpanded) {
-      document.addEventListener("mousedown", handleClickOutside);
-    }
-    return () => {
-      document.removeEventListener("mousedown", handleClickOutside);
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setPinned(false);
     };
-  }, [isExpanded, isClosing, toggleExpanded]);
 
-  const getVerticalOffset = () => {
-    if (typeof verticalOffset === "number") {
-      return `${verticalOffset}px`;
-    }
-    return verticalOffset;
+    document.addEventListener("pointerdown", onPointerDown);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("pointerdown", onPointerDown);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [pinned]);
+
+  // ============================================
+  // SWIPE
+  // ============================================
+  const onPointerDown = (e: React.PointerEvent) => {
+    if (e.pointerType === "mouse") return;
+    swipe.current = { x: e.clientX, moved: false };
   };
 
-  // Mirror to the opposite page edge in RTL
-  const side = isRTL ? (position === "left" ? "right" : "left") : position;
-  const isLeft = side === "left";
-  const sizeStyles = sizeMap[size] || sizeMap.md;
+  const onPointerUp = (e: React.PointerEvent) => {
+    const start = swipe.current;
+    if (!start) return;
 
-  const positionStyles = {
-    left: {
-      container: `left-0`,
-      chevron: `left-[${offset}px]`,
-      menu: `left-[${offset}px]`,
-      transform: "translateX(0)",
-    },
-    right: {
-      container: `right-0`,
-      chevron: `right-[${offset}px]`,
-      menu: `right-[${offset}px]`,
-      transform: "translateX(0)",
-    },
+    swipe.current = null;
+    const delta = e.clientX - start.x;
+    if (Math.abs(delta) < SWIPE) return;
+
+    start.moved = true;
+    swipe.current = start;
+    window.setTimeout(() => {
+      swipe.current = null;
+    }, 0);
+
+    const inward = isLeft ? delta > 0 : delta < 0;
+    setPinned(inward);
   };
 
-  const pos = positionStyles[side];
-  const buttonPx = sizeStyles.buttonPx;
-  const gapPx = 8;
+  const onHandleClick = useCallback(() => {
+    if (swipe.current?.moved) return;
+    setPinned((current) => !current);
+  }, []);
 
-  // Render icon helper
-  const renderIcon = (link: SocialLink, iconSizeClass: string) => {
-    const platform = detectPlatform(link.url);
-    const platformData = getPlatformData(platform);
+  // ============================================
+  // RENDER
+  // ============================================
+  const closedShift = isLeft
+    ? `calc(-100% + ${HANDLE}px)`
+    : `calc(100% - ${HANDLE}px)`;
 
-    // If custom icon is provided as React node
-    if (link.icon && React.isValidElement(link.icon)) {
-      const icon = link.icon as React.ReactElement<{ className?: string }>;
-      return React.cloneElement(icon, {
-        className: `${iconSizeClass} flex-shrink-0`,
-      });
-    }
-
-    // Use platform default icon with proper sizing
-    const defaultIcon = platformData.icon;
-    if (React.isValidElement(defaultIcon)) {
-      const icon = defaultIcon as React.ReactElement<{ className?: string }>;
-      return React.cloneElement(icon, {
-        className: `${iconSizeClass} flex-shrink-0`,
-      });
-    }
-
-    return defaultIcon;
-  };
-
-  // Get icon color
-  const getIconColor = (link: SocialLink) => {
-    if (link.color) return link.color;
-    return getPlatformData(detectPlatform(link.url)).color;
-  };
+  const edgeRadius = isLeft ? "0 18px 18px 0" : "18px 0 0 18px";
+  const chevronFlip = isLeft ? open : !open;
 
   return (
     <div
-      ref={containerRef}
-      className={`fixed z-40 ${pos.container} ${className}`}
+      ref={rootRef}
+      className={`fixed z-40 ${className}`}
       style={{
-        top: getVerticalOffset(),
+        top:
+          typeof verticalOffset === "number"
+            ? `${verticalOffset}px`
+            : verticalOffset,
         transform: "translateY(-50%)",
-        ...(isLeft ? { left: `${offset + 5}px` } : { right: `${offset}px` }),
+        ...(isLeft ? { left: 0 } : { right: 0 }),
       }}
     >
-      <div className="relative flex items-center">
-        {/* Social buttons - expand outward from chevron */}
+      <div
+        className="flex items-stretch"
+        style={{
+          flexDirection: isLeft ? "row" : "row-reverse",
+          transform: `translateX(${open ? "0px" : closedShift})`,
+          transition: "transform 420ms cubic-bezier(0.22, 1, 0.36, 1)",
+          touchAction: "pan-y",
+        }}
+        onPointerEnter={(e) => e.pointerType === "mouse" && setHovered(true)}
+        onPointerLeave={(e) => e.pointerType === "mouse" && setHovered(false)}
+        onFocus={(e) => {
+          if ((e.target as HTMLElement).matches(":focus-visible")) {
+            setFocused(true);
+          }
+        }}
+        onBlur={(e) => {
+          if (!e.currentTarget.contains(e.relatedTarget as Node | null)) {
+            setFocused(false);
+          }
+        }}
+        onPointerDown={onPointerDown}
+        onPointerUp={onPointerUp}
+        onPointerCancel={() => {
+          swipe.current = null;
+        }}
+      >
+        {/* Links */}
         <div
-          className={`
-            absolute top-1/2 -translate-y-1/2
-            flex items-center
-            ${sizeStyles.gap}
-            transition-opacity duration-300 ease-[var(--ease-in-out)]
-            ${isExpanded ? "opacity-100 pointer-events-auto" : "opacity-0 pointer-events-none"}
-            ${isClosing ? "opacity-0" : ""}
-            ${isLeft ? "left-0" : "right-0"}
-          `}
-          style={{
-            paddingRight: isLeft ? "0" : `${buttonPx + gapPx}px`,
-            paddingLeft: isLeft ? `${buttonPx + gapPx}px` : "0",
-          }}
+          className="glass flex flex-col gap-2 p-2"
+          style={{ borderRadius: 0 }}
+          aria-hidden={!open}
         >
           {links.map((link, index) => {
+            const platform = detectPlatform(link.url);
+            const data = PLATFORMS[platform] ?? PLATFORMS.github;
+            const color = link.color ?? data.color;
             const label =
               link.label ||
-              detectPlatform(link.url).charAt(0).toUpperCase() +
-                detectPlatform(link.url).slice(1);
-            const iconColor = getIconColor(link);
+              platform.charAt(0).toUpperCase() + platform.slice(1);
 
             return (
               <a
@@ -281,56 +248,25 @@ export const SocialMedia: React.FC<SocialMediaProps> = ({
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label={`${label} (opens in new tab)`}
-                className={`
-                  flex items-center justify-center
-                  ${sizeStyles.button}
-                  rounded-full
-                  flex-shrink-0
-                  shadow-lg
-                  hover:shadow-xl
-                  transition-all duration-200
-                  hover:scale-110
-                  hover:-translate-y-0.5
-                  ${showLabels ? "px-4" : ""}
-                  group
-                  relative
-                `}
-                style={{
-                  width:
-                    size === "sm" ? "36px" : size === "lg" ? "52px" : "44px",
-                  height:
-                    size === "sm" ? "36px" : size === "lg" ? "52px" : "44px",
-                  minWidth:
-                    size === "sm" ? "36px" : size === "lg" ? "52px" : "44px",
-                  minHeight:
-                    size === "sm" ? "36px" : size === "lg" ? "52px" : "44px",
-                  background: "var(--glass-bg, rgba(255,255,255,0.05))",
-                  backdropFilter: "blur(12px)",
-                  WebkitBackdropFilter: "blur(12px)",
-                  border: `1px solid ${iconColor}44`,
-                  borderRadius: "50%",
-                  transition:
-                    "border-color 0.25s ease, box-shadow 0.25s ease, scale 0.25s ease",
-                }}
-                onMouseEnter={(e) => {
-                  e.currentTarget.style.borderColor = iconColor;
-                  e.currentTarget.style.boxShadow = `0 0 24px ${iconColor}44`;
-                }}
-                onMouseLeave={(e) => {
-                  e.currentTarget.style.borderColor = `${iconColor}44`;
-                  e.currentTarget.style.boxShadow = "none";
-                }}
+                tabIndex={open ? 0 : -1}
+                className="flex flex-shrink-0 items-center justify-center gap-2 rounded-full border border-[color-mix(in_srgb,var(--c)_30%,transparent)] bg-[var(--glass-bg)] text-[var(--c)] no-underline transition-all duration-200 hover:-translate-y-0.5 hover:border-[var(--c)] hover:shadow-[0_0_18px_color-mix(in_srgb,var(--c)_35%,transparent)]"
+                style={
+                  {
+                    "--c": color,
+                    height: px,
+                    minWidth: px,
+                    paddingInline: showLabels ? 14 : 0,
+                  } as React.CSSProperties
+                }
               >
-                <span
-                  className={`${sizeStyles.icon} flex-shrink-0 flex items-center justify-center`}
-                  style={{
-                    color: iconColor,
-                  }}
-                >
-                  {renderIcon(link, sizeStyles.icon)}
+                <span className="flex h-5 w-5 flex-shrink-0 items-center justify-center [&>svg]:h-full [&>svg]:w-full">
+                  {link.icon ?? <data.Icon className="h-5 w-5" />}
                 </span>
                 {showLabels && (
-                  <span className="text-xs font-medium truncate max-w-[80px] text-[var(--color-text-primary)]">
+                  <span
+                    className="whitespace-nowrap text-xs font-medium text-[var(--color-text-primary)]"
+                    dir="auto"
+                  >
                     {label}
                   </span>
                 )}
@@ -338,38 +274,22 @@ export const SocialMedia: React.FC<SocialMediaProps> = ({
             );
           })}
         </div>
-        {/* Chevron toggle button - glass morphism */}
+
+        {/* Handle */}
         <button
-          onClick={toggleExpanded}
-          className={`
-            ${sizeStyles.chevron}
-            rounded-full
-            flex items-center justify-center
-            transition-all duration-300
-            hover:scale-110
-            hover:shadow-[var(--shadow-glow-primary)]
-            relative
-            z-10
-            flex-shrink-0
-          `}
-          style={{
-            width: size === "sm" ? "32px" : size === "lg" ? "48px" : "40px",
-            height: size === "sm" ? "32px" : size === "lg" ? "48px" : "40px",
-            background: "var(--glass-bg, rgba(255,255,255,0.05))",
-            backdropFilter: "blur(12px)",
-            WebkitBackdropFilter: "blur(12px)",
-            border: "1px solid var(--color-border-primary)",
-            borderRadius: "50%",
-          }}
-          aria-label={isExpanded ? "Close social menu" : "Open social menu"}
+          type="button"
+          onClick={onHandleClick}
+          aria-expanded={open}
+          aria-label={open ? "Close social menu" : "Open social menu"}
+          className="glass flex flex-shrink-0 cursor-pointer items-center justify-center text-[var(--color-text-secondary)] hover:text-[var(--color-primary)]"
+          style={{ width: HANDLE, borderRadius: edgeRadius, padding: 0 }}
         >
           <svg
-            className={`
-              w-4 h-4
-              text-[var(--color-text-primary)]
-              transition-transform duration-300
-              ${isExpanded ? "rotate-180" : "rotate-0"}
-            `}
+            className="h-4 w-4"
+            style={{
+              transform: `rotate(${chevronFlip ? 180 : 0}deg)`,
+              transition: "transform 420ms cubic-bezier(0.22, 1, 0.36, 1)",
+            }}
             fill="none"
             viewBox="0 0 24 24"
             stroke="currentColor"
@@ -379,7 +299,7 @@ export const SocialMedia: React.FC<SocialMediaProps> = ({
             <path
               strokeLinecap="round"
               strokeLinejoin="round"
-              d={isLeft ? "M9 5l7 7-7 7" : "M15 19l-7-7 7-7"}
+              d="M9 5l7 7-7 7"
             />
           </svg>
         </button>
