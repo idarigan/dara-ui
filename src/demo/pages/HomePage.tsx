@@ -38,6 +38,7 @@ const pageIcons: Record<string, ReactNode> = {
   cards: <PackageIcon className={iconClass} />,
   blog: <DocsIcon className={iconClass} />,
   engagement: <HeartIcon className={iconClass} />,
+  carousel: <ChevronRightIcon className={`${iconClass} rtl:-scale-x-100`} />,
   layout: <FolderIcon className={iconClass} />,
   effects: <SparkleIcon className={iconClass} />,
   "blog-post": <DocsIcon className={iconClass} />,

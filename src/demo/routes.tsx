@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { ActionsSection } from "./sections/ActionsSection";
 import { BlogSection } from "./sections/BlogSection";
+import { CarouselSection } from "./sections/CarouselSection";
 import { CardsSection } from "./sections/CardsSection";
 import { DisplaySection } from "./sections/DisplaySection";
 import { EffectsSection } from "./sections/EffectsSection";
@@ -112,6 +113,12 @@ export const pages: PageEntry[] = [
     key: "engagement",
     group: "components",
     render: () => <EngagementSection />,
+  },
+  {
+    path: "components/carousel",
+    key: "carousel",
+    group: "components",
+    render: () => <CarouselSection />,
   },
   {
     path: "components/layout",
