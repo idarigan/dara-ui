@@ -84,7 +84,7 @@ export interface BlogCardProps {
  * - Category on the cover and the read time over it
  * - Justified excerpt with automatic hyphenation
  * - Author on one side and the date on the other, across the whole width
- * - Full-width read more button under the meta row
+ * - Read more link with a sliding arrow under the meta row
  * - 3D tilt, cursor glow and cover zoom on hover
  * - Whole card links to the post through the title
  * - Dates formatted for the page language
@@ -135,7 +135,7 @@ export const BlogCard: React.FC<BlogCardProps> = ({
         ) : undefined
       }
       footer={
-        <div className="flex flex-col gap-3">
+        <div className="flex flex-col gap-2.5">
           {(hasAuthor || dateText) && (
             <div className="flex w-full items-center justify-between gap-3">
               {hasAuthor && (
@@ -160,7 +160,7 @@ export const BlogCard: React.FC<BlogCardProps> = ({
             </div>
           )}
           {link && (
-            <span className="flex w-full items-center justify-center gap-1.5 rounded-full border border-[var(--glass-border-strong)] py-2 text-sm font-medium text-[var(--color-primary)] transition-colors duration-300 group-hover:border-[var(--color-primary)] group-hover:bg-[var(--color-primary-light)]">
+            <span className="inline-flex items-center gap-1 self-start text-sm font-medium text-[var(--color-primary)]">
               {t("blogLabels.readMore")}
               <ChevronRightIcon className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1 rtl:-scale-x-100 rtl:group-hover:-translate-x-1" />
             </span>
