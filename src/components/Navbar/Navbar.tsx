@@ -33,7 +33,15 @@ export interface NavbarProps {
   themeChanger?: React.ReactNode;
   languageChangerMobile?: React.ReactNode;
   themeChangerMobile?: React.ReactNode;
+  /**
+   * Content on the end side of the bar, shown on every screen size
+   */
   rightContent?: React.ReactNode;
+  /**
+   * Content at the top of the mobile menu, under the header and above the links
+   * Tapping it closes the menu
+   */
+  drawerTop?: React.ReactNode;
   className?: string;
   /**
    * Enable IntersectionObserver-based scroll-spy.
@@ -91,6 +99,22 @@ const SurfaceLayer: React.FC<{
         : "opacity 300ms ease, visibility 0s linear 300ms",
     }}
   />
+);
+
+const SearchIconSvg = () => (
+  <svg
+    className="h-4 w-4"
+    fill="none"
+    viewBox="0 0 24 24"
+    stroke="currentColor"
+    strokeWidth={2}
+  >
+    <path
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"
+    />
+  </svg>
 );
 
 // ============================================
@@ -174,6 +198,7 @@ export const Navbar: React.FC<NavbarProps> = ({
   languageChangerMobile,
   themeChangerMobile,
   rightContent,
+  drawerTop,
   className = "",
   scrollSpy = false,
   scrollSpyOffset = 140,
@@ -402,6 +427,8 @@ export const Navbar: React.FC<NavbarProps> = ({
   }, [brand, defaultBrand]);
 
   const hasMore = showSecondaryNav && secondaryLinks.length > 0;
+  const hasChangers = showLanguageChanger || showThemeChanger;
+  const hasDrawerTop = !!drawerTop || showSearch;
 
   return (
     <>
@@ -488,21 +515,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                       onChange={(e) => setSearchQuery(e.target.value)}
                       size="sm"
                       className="w-44 lg:w-56"
-                      leftIcon={
-                        <svg
-                          className="h-4 w-4"
-                          fill="none"
-                          viewBox="0 0 24 24"
-                          stroke="currentColor"
-                          strokeWidth={2}
-                        >
-                          <path
-                            strokeLinecap="round"
-                            strokeLinejoin="round"
-                            d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"
-                          />
-                        </svg>
-                      }
+                      leftIcon={<SearchIconSvg />}
                     />
                   </form>
                 )}
@@ -732,6 +745,26 @@ export const Navbar: React.FC<NavbarProps> = ({
           </button>
         </div>
 
+        {/* Drawer Search */}
+        {hasDrawerTop && (
+          <div className="flex flex-col gap-3 px-4 pt-4">
+            {drawerTop && <div onClick={handleLinkClick}>{drawerTop}</div>}
+            {showSearch && (
+              <form onSubmit={handleSearchSubmit}>
+                <Input
+                  type="search"
+                  placeholder={searchPlaceholder}
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  size="sm"
+                  className="w-full"
+                  leftIcon={<SearchIconSvg />}
+                />
+              </form>
+            )}
+          </div>
+        )}
+
         {/* Drawer Links */}
         <div className="flex-1 overflow-y-auto p-4 space-y-1">
           {links.map((link, index) => {
@@ -793,41 +826,12 @@ export const Navbar: React.FC<NavbarProps> = ({
         </div>
 
         {/* Drawer Footer - Language & Theme */}
-        <div className="p-5 border-t border-[var(--color-border-primary)] space-y-4">
-          {showSearch && (
-            <form onSubmit={handleSearchSubmit}>
-              <Input
-                type="search"
-                placeholder={searchPlaceholder}
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                size="sm"
-                className="w-full"
-                leftIcon={
-                  <svg
-                    className="h-4 w-4"
-                    fill="none"
-                    viewBox="0 0 24 24"
-                    stroke="currentColor"
-                    strokeWidth={2}
-                  >
-                    <path
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"
-                    />
-                  </svg>
-                }
-              />
-            </form>
-          )}
-          <div className="flex items-center gap-3">
+        {hasChangers && (
+          <div className="flex items-center justify-center gap-3 p-4 border-t border-[var(--color-border-primary)]">
             {showLanguageChanger && (languageChangerMobile || languageChanger)}
             {showThemeChanger && (themeChangerMobile || themeChanger)}
           </div>
-
-          {rightContent && <div className="pt-1">{rightContent}</div>}
-        </div>
+        )}
       </div>
     </>
   );

@@ -20,6 +20,7 @@ import {
 import type { LanguageOption, NavLink, SearchItem } from "../index";
 import { BackgroundLayer, BackgroundProvider } from "./background";
 import { blogTranslations } from "./blogTranslations";
+import { carouselTranslations } from "./carouselTranslations";
 import { demoTranslations } from "./demoTranslations";
 import { DocsLayout } from "./DocsLayout";
 import { engagementTranslations } from "./engagementTranslations";
@@ -78,6 +79,7 @@ const appTranslations = {
     blogTranslations.en,
     engagementTranslations.en,
     siteTranslations.en,
+    carouselTranslations.en,
   ),
   fa: mergeLanguage(
     translations.fa,
@@ -85,6 +87,7 @@ const appTranslations = {
     blogTranslations.fa,
     engagementTranslations.fa,
     siteTranslations.fa,
+    carouselTranslations.fa,
   ),
   fr: mergeLanguage(
     translations.fr,
@@ -92,6 +95,7 @@ const appTranslations = {
     blogTranslations.fr,
     engagementTranslations.fr,
     siteTranslations.fr,
+    carouselTranslations.fr,
   ),
 };
 
@@ -204,6 +208,12 @@ function Shell() {
         themeChangerMobile={<ThemeChanger iconOnly size="sm" openUpward />}
         rightContent={
           <SearchTrigger compact onClick={() => setSearchOpen(true)} />
+        }
+        drawerTop={
+          <SearchTrigger
+            className="w-full"
+            onClick={() => setSearchOpen(true)}
+          />
         }
       />
 
