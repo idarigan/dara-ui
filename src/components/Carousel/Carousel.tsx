@@ -106,6 +106,8 @@ export interface CarouselProps {
 // ============================================
 
 const BREAKPOINTS = { sm: 560, md: 800, lg: 1100 };
+const DRAG_THRESHOLD = 4;
+const SWIPE_THRESHOLD = 40;
 
 const progressStyles = `
 @keyframes daraCarouselProgress {
@@ -156,6 +158,27 @@ const isRtl = () => document.documentElement.dir === "rtl";
 
 const prefersReducedMotion = () =>
   window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+const nearestIndex = (el: HTMLElement) => {
+  const box = el.getBoundingClientRect();
+  const rtl = isRtl();
+  let best = 0;
+  let bestDistance = Infinity;
+
+  for (let i = 0; i < el.children.length; i++) {
+    const rect = el.children[i].getBoundingClientRect();
+    const distance = Math.abs(
+      rtl ? box.right - rect.right : rect.left - box.left,
+    );
+
+    if (distance < bestDistance) {
+      bestDistance = distance;
+      best = i;
+    }
+  }
+
+  return best;
+};
 
 // ============================================
 // HOOKS
@@ -263,8 +286,10 @@ const SlidesCarousel: React.FC<CarouselProps> = ({
   const { t } = useI18n();
   const shell = useShell(pauseOnHover);
   const trackRef = useRef<HTMLUListElement>(null);
+  const drag = useRef({ moved: false });
   const [width, setWidth] = useState(0);
   const [active, setActive] = useState(defaultIndex);
+  const [dragging, setDragging] = useState(false);
   const [edges, setEdges] = useState({ start: true, end: false });
 
   const slides = Children.toArray(children);
@@ -282,23 +307,7 @@ const SlidesCarousel: React.FC<CarouselProps> = ({
     const el = trackRef.current;
     if (!el) return;
 
-    const box = el.getBoundingClientRect();
-    const rtl = isRtl();
-    let best = 0;
-    let bestDistance = Infinity;
-
-    for (let i = 0; i < el.children.length; i++) {
-      const rect = el.children[i].getBoundingClientRect();
-      const distance = Math.abs(
-        rtl ? box.right - rect.right : rect.left - box.left,
-      );
-
-      if (distance < bestDistance) {
-        bestDistance = distance;
-        best = i;
-      }
-    }
-
+    const best = nearestIndex(el);
     const offset = Math.abs(el.scrollLeft);
     const atStart = offset <= 1;
     const atEnd = offset >= el.scrollWidth - el.clientWidth - 1;
@@ -394,7 +403,65 @@ const SlidesCarousel: React.FC<CarouselProps> = ({
     }
   }, [edges.start, loop, goTo, active, pages]);
 
-  useAutoplay(autoPlay, shell.paused, `${active}-${edges.end}`, next);
+  useAutoplay(
+    autoPlay,
+    shell.paused || dragging,
+    `${active}-${edges.end}`,
+    next,
+  );
+
+  // ============================================
+  // DRAG
+  // ============================================
+  const onPointerDown = (e: React.PointerEvent<HTMLUListElement>) => {
+    const el = trackRef.current;
+    if (!el || e.pointerType !== "mouse" || e.button !== 0) return;
+    if (el.scrollWidth <= el.clientWidth + 1) return;
+
+    const startX = e.clientX;
+    const startScroll = el.scrollLeft;
+    const rtl = isRtl();
+    drag.current.moved = false;
+
+    const move = (event: PointerEvent) => {
+      const delta = event.clientX - startX;
+
+      if (!drag.current.moved && Math.abs(delta) > DRAG_THRESHOLD) {
+        drag.current.moved = true;
+        window.getSelection()?.removeAllRanges();
+        setDragging(true);
+      }
+
+      if (drag.current.moved) {
+        el.scrollLeft = rtl ? startScroll + delta : startScroll - delta;
+      }
+    };
+
+    const up = () => {
+      window.removeEventListener("pointermove", move);
+      window.removeEventListener("pointerup", up);
+      window.removeEventListener("pointercancel", up);
+
+      if (!drag.current.moved) return;
+
+      goTo(nearestIndex(el));
+      setDragging(false);
+      window.setTimeout(() => {
+        drag.current.moved = false;
+      }, 0);
+    };
+
+    window.addEventListener("pointermove", move);
+    window.addEventListener("pointerup", up);
+    window.addEventListener("pointercancel", up);
+  };
+
+  const onClickCapture = (e: React.MouseEvent) => {
+    if (drag.current.moved) {
+      e.preventDefault();
+      e.stopPropagation();
+    }
+  };
 
   const onKeyDown = (e: React.KeyboardEvent) => {
     if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
@@ -423,8 +490,22 @@ const SlidesCarousel: React.FC<CarouselProps> = ({
     >
       <ul
         ref={trackRef}
-        className="m-0 flex list-none snap-x snap-mandatory overflow-x-auto overscroll-x-contain p-0 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
-        style={{ gap, paddingBlock: 12, marginBlock: -12 }}
+        onPointerDown={onPointerDown}
+        onClickCapture={onClickCapture}
+        onDragStart={(e) => e.preventDefault()}
+        className={`m-0 flex list-none snap-x snap-mandatory overflow-x-auto overscroll-x-contain p-0 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden ${
+          overflowing
+            ? dragging
+              ? "cursor-grabbing select-none"
+              : "cursor-grab"
+            : ""
+        }`}
+        style={{
+          gap,
+          paddingBlock: 12,
+          marginBlock: -12,
+          scrollSnapType: dragging ? "none" : undefined,
+        }}
       >
         {slides.map((slide, i) => (
           <li
@@ -433,7 +514,10 @@ const SlidesCarousel: React.FC<CarouselProps> = ({
             aria-roledescription="slide"
             aria-label={t("carousel.slide", { n: i + 1, total: count })}
             className="min-w-0 snap-start"
-            style={{ flex: `0 0 ${itemBasis}` }}
+            style={{
+              flex: `0 0 ${itemBasis}`,
+              pointerEvents: dragging ? "none" : undefined,
+            }}
           >
             {slide}
           </li>
@@ -502,7 +586,11 @@ const FadeCarousel: React.FC<CarouselProps> = ({
   const [active, setActive] = useState(
     Math.max(0, Math.min(defaultIndex, count - 1)),
   );
-  const startX = useRef<number | null>(null);
+  const [dragging, setDragging] = useState(false);
+  const swipe = useRef<{ x: number | null; moved: boolean }>({
+    x: null,
+    moved: false,
+  });
 
   const go = useCallback(
     (index: number) => {
@@ -528,7 +616,7 @@ const FadeCarousel: React.FC<CarouselProps> = ({
     onIndexChange?.(active);
   }, [active, onIndexChange]);
 
-  useAutoplay(autoPlay, shell.paused, active, next);
+  useAutoplay(autoPlay, shell.paused || dragging, active, next);
 
   const onKeyDown = (e: React.KeyboardEvent) => {
     if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
@@ -539,20 +627,41 @@ const FadeCarousel: React.FC<CarouselProps> = ({
     else prev();
   };
 
+  // ============================================
+  // DRAG
+  // ============================================
   const onPointerDown = (e: React.PointerEvent) => {
-    startX.current = e.clientX;
+    if (e.pointerType === "mouse" && e.button !== 0) return;
+
+    swipe.current = { x: e.clientX, moved: false };
+    setDragging(true);
   };
 
-  const onPointerUp = (e: React.PointerEvent) => {
-    if (startX.current === null) return;
+  const finish = (clientX: number | null) => {
+    const start = swipe.current.x;
+    swipe.current.x = null;
+    setDragging(false);
 
-    const delta = e.clientX - startX.current;
-    startX.current = null;
-    if (Math.abs(delta) < 40) return;
+    if (start === null || clientX === null) return;
+
+    const delta = clientX - start;
+    if (Math.abs(delta) < SWIPE_THRESHOLD) return;
+
+    swipe.current.moved = true;
+    window.setTimeout(() => {
+      swipe.current.moved = false;
+    }, 0);
 
     const forward = delta < 0 !== isRtl();
     if (forward) next();
     else prev();
+  };
+
+  const onClickCapture = (e: React.MouseEvent) => {
+    if (swipe.current.moved) {
+      e.preventDefault();
+      e.stopPropagation();
+    }
   };
 
   if (count === 0) return null;
@@ -572,13 +681,20 @@ const FadeCarousel: React.FC<CarouselProps> = ({
       aria-label={label ?? t("carousel.label")}
       tabIndex={0}
       onKeyDown={onKeyDown}
-      className={`group relative overflow-hidden rounded-[var(--radius-large)] border border-[var(--glass-border-strong)] outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)] ${className}`}
+      className={`group relative select-none overflow-hidden rounded-[var(--radius-large)] border border-[var(--glass-border-strong)] outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)] ${
+        count > 1 ? (dragging ? "cursor-grabbing" : "cursor-grab") : ""
+      } ${className}`}
       style={{ aspectRatio, touchAction: "pan-y" }}
       onPointerDown={onPointerDown}
-      onPointerUp={onPointerUp}
-      onPointerCancel={() => {
-        startX.current = null;
+      onPointerUp={(e) => finish(e.clientX)}
+      onPointerCancel={() => finish(null)}
+      onPointerLeave={(e) => {
+        if (e.pointerType === "mouse" && swipe.current.x !== null) {
+          finish(e.clientX);
+        }
       }}
+      onClickCapture={onClickCapture}
+      onDragStart={(e) => e.preventDefault()}
     >
       <style>{progressStyles}</style>
 
@@ -666,7 +782,8 @@ const FadeCarousel: React.FC<CarouselProps> = ({
               className="dara-carousel-progress z-[3]"
               style={{
                 animationDuration: `${autoPlay}ms`,
-                animationPlayState: shell.paused ? "paused" : "running",
+                animationPlayState:
+                  shell.paused || dragging ? "paused" : "running",
               }}
             />
           )}
@@ -681,10 +798,13 @@ const FadeCarousel: React.FC<CarouselProps> = ({
  *
  * Features:
  * - Slides variant uses native scroll snapping, so touch and trackpad scrolling stay smooth
+ * - Mouse drag on the card row follows the pointer and snaps to the nearest slide on release
  * - Fade variant crossfades full slides with a soft zoom, a counter and an autoplay progress line
+ * - Fade variant changes slide by dragging or swiping in either direction
+ * - A drag never triggers a click on the card or link under the pointer
  * - Slides per view change with the container width
  * - Buttons, dots, keyboard arrows and swipe, all mirrored in RTL
- * - Optional autoplay that pauses on hover, focus, hidden tabs and off-screen, and stays off for reduced motion
+ * - Optional autoplay that pauses on hover, focus, drag, hidden tabs and off-screen, and stays off for reduced motion
  * - Optional looping and a current slide callback
  * - Region and slide semantics for screen readers
  */
