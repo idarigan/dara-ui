@@ -92,7 +92,7 @@ const detectPlatform = (url: string): string => {
  * - Outside click and Escape close a pinned panel
  * - Platform icons with their own accent color on hover
  * - Optional labels beside the icons
- * - Mirrors to the opposite edge in RTL
+ * - Mirrors to the opposite edge in RTL, with the tab and the links swapping sides
  */
 export const SocialMedia: React.FC<SocialMediaProps> = ({
   links,
@@ -202,8 +202,10 @@ export const SocialMedia: React.FC<SocialMediaProps> = ({
       }}
     >
       <div
+        dir="ltr"
         className="flex items-stretch"
         style={{
+          direction: "ltr",
           flexDirection: isLeft ? "row" : "row-reverse",
           transform: `translateX(${open ? "0px" : closedShift})`,
           transition: "transform 420ms cubic-bezier(0.22, 1, 0.36, 1)",
