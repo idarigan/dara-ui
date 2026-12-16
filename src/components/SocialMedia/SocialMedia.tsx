@@ -53,14 +53,14 @@ const BUTTON_SIZES = { sm: 36, md: 44, lg: 52 };
 
 type IconComponent = React.FC<{ className?: string }>;
 
-const PLATFORMS: Record<string, { Icon: IconComponent; color: string }> = {
-  github: { Icon: GithubIcon, color: "var(--color-text-primary)" },
-  twitter: { Icon: XTwitterIcon, color: "var(--color-text-primary)" },
-  discord: { Icon: DiscordIcon, color: "#5865F2" },
-  youtube: { Icon: YoutubeIcon, color: "#FF0000" },
-  instagram: { Icon: InstagramIcon, color: "#E4405F" },
-  linkedin: { Icon: LinkedinIcon, color: "#0A66C2" },
-  bluesky: { Icon: BlueskyIcon, color: "#1185FE" },
+const PLATFORMS: Record<string, { Icon: IconComponent }> = {
+  github: { Icon: GithubIcon },
+  twitter: { Icon: XTwitterIcon },
+  discord: { Icon: DiscordIcon },
+  youtube: { Icon: YoutubeIcon },
+  instagram: { Icon: InstagramIcon },
+  linkedin: { Icon: LinkedinIcon },
+  bluesky: { Icon: BlueskyIcon },
 };
 
 // ============================================
@@ -90,7 +90,7 @@ const detectPlatform = (url: string): string => {
  * - Slides out on mouse hover or keyboard focus, and the tab click pins it open
  * - On touch screens a tap or a swipe toward the screen opens it and a swipe back closes it
  * - Outside click and Escape close a pinned panel
- * - Platform icons with their own accent color on hover
+ * - Icons use the text color and the button takes the primary color and glow on hover or focus
  * - Optional labels beside the icons
  * - Mirrors to the opposite edge in RTL, with the tab and the links swapping sides
  */
@@ -238,7 +238,6 @@ export const SocialMedia: React.FC<SocialMediaProps> = ({
           {links.map((link, index) => {
             const platform = detectPlatform(link.url);
             const data = PLATFORMS[platform] ?? PLATFORMS.github;
-            const color = link.color ?? data.color;
             const label =
               link.label ||
               platform.charAt(0).toUpperCase() + platform.slice(1);
@@ -251,22 +250,21 @@ export const SocialMedia: React.FC<SocialMediaProps> = ({
                 rel="noopener noreferrer"
                 aria-label={`${label} (opens in new tab)`}
                 tabIndex={open ? 0 : -1}
-                className="flex flex-shrink-0 items-center justify-center gap-2 rounded-full border border-[color-mix(in_srgb,var(--c)_30%,transparent)] bg-[var(--glass-bg)] text-[var(--c)] no-underline transition-all duration-200 hover:-translate-y-0.5 hover:border-[var(--c)] hover:shadow-[0_0_18px_color-mix(in_srgb,var(--c)_35%,transparent)]"
+                className="group flex flex-shrink-0 items-center justify-center gap-2 rounded-full border border-[var(--glass-border-strong)] bg-[var(--glass-bg)] text-[var(--color-text-primary)] no-underline transition-all duration-300 ease-out hover:-translate-y-0.5 hover:border-[var(--color-primary)] hover:shadow-[0_0_18px_color-mix(in_srgb,var(--color-primary)_45%,transparent)] focus-visible:border-[var(--color-primary)] focus-visible:shadow-[0_0_18px_color-mix(in_srgb,var(--color-primary)_45%,transparent)]"
                 style={
                   {
-                    "--c": color,
                     height: px,
                     minWidth: px,
                     paddingInline: showLabels ? 14 : 0,
                   } as React.CSSProperties
                 }
               >
-                <span className="flex h-5 w-5 flex-shrink-0 items-center justify-center [&>svg]:h-full [&>svg]:w-full">
+                <span className="flex h-5 w-5 flex-shrink-0 items-center justify-center text-current transition-transform duration-300 ease-out group-hover:scale-105 [&>svg]:h-full [&>svg]:w-full">
                   {link.icon ?? <data.Icon className="h-5 w-5" />}
                 </span>
                 {showLabels && (
                   <span
-                    className="whitespace-nowrap text-xs font-medium text-[var(--color-text-primary)]"
+                    className="whitespace-nowrap text-xs font-medium text-current"
                     dir="auto"
                   >
                     {label}
