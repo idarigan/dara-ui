@@ -66,9 +66,23 @@ const NavLinkCard: React.FC<{
   link: PostNavLink;
   direction: "previous" | "next";
   caption: string;
-}> = ({ link, direction, caption }) => {
+  rtl: boolean;
+}> = ({ link, direction, caption, rtl }) => {
   const isNext = direction === "next";
-  const Arrow = isNext ? ChevronRightIcon : ChevronLeftIcon;
+
+  // Physical side the arrow points to and the text hugs
+  const toRight = isNext !== rtl;
+  const Arrow = toRight ? ChevronRightIcon : ChevronLeftIcon;
+  const arrowSlide = toRight
+    ? "group-hover:translate-x-1"
+    : "group-hover:-translate-x-1";
+  const textAlign = isNext !== rtl ? "right" : "left";
+
+  const arrow = (
+    <Arrow
+      className={`h-3.5 w-3.5 transition-transform duration-500 ${arrowSlide}`}
+    />
+  );
 
   return (
     <a
@@ -85,8 +99,7 @@ const NavLinkCard: React.FC<{
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-500 group-hover:opacity-100"
         style={{
-          background:
-            "linear-gradient(120deg, color-mix(in srgb, var(--color-primary) 14%, transparent), transparent 62%)",
+          background: `linear-gradient(${rtl ? "240deg" : "120deg"}, color-mix(in srgb, var(--color-primary) 14%, transparent), transparent 62%)`,
         }}
       />
       {link.coverImage && (
@@ -98,23 +111,22 @@ const NavLinkCard: React.FC<{
           className={`relative h-16 w-16 flex-shrink-0 rounded-[var(--radius-md)] object-cover transition-transform duration-500 group-hover:scale-105 ${isNext ? "order-last" : "order-first"}`}
         />
       )}
-      <div
-        className={`relative min-w-0 flex-1 ${isNext ? "text-end" : "text-start"}`}
-      >
+      <div className="relative min-w-0 flex-1" style={{ textAlign }}>
         <p
-          className={`flex items-center gap-1 text-xs uppercase tracking-wider text-[var(--color-text-tertiary)] ${isNext ? "justify-end" : ""}`}
+          className="flex items-center gap-1 text-xs uppercase tracking-wider text-[var(--color-text-tertiary)]"
+          style={{
+            justifyContent: textAlign === "right" ? "flex-end" : "flex-start",
+          }}
+          dir={rtl ? "rtl" : "ltr"}
         >
-          {!isNext && (
-            <Arrow className="h-3.5 w-3.5 transition-transform duration-500 group-hover:-translate-x-1 rtl:-scale-x-100 rtl:group-hover:translate-x-1" />
-          )}
+          {!isNext && arrow}
           <span>{caption}</span>
-          {isNext && (
-            <Arrow className="h-3.5 w-3.5 transition-transform duration-500 group-hover:translate-x-1 rtl:-scale-x-100 rtl:group-hover:-translate-x-1" />
-          )}
+          {isNext && arrow}
         </p>
         <p
           className="mt-1 line-clamp-2 font-heading font-bold leading-snug !text-[var(--color-text-primary)] transition-colors duration-500 group-hover:!text-[var(--color-primary)]"
           dir="auto"
+          style={{ unicodeBidi: "plaintext", textAlign }}
         >
           {link.title}
         </p>
@@ -122,6 +134,7 @@ const NavLinkCard: React.FC<{
           <p
             className="mt-1 line-clamp-1 text-xs text-[var(--color-text-secondary)]"
             dir="auto"
+            style={{ unicodeBidi: "plaintext", textAlign }}
           >
             {link.excerpt}
           </p>
@@ -151,7 +164,8 @@ const EmptySlot: React.FC<{ label: React.ReactNode; end?: boolean }> = ({
  *
  * Features:
  * - Glass link cards with optional thumbnail, title and excerpt
- * - Previous sits on the inline-start side and next on the inline-end side, arrows flip in RTL
+ * - Previous sits on the inline-start side and next on the inline-end side
+ * - Text alignment, arrows, image side and hover slide follow the page direction
  * - Smooth hover with a soft lift, tint, glow and a sliding arrow
  * - A dashed empty card fills the missing side with a label
  * - Related posts rendered with BlogCard in a responsive grid
@@ -166,7 +180,8 @@ export const PostNav: React.FC<PostNavProps> = ({
   emptyNext,
   className = "",
 }) => {
-  const { t } = useI18n();
+  const { t, dir } = useI18n();
+  const rtl = dir === "rtl";
   const heading =
     relatedTitle === undefined ? t("postNav.related") : relatedTitle;
 
@@ -184,6 +199,7 @@ export const PostNav: React.FC<PostNavProps> = ({
               link={previous}
               direction="previous"
               caption={t("postNav.previous")}
+              rtl={rtl}
             />
           ) : (
             <EmptySlot label={emptyPrevious ?? t("postNav.noPrevious")} />
@@ -193,6 +209,7 @@ export const PostNav: React.FC<PostNavProps> = ({
               link={next}
               direction="next"
               caption={t("postNav.next")}
+              rtl={rtl}
             />
           ) : (
             <EmptySlot label={emptyNext ?? t("postNav.noNext")} end />
