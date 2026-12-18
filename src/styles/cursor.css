@@ -42,3 +42,15 @@ html[data-dara-cursor] [aria-disabled="true"],
 html[data-dara-cursor] .cursor-not-allowed {
   cursor: not-allowed;
 }
+
+/* ----- Children of pointer targets ----- */
+html[data-dara-cursor] a[href] *,
+html[data-dara-cursor] button *,
+html[data-dara-cursor] summary *,
+html[data-dara-cursor] [role="button"] *,
+html[data-dara-cursor] [role="tab"] *,
+html[data-dara-cursor] [role="option"] *,
+html[data-dara-cursor] [data-cursor="pointer"] *,
+html[data-dara-cursor] .cursor-pointer * {
+  cursor: inherit;
+}

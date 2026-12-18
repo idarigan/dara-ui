@@ -226,7 +226,7 @@ export const SearchTrigger = React.forwardRef<
           icon={<SearchIcon />}
           label={text}
           size="md"
-          className={className}
+          className={`glass glass-control ${className}`}
           {...props}
         />
       );

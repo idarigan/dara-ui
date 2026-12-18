@@ -458,12 +458,8 @@ export const ThemeChanger: React.FC<ThemeChangerProps> = ({
           type="button"
           onClick={() => setIsOpen(!isOpen)}
           className={`
-            glass
+            glass glass-control
             inline-flex items-center justify-center
-            text-[var(--color-text-primary)]
-            hover:bg-[var(--color-bg-elevated)]/40
-            transition-all duration-180
-            active:scale-95
             ${sizeStyles[size].trigger}
             flex-shrink-0
           `}
@@ -546,12 +542,8 @@ export const ThemeChanger: React.FC<ThemeChangerProps> = ({
         type="button"
         onClick={() => setIsOpen(!isOpen)}
         className={`
-        glass
+        glass glass-control
         inline-flex items-center
-        text-[var(--color-text-primary)]
-        hover:bg-[var(--color-bg-elevated)]/40
-        transition-all duration-180
-        active:scale-95
         ${sizeStyles[size].trigger}
       `}
         style={{

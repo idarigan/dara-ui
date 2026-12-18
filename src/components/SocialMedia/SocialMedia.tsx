@@ -20,12 +20,12 @@ export interface SocialLink {
 export interface SocialMediaProps {
   links: SocialLink[];
   /**
-   * Screen edge the panel is attached to, mirrored in RTL
+   * Screen edge the panel is attached to on wide screens, mirrored in RTL
    * @default "right"
    */
   position?: "left" | "right";
   /**
-   * Vertical position of the panel
+   * Vertical position of the panel on wide screens
    * @default "50%"
    */
   verticalOffset?: string | number;
@@ -89,6 +89,7 @@ const detectPlatform = (url: string): string => {
  * - Tucked against the screen edge with only a small tab showing
  * - Takes no space while closed, the page underneath stays fully clickable
  * - Slides out on mouse hover or keyboard focus, and the tab click pins it open
+ * - Becomes a bottom sheet on narrow screens that slides up from the bottom edge
  * - On touch screens a tap or a swipe toward the screen opens it and a swipe back closes it
  * - Outside click and Escape close a pinned panel
  * - Icons use the text color and take their own platform color and glow on hover or focus
@@ -107,8 +108,9 @@ export const SocialMedia: React.FC<SocialMediaProps> = ({
   const [hovered, setHovered] = useState(false);
   const [focused, setFocused] = useState(false);
   const [isRTL, setIsRTL] = useState(false);
+  const [isMobile, setIsMobile] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
-  const swipe = useRef<{ x: number; moved: boolean } | null>(null);
+  const swipe = useRef<{ x: number; y: number; moved: boolean } | null>(null);
 
   const open = pinned || hovered || focused;
   const side = isRTL ? (position === "left" ? "right" : "left") : position;
@@ -125,6 +127,15 @@ export const SocialMedia: React.FC<SocialMediaProps> = ({
       attributeFilter: ["dir"],
     });
     return () => observer.disconnect();
+  }, []);
+
+  // Narrow screen detection
+  useEffect(() => {
+    const query = window.matchMedia("(max-width: 767px)");
+    const update = () => setIsMobile(query.matches);
+    update();
+    query.addEventListener("change", update);
+    return () => query.removeEventListener("change", update);
   }, []);
 
   // Outside click and Escape close the panel
@@ -153,7 +164,7 @@ export const SocialMedia: React.FC<SocialMediaProps> = ({
   // ============================================
   const onPointerDown = (e: React.PointerEvent) => {
     if (e.pointerType === "mouse") return;
-    swipe.current = { x: e.clientX, moved: false };
+    swipe.current = { x: e.clientX, y: e.clientY, moved: false };
   };
 
   const onPointerUp = (e: React.PointerEvent) => {
@@ -161,7 +172,7 @@ export const SocialMedia: React.FC<SocialMediaProps> = ({
     if (!start) return;
 
     swipe.current = null;
-    const delta = e.clientX - start.x;
+    const delta = isMobile ? e.clientY - start.y : e.clientX - start.x;
     if (Math.abs(delta) < SWIPE) return;
 
     start.moved = true;
@@ -170,7 +181,7 @@ export const SocialMedia: React.FC<SocialMediaProps> = ({
       swipe.current = null;
     }, 0);
 
-    const inward = isLeft ? delta > 0 : delta < 0;
+    const inward = isMobile ? delta < 0 : isLeft ? delta > 0 : delta < 0;
     setPinned(inward);
   };
 
@@ -182,35 +193,60 @@ export const SocialMedia: React.FC<SocialMediaProps> = ({
   // ============================================
   // RENDER
   // ============================================
-  const closedShift = isLeft
-    ? `calc(-100% + ${HANDLE}px)`
-    : `calc(100% - ${HANDLE}px)`;
+  const closedShift = isMobile
+    ? `translateY(calc(100% - ${HANDLE}px))`
+    : isLeft
+      ? `translateX(calc(-100% + ${HANDLE}px))`
+      : `translateX(calc(100% - ${HANDLE}px))`;
 
-  const edgeRadius = isLeft ? "0 18px 18px 0" : "18px 0 0 18px";
-  const chevronFlip = isLeft ? open : !open;
+  const edgeRadius = isMobile
+    ? "18px 18px 0 0"
+    : isLeft
+      ? "0 18px 18px 0"
+      : "18px 0 0 18px";
 
-  return (
-    <div
-      ref={rootRef}
-      className={`pointer-events-none fixed z-40 ${className}`}
-      style={{
+  const chevronRotation = isMobile
+    ? open
+      ? 90
+      : -90
+    : (isLeft ? open : !open)
+      ? 180
+      : 0;
+
+  const rootStyle: React.CSSProperties = isMobile
+    ? {
+        bottom: 0,
+        left: 0,
+        right: 0,
+        display: "flex",
+        justifyContent: "center",
+      }
+    : {
         top:
           typeof verticalOffset === "number"
             ? `${verticalOffset}px`
             : verticalOffset,
         transform: "translateY(-50%)",
         ...(isLeft ? { left: 0 } : { right: 0 }),
-      }}
+      };
+
+  return (
+    <div
+      ref={rootRef}
+      className={`pointer-events-none fixed z-40 ${className}`}
+      style={rootStyle}
     >
       <div
         dir="ltr"
         className="pointer-events-auto flex items-stretch"
         style={{
           direction: "ltr",
-          flexDirection: isLeft ? "row" : "row-reverse",
-          transform: `translateX(${open ? "0px" : closedShift})`,
+          flexDirection: isMobile ? "column" : isLeft ? "row" : "row-reverse",
+          alignItems: isMobile ? "center" : undefined,
+          maxWidth: isMobile ? "100vw" : undefined,
+          transform: open ? "translate(0, 0)" : closedShift,
           transition: "transform 420ms cubic-bezier(0.22, 1, 0.36, 1)",
-          touchAction: "pan-y",
+          touchAction: isMobile ? "pan-x" : "pan-y",
         }}
         onPointerEnter={(e) => e.pointerType === "mouse" && setHovered(true)}
         onPointerLeave={(e) => e.pointerType === "mouse" && setHovered(false)}
@@ -232,8 +268,14 @@ export const SocialMedia: React.FC<SocialMediaProps> = ({
       >
         {/* Links */}
         <div
-          className="glass flex flex-col gap-2 p-2"
-          style={{ borderRadius: 0 }}
+          className={`glass flex gap-2 p-2 ${isMobile ? "flex-row flex-wrap justify-center" : "flex-col"}`}
+          style={{
+            borderRadius: 0,
+            order: isMobile ? 2 : undefined,
+            paddingBottom: isMobile
+              ? "calc(0.5rem + env(safe-area-inset-bottom))"
+              : undefined,
+          }}
           aria-hidden={!open}
         >
           {links.map((link, index) => {
@@ -285,12 +327,18 @@ export const SocialMedia: React.FC<SocialMediaProps> = ({
           aria-expanded={open}
           aria-label={open ? "Close social menu" : "Open social menu"}
           className="glass flex flex-shrink-0 cursor-pointer items-center justify-center text-[var(--color-text-secondary)] hover:text-[var(--color-primary)]"
-          style={{ width: HANDLE, borderRadius: edgeRadius, padding: 0 }}
+          style={{
+            width: isMobile ? 64 : HANDLE,
+            height: isMobile ? HANDLE : undefined,
+            borderRadius: edgeRadius,
+            padding: 0,
+            order: isMobile ? 1 : undefined,
+          }}
         >
           <svg
             className="h-4 w-4"
             style={{
-              transform: `rotate(${chevronFlip ? 180 : 0}deg)`,
+              transform: `rotate(${chevronRotation}deg)`,
               transition: "transform 420ms cubic-bezier(0.22, 1, 0.36, 1)",
             }}
             fill="none"

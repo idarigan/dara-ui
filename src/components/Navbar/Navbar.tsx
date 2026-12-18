@@ -547,7 +547,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                     )}
                     <button
                       onClick={toggleSearch}
-                      className="flex-shrink-0 w-8 h-8 rounded-full flex items-center justify-center text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)] hover:bg-[var(--color-bg-elevated)]/30 transition-all duration-180"
+                      className="glass glass-control flex h-8 w-8 flex-shrink-0 items-center justify-center"
                       aria-label={
                         isSearchExpanded ? "Close search" : "Open search"
                       }
@@ -590,11 +590,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                       aria-expanded={isMoreOpen}
                       aria-haspopup="menu"
                       aria-label={t("navbar.more")}
-                      className={`flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border transition-all duration-180 active:scale-95 ${
-                        isMoreOpen
-                          ? "border-[var(--color-primary)] bg-[var(--color-primary-light)] text-[var(--color-primary)]"
-                          : "border-[var(--color-border-primary)] bg-[var(--color-bg-tertiary)] text-[var(--color-text-primary)] hover:bg-[var(--color-bg-elevated)]"
-                      }`}
+                      className="glass glass-control flex h-10 w-10 items-center justify-center"
                     >
                       <svg
                         className="h-5 w-5"
@@ -652,7 +648,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                 {/* Hamburger - Mobile only */}
                 <button
                   onClick={toggleMobileMenu}
-                  className="md:hidden relative w-10 h-10 rounded-full hover:bg-[var(--color-bg-elevated)] text-[var(--color-text-primary)] transition-all duration-180 flex items-center justify-center flex-shrink-0"
+                  className="glass glass-control md:hidden relative flex h-10 w-10 flex-shrink-0 items-center justify-center"
                   aria-label="Toggle menu"
                   aria-expanded={isMobileMenuOpen}
                 >
@@ -726,7 +722,7 @@ export const Navbar: React.FC<NavbarProps> = ({
           </a>
           <button
             onClick={toggleMobileMenu}
-            className="w-9 h-9 rounded-full flex items-center justify-center text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)] hover:bg-[var(--color-bg-elevated)]/40 transition-all duration-180"
+            className="glass glass-control flex h-9 w-9 items-center justify-center"
             aria-label="Close menu"
           >
             <svg
