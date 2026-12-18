@@ -211,6 +211,7 @@ export const Avatar = React.forwardRef<HTMLDivElement, AvatarProps>(
     return (
       <div
         ref={ref}
+        dir="ltr"
         className={`
           relative inline-flex items-center justify-center
           flex-shrink-0

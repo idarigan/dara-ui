@@ -24,14 +24,14 @@ const extras: Record<string, Dictionary> = {
   },
   fa: {
     postNav: {
-      noPrevious: "نوشته‌ی قبلی‌ای وجود ندارد",
-      noNext: "به آخرین نوشته رسیدید",
+      noPrevious: "مقاله‌ای قبل این نداریم",
+      noNext: "همه رو خوندی، دمت گرم!",
     },
     carousel: {
-      label: "کاروسل",
+      label: "کروسل",
       previous: "اسلاید قبلی",
       next: "اسلاید بعدی",
-      goTo: "رفتن به اسلاید {{n}}",
+      goTo: "برو به اسلاید {{n}}",
       slide: "اسلاید {{n}} از {{total}}",
     },
   },

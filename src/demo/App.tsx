@@ -199,12 +199,12 @@ function Shell() {
         showSecondaryNav
         secondaryLinks={secondaryLinks}
         showLanguageChanger
-        languageChanger={<LanguageChanger iconOnly size="sm" />}
+        languageChanger={<LanguageChanger iconOnly />}
         languageChangerMobile={
           <LanguageChanger iconOnly size="sm" openUpward />
         }
         showThemeChanger
-        themeChanger={<ThemeChanger iconOnly size="sm" />}
+        themeChanger={<ThemeChanger iconOnly />}
         themeChangerMobile={<ThemeChanger iconOnly size="sm" openUpward />}
         rightContent={
           <SearchTrigger compact onClick={() => setSearchOpen(true)} />

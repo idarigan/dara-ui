@@ -182,8 +182,8 @@ export const ActionsSection = () => {
             <h4 className="font-heading text-2xl font-bold text-[var(--color-text-primary)]">
               {t("demo.actions.avatar.name")}
             </h4>
-            <p className="text-sm text-[var(--color-primary)]" dir="ltr">
-              @username
+            <p className="text-sm text-[var(--color-primary)]">
+              <bdi dir="ltr">@username</bdi>
             </p>
             <p className="mt-1 text-sm leading-relaxed text-[var(--color-text-secondary)]">
               {t("demo.actions.avatar.bio")}

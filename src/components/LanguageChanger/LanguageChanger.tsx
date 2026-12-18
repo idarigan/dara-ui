@@ -623,13 +623,10 @@ export const LanguageChanger: React.FC<LanguageChangerProps> = ({
           type="button"
           onClick={() => setIsOpen(!isOpen)}
           className={`
+            glass
             inline-flex items-center justify-center
-            bg-[var(--color-bg-tertiary)]
             text-[var(--color-text-primary)]
-            border border-[var(--color-border-primary)]
-            rounded-full
-            hover:bg-[var(--color-bg-elevated)]
-            hover:border-[var(--color-border-secondary)]
+            hover:bg-[var(--color-bg-elevated)]/40
             transition-all duration-180
             active:scale-95
             ${sizeStyles[size].trigger}
@@ -730,13 +727,10 @@ export const LanguageChanger: React.FC<LanguageChangerProps> = ({
         type="button"
         onClick={() => setIsOpen(!isOpen)}
         className={`
+        glass
         inline-flex items-center
-        bg-[var(--color-bg-tertiary)]
         text-[var(--color-text-primary)]
-        border border-[var(--color-border-primary)]
-        rounded-full
-        hover:bg-[var(--color-bg-elevated)]
-        hover:border-[var(--color-border-secondary)]
+        hover:bg-[var(--color-bg-elevated)]/40
         transition-all duration-180
         active:scale-95
         ${sizeStyles[size].trigger}
