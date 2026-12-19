@@ -59,6 +59,13 @@ export interface NavbarProps {
    * Called with the currently-active section id whenever it changes
    */
   onActiveChange?: (id: string) => void;
+  /**
+   * Fade the bar out when at least half of the footer's height is visible
+   * or the footer covers at least 70% of the viewport
+   * Pass a CSS selector to watch another element, the last match is used
+   * @default true
+   */
+  hideNearFooter?: boolean | string;
 }
 
 // ============================================
@@ -203,6 +210,7 @@ export const Navbar: React.FC<NavbarProps> = ({
   scrollSpy = false,
   scrollSpyOffset = 140,
   onActiveChange,
+  hideNearFooter = true,
 }) => {
   const { t } = useI18n();
   const [isScrolled, setIsScrolled] = useState(false);
@@ -212,6 +220,7 @@ export const Navbar: React.FC<NavbarProps> = ({
   const [isMoreOpen, setIsMoreOpen] = useState(false);
   const [isMobile, setIsMobile] = useState(false);
   const [activeSection, setActiveSection] = useState<string>("");
+  const [hidden, setHidden] = useState(false);
 
   const searchInputRef = useRef<HTMLInputElement>(null);
   const mobileMenuRef = useRef<HTMLDivElement>(null);
@@ -237,6 +246,59 @@ export const Navbar: React.FC<NavbarProps> = ({
     window.addEventListener("scroll", update, { passive: true });
     return () => window.removeEventListener("scroll", update);
   }, []);
+
+  // ============================================
+  // FOOTER
+  // ============================================
+  useEffect(() => {
+    if (!hideNearFooter || typeof window === "undefined") return;
+
+    const selector =
+      typeof hideNearFooter === "string" ? hideNearFooter : "footer";
+    let raf = 0;
+
+    const measure = () => {
+      raf = 0;
+      const all = document.querySelectorAll<HTMLElement>(selector);
+      const el = all[all.length - 1];
+      let next = false;
+
+      if (el && getComputedStyle(el).position !== "fixed") {
+        const rect = el.getBoundingClientRect();
+        const viewport = window.innerHeight;
+        const visible = Math.max(
+          0,
+          Math.min(rect.bottom, viewport) - Math.max(rect.top, 0),
+        );
+
+        next =
+          rect.height > 0 &&
+          (visible / rect.height >= 0.5 || visible / viewport >= 0.7);
+      }
+
+      setHidden(next);
+      if (next) setIsMoreOpen(false);
+    };
+
+    const request = () => {
+      if (!raf) raf = requestAnimationFrame(measure);
+    };
+
+    measure();
+    window.addEventListener("scroll", request, { passive: true });
+    window.addEventListener("resize", request);
+
+    const observer = new ResizeObserver(request);
+    observer.observe(document.body);
+
+    return () => {
+      cancelAnimationFrame(raf);
+      window.removeEventListener("scroll", request);
+      window.removeEventListener("resize", request);
+      observer.disconnect();
+      setHidden(false);
+    };
+  }, [hideNearFooter]);
 
   // ============================================
   // SCROLL SPY
@@ -435,6 +497,16 @@ export const Navbar: React.FC<NavbarProps> = ({
       {/* MAIN NAVBAR */}
       <nav
         className={`fixed top-3 left-0 right-0 z-50 px-4 pointer-events-none ${className}`}
+        aria-hidden={hidden || undefined}
+        {...(hidden ? ({ inert: "" } as Record<string, string>) : {})}
+        style={{
+          opacity: hidden ? 0 : 1,
+          transform: hidden ? "translateY(-14px)" : "none",
+          visibility: hidden ? "hidden" : "visible",
+          transition: hidden
+            ? "opacity 400ms ease, transform 400ms cubic-bezier(0.22, 1, 0.36, 1), visibility 0s linear 400ms"
+            : "opacity 400ms ease, transform 400ms cubic-bezier(0.22, 1, 0.36, 1), visibility 0s",
+        }}
       >
         <div
           className="relative mx-auto flex items-center justify-between gap-2.5 p-1.5 rounded-full pointer-events-auto"
