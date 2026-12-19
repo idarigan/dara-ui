@@ -9,7 +9,31 @@
       content="Dara UI - a glassmorphism React component library with RTL support and theming."
     />
     <meta name="theme-color" content="#0b0f1a" />
+
     <title>Dara UI</title>
+    <script>
+      (function () {
+        try {
+          var root = document.documentElement;
+          var theme = localStorage.getItem("dara-ui-theme");
+          var lang = localStorage.getItem("dara-ui-language") || "fa";
+          if (theme) root.setAttribute("data-theme", theme);
+          root.lang = lang;
+          root.dir = lang === "fa" ? "rtl" : "ltr";
+        } catch (e) {}
+      })();
+    </script>
+    <style>
+      html {
+        background: #0b0f1a;
+      }
+      html[data-theme="daylight"] {
+        background: #ffffff;
+      }
+      html[data-theme="dracula"] {
+        background: #1a1b26;
+      }
+    </style>
   </head>
   <body>
     <div id="root"></div>

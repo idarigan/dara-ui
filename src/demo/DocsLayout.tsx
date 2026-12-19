@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { Suspense, useEffect, useState } from "react";
 import {
   Breadcrumbs,
   Dropdown,
@@ -8,6 +8,7 @@ import {
 } from "../index";
 import type { TocItem } from "../index";
 import { DocsNav } from "./DocsNav";
+import { PageSkeleton } from "./PageSkeleton";
 import { hrefFor, navigate } from "./router";
 import { firstPage, pages, pageText } from "./routes";
 import type { PageEntry } from "./routes";
@@ -127,7 +128,7 @@ export const DocsLayout: React.FC<DocsLayoutProps> = ({ page }) => {
         />
 
         <article id="doc-content" key={page.path}>
-          {page.render()}
+          <Suspense fallback={<PageSkeleton />}>{page.render()}</Suspense>
         </article>
 
         <PostNav

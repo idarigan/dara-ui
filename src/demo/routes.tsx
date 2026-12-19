@@ -1,27 +1,6 @@
-import type { ReactNode } from "react";
-import { ActionsSection } from "./sections/ActionsSection";
-import { BlogSection } from "./sections/BlogSection";
-import { CarouselSection } from "./sections/CarouselSection";
-import { CardsSection } from "./sections/CardsSection";
-import { DisplaySection } from "./sections/DisplaySection";
-import { EffectsSection } from "./sections/EffectsSection";
-import { EngagementSection } from "./sections/EngagementSection";
-import { FeedbackSection } from "./sections/FeedbackSection";
-import { FormsSection } from "./sections/FormsSection";
-import { LayoutSection } from "./sections/LayoutSection";
-import {
-  InstallationGuide,
-  IntroductionGuide,
-  LocalizationGuide,
-  ThemingGuide,
-} from "./pages/guides";
+import { lazy } from "react";
+import type { ComponentType, ReactNode } from "react";
 import { ExamplePage } from "./pages/ExamplePage";
-import { BlogPostExample } from "./examples/BlogPostExample";
-import { DashboardExample } from "./examples/DashboardExample";
-import { LandingExample } from "./examples/LandingExample";
-import blogPostSource from "./examples/BlogPostExample.tsx?raw";
-import dashboardSource from "./examples/DashboardExample.tsx?raw";
-import landingSource from "./examples/LandingExample.tsx?raw";
 
 // ============================================
 // TYPES
@@ -40,6 +19,111 @@ type Translate = (
   key: string,
   params?: Record<string, string | number>,
 ) => string;
+
+// ============================================
+// LOADERS
+// ============================================
+
+const named = <K extends string>(
+  load: () => Promise<Record<K, ComponentType>>,
+  key: K,
+) => lazy(() => load().then((module) => ({ default: module[key] })));
+
+const example = (
+  name: string,
+  filename: string,
+  loadComponent: () => Promise<{ default: ComponentType }>,
+  loadSource: () => Promise<{ default: string }>,
+) =>
+  lazy(async () => {
+    const [component, source] = await Promise.all([
+      loadComponent(),
+      loadSource(),
+    ]);
+    const Example = component.default;
+
+    return {
+      default: () => (
+        <ExamplePage name={name} source={source.default} filename={filename}>
+          <Example />
+        </ExamplePage>
+      ),
+    };
+  });
+
+const IntroductionGuide = named(
+  () => import("./pages/guides"),
+  "IntroductionGuide",
+);
+const InstallationGuide = named(
+  () => import("./pages/guides"),
+  "InstallationGuide",
+);
+const ThemingGuide = named(() => import("./pages/guides"), "ThemingGuide");
+const LocalizationGuide = named(
+  () => import("./pages/guides"),
+  "LocalizationGuide",
+);
+
+const ActionsSection = named(
+  () => import("./sections/ActionsSection"),
+  "ActionsSection",
+);
+const FormsSection = named(
+  () => import("./sections/FormsSection"),
+  "FormsSection",
+);
+const DisplaySection = named(
+  () => import("./sections/DisplaySection"),
+  "DisplaySection",
+);
+const FeedbackSection = named(
+  () => import("./sections/FeedbackSection"),
+  "FeedbackSection",
+);
+const CardsSection = named(
+  () => import("./sections/CardsSection"),
+  "CardsSection",
+);
+const BlogSection = named(
+  () => import("./sections/BlogSection"),
+  "BlogSection",
+);
+const EngagementSection = named(
+  () => import("./sections/EngagementSection"),
+  "EngagementSection",
+);
+const CarouselSection = named(
+  () => import("./sections/CarouselSection"),
+  "CarouselSection",
+);
+const LayoutSection = named(
+  () => import("./sections/LayoutSection"),
+  "LayoutSection",
+);
+const EffectsSection = named(
+  () => import("./sections/EffectsSection"),
+  "EffectsSection",
+);
+
+const BlogPostExample = example(
+  "blog-post",
+  "BlogPostExample.tsx",
+  () => import("./examples/BlogPostExample"),
+  () => import("./examples/BlogPostExample.tsx?raw"),
+);
+const DashboardExample = example(
+  "dashboard",
+  "DashboardExample.tsx",
+  () => import("./examples/DashboardExample"),
+  () => import("./examples/DashboardExample.tsx?raw"),
+);
+const LandingExample = example(
+  "landing",
+  "LandingExample.tsx",
+  () => import("./examples/LandingExample"),
+  () => import("./examples/LandingExample.tsx?raw"),
+);
 
 // ============================================
 // PAGES
@@ -136,43 +220,19 @@ export const pages: PageEntry[] = [
     path: "examples/blog-post",
     key: "blog-post",
     group: "examples",
-    render: () => (
-      <ExamplePage
-        name="blog-post"
-        source={blogPostSource}
-        filename="BlogPostExample.tsx"
-      >
-        <BlogPostExample />
-      </ExamplePage>
-    ),
+    render: () => <BlogPostExample />,
   },
   {
     path: "examples/dashboard",
     key: "dashboard",
     group: "examples",
-    render: () => (
-      <ExamplePage
-        name="dashboard"
-        source={dashboardSource}
-        filename="DashboardExample.tsx"
-      >
-        <DashboardExample />
-      </ExamplePage>
-    ),
+    render: () => <DashboardExample />,
   },
   {
     path: "examples/landing",
     key: "landing",
     group: "examples",
-    render: () => (
-      <ExamplePage
-        name="landing"
-        source={landingSource}
-        filename="LandingExample.tsx"
-      >
-        <LandingExample />
-      </ExamplePage>
-    ),
+    render: () => <LandingExample />,
   },
 ];
 

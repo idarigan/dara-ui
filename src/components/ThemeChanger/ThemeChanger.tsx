@@ -7,6 +7,7 @@ import React, {
   useCallback,
   useMemo,
 } from "react";
+import { useIsoLayoutEffect } from "../shared/useIsoLayoutEffect";
 
 export interface ThemeOption {
   /**
@@ -274,7 +275,7 @@ export const ThemeProvider: React.FC<ThemeProviderProps> = ({
     }
   }, [availableThemes, theme, pickTheme]);
 
-  useEffect(() => {
+  useIsoLayoutEffect(() => {
     applyTheme(theme);
   }, [theme]);
 

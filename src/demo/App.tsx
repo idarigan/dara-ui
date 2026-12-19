@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { Suspense, lazy, useMemo, useState } from "react";
 import {
   BackToTop,
   EmptyState,
@@ -7,6 +7,7 @@ import {
   LanguageChanger,
   Navbar,
   NoiseOverlay,
+  PageLoader,
   PageLoaderProvider,
   SearchDialog,
   SearchTrigger,
@@ -24,7 +25,8 @@ import { carouselTranslations } from "./carouselTranslations";
 import { demoTranslations } from "./demoTranslations";
 import { DocsLayout } from "./DocsLayout";
 import { engagementTranslations } from "./engagementTranslations";
-import { HomePage } from "./pages/HomePage";
+import { HomeSkeleton } from "./PageSkeleton";
+import { useBoot } from "./useBoot";
 import { hrefFor, navigate, useLinkInterceptor, useRoute } from "./router";
 import { findPage, firstPage, pageGroups, pages, pageText } from "./routes";
 import { siteTranslations } from "./siteTranslations";
@@ -33,22 +35,22 @@ import { siteTranslations } from "./siteTranslations";
 // NAVIGATION
 // ============================================
 
+const HomePage = lazy(() =>
+  import("./pages/HomePage").then((module) => ({ default: module.HomePage })),
+);
+
 const STORYBOOK_URL = import.meta.env.DEV
   ? "http://localhost:6006"
   : "/storybook/";
 
-const secondaryLinks: NavLink[] = [
-  { label: "GitHub", href: "https://github.com/idarigan" },
-  { label: "Storybook", href: STORYBOOK_URL },
-];
-
 const brand = (
-  <span
-    className="font-heading font-bold text-lg tracking-tight text-gradient-primary"
-    dir="ltr"
+  <a
+    href="/"
+    className="flex gap-2 font-heading font-extrabold text-lg tracking-tight text-gradient-primary"
   >
+    <img src="/public/logo.svg" className="w-5" />
     DARA UI
-  </span>
+  </a>
 );
 
 // ============================================
@@ -114,7 +116,8 @@ const languages: LanguageOption[] = [
 // ============================================
 
 function Shell() {
-  const { t } = useI18n();
+  const { t, dir } = useI18n();
+  const ready = useBoot(dir);
   const path = useRoute();
   const [searchOpen, setSearchOpen] = useState(false);
   const page = findPage(path);
@@ -178,6 +181,15 @@ function Shell() {
 
   return (
     <>
+      {/* Boot */}
+      <PageLoader
+        isLoading={!ready}
+        shape="ring"
+        showBrand
+        blur={false}
+        minDuration={350}
+      />
+
       {/* Effects */}
       <NoiseOverlay />
       <BackgroundLayer />
@@ -196,16 +208,12 @@ function Shell() {
         brand={brand}
         links={navLinks}
         showSearch={false}
-        showSecondaryNav
-        secondaryLinks={secondaryLinks}
         showLanguageChanger
         languageChanger={<LanguageChanger iconOnly />}
-        languageChangerMobile={
-          <LanguageChanger iconOnly size="sm" openUpward />
-        }
+        languageChangerMobile={<LanguageChanger iconOnly openUpward />}
         showThemeChanger
         themeChanger={<ThemeChanger iconOnly />}
-        themeChangerMobile={<ThemeChanger iconOnly size="sm" openUpward />}
+        themeChangerMobile={<ThemeChanger iconOnly openUpward />}
         rightContent={
           <SearchTrigger compact onClick={() => setSearchOpen(true)} />
         }
@@ -219,7 +227,9 @@ function Shell() {
 
       <main className="relative z-10 overflow-x-clip">
         {path === "" ? (
-          <HomePage />
+          <Suspense fallback={<HomeSkeleton />}>
+            <HomePage />
+          </Suspense>
         ) : page ? (
           <DocsLayout page={page} />
         ) : (

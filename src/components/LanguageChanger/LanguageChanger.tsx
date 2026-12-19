@@ -8,6 +8,7 @@ import React, {
   useMemo,
 } from "react";
 import { translations as builtInTranslations } from "../../translations";
+import { useIsoLayoutEffect } from "../shared/useIsoLayoutEffect";
 
 export interface LanguageOption {
   /**
@@ -287,7 +288,7 @@ export const I18nProvider: React.FC<I18nProviderProps> = ({
   );
 
   // Apply the active language on mount and whenever it changes
-  useEffect(() => {
+  useIsoLayoutEffect(() => {
     const langOption = availableLanguages.find((l) => l.value === language);
     if (langOption) {
       document.documentElement.lang = language;
