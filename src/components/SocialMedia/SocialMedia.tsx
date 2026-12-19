@@ -328,7 +328,7 @@ export const SocialMedia: React.FC<SocialMediaProps> = ({
           aria-label={open ? "Close social menu" : "Open social menu"}
           className="glass flex flex-shrink-0 cursor-pointer items-center justify-center text-[var(--color-text-secondary)] hover:text-[var(--color-primary)]"
           style={{
-            width: isMobile ? 64 : HANDLE,
+            width: isMobile ? "100%" : HANDLE,
             height: isMobile ? HANDLE : undefined,
             borderRadius: edgeRadius,
             padding: 0,

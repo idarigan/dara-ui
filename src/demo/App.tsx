@@ -245,6 +245,12 @@ function Shell() {
         tagline={t("demo.hero.subtitle")}
         columns={footerColumns}
         bottomBar={<>{t("demo.footer.rights")}</>}
+        search={
+          <SearchTrigger
+            className="w-full justify-start"
+            onClick={() => setSearchOpen(true)}
+          />
+        }
       />
 
       <SocialMedia

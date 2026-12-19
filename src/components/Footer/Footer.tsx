@@ -40,6 +40,11 @@ export interface FooterProps {
    */
   tagline?: string;
   /**
+   * Search element, usually a SearchTrigger
+   * Sits under the tagline in the default variant and in the main row of the others
+   */
+  search?: React.ReactNode;
+  /**
    * Columns of links / content
    */
   columns?: FooterColumn[];
@@ -77,17 +82,19 @@ const glassBar: React.CSSProperties = {
  * Features:
  * - Three variants: default, sticky, minimal
  * - Glass-morphism styling consistent with Navbar
+ * - Search slot under the tagline, or in the main row of the compact variants
  * - Sticky variant reserves its own space so content is never covered
  * - Default variant stays at the bottom of short pages
  * - Responsive columns that wrap on their own
  * - Theme-aware surfaces and shadows
  * - RTL aware
- * - Slots: brand, tagline, columns, social, bottomBar
+ * - Slots: brand, tagline, search, columns, social, bottomBar
  */
 export const Footer: React.FC<FooterProps> = ({
   variant = "default",
   brand,
   tagline,
+  search,
   columns = [],
   social,
   bottomBar,
@@ -110,6 +117,10 @@ export const Footer: React.FC<FooterProps> = ({
     return () => observer.disconnect();
   }, [variant]);
 
+  const searchSlot = search && (
+    <div className="w-full sm:w-auto sm:min-w-[14rem]">{search}</div>
+  );
+
   // ----- Minimal -----
   if (variant === "minimal") {
     return (
@@ -122,6 +133,7 @@ export const Footer: React.FC<FooterProps> = ({
       >
         <div className="max-w-6xl mx-auto flex items-center justify-between gap-4 flex-wrap">
           {brand && <div className="flex-shrink-0">{brand}</div>}
+          {searchSlot}
           {social && <div className="flex items-center gap-3">{social}</div>}
           {bottomBar && (
             <div
@@ -153,6 +165,7 @@ export const Footer: React.FC<FooterProps> = ({
         >
           <div className="max-w-6xl mx-auto flex items-center justify-between gap-4 flex-wrap">
             {brand && <div className="flex-shrink-0">{brand}</div>}
+            {searchSlot}
             {social && <div className="flex items-center gap-3">{social}</div>}
             {bottomBar && (
               <div
@@ -196,6 +209,7 @@ export const Footer: React.FC<FooterProps> = ({
                 {tagline}
               </p>
             )}
+            {search && <div className="mt-1 w-full max-w-xs">{search}</div>}
             {social && (
               <div className="flex items-center gap-3 mt-2">{social}</div>
             )}
