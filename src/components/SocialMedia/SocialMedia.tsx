@@ -5,6 +5,7 @@ import {
   GithubIcon,
   InstagramIcon,
   LinkedinIcon,
+  TelegramIcon,
   XTwitterIcon,
   YoutubeIcon,
 } from "../Icons";
@@ -61,6 +62,7 @@ const PLATFORMS: Record<string, { Icon: IconComponent; color: string }> = {
   instagram: { Icon: InstagramIcon, color: "#E4405F" },
   linkedin: { Icon: LinkedinIcon, color: "#0A66C2" },
   bluesky: { Icon: BlueskyIcon, color: "#1185FE" },
+  telegram: { Icon: TelegramIcon, color: "#229ED9" },
 };
 
 // ============================================
@@ -78,8 +80,9 @@ const detectPlatform = (url: string): string => {
     return "youtube";
   if (value.includes("instagram.com")) return "instagram";
   if (value.includes("linkedin.com")) return "linkedin";
+  if (value.includes("t.me") || value.includes("telegram")) return "telegram";
   if (value.includes("bsky.app") || value.includes("bluesky")) return "bluesky";
-  return "github";
+  return "website";
 };
 
 /**
