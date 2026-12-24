@@ -282,7 +282,8 @@ export const SocialMedia: React.FC<SocialMediaProps> = ({
           aria-hidden={!open}
         >
           {links.map((link, index) => {
-            const platform = detectPlatform(link.url);
+            const platform =
+              link.platform?.toLowerCase() || detectPlatform(link.url);
             const data = PLATFORMS[platform] ?? PLATFORMS.github;
             const color = link.color ?? data.color;
             const label =
