@@ -3,7 +3,6 @@
 // ========================================
 
 import { startGlowLayer } from "./components/shared/glowLayer";
-import { applyDefaultFavicon } from "./components/shared/defaultFavicon";
 
 // ----- Core Components -----
 export { Button } from "./components/Button/Button";
@@ -353,10 +352,8 @@ startGlowLayer();
 // ----- Default Favicon -----
 export { applyDefaultFavicon } from "./components/shared/defaultFavicon";
 
-applyDefaultFavicon();
-
 // ----- Metadata -----
-export const version = "0.6.0";
+export const version: string = __DARA_VERSION__;
 
 // ----- Deafult Icons -----
 export * from "./components/Icons";
