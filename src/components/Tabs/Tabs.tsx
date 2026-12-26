@@ -4,8 +4,12 @@ import React, {
   useEffect,
   useCallback,
   useMemo,
+  useId,
 } from "react";
 
+// ============================================
+// TYPES
+// ============================================
 export interface TabItem {
   label: string;
   content: React.ReactNode;
@@ -32,6 +36,9 @@ export interface TabsProps {
   className?: string;
 }
 
+// ============================================
+// COMPONENT
+// ============================================
 export const Tabs: React.FC<TabsProps> = ({
   items,
   activeValue: controlledActiveValue,
@@ -59,6 +66,8 @@ export const Tabs: React.FC<TabsProps> = ({
   );
   const resizeTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const isFirstRender = useRef(true);
+  const tabsId = useId();
+  const panelId = `${tabsId}-panel`;
 
   const getTabValue = (item: TabItem, index: number): string => {
     return item.value || item.label || `tab-${index}`;
@@ -73,6 +82,58 @@ export const Tabs: React.FC<TabsProps> = ({
     },
     [isControlled, onChange],
   );
+
+  // Only one tab stays in the page tab order
+  const enabledValues = items
+    .map((item, index) => ({ item, value: getTabValue(item, index) }))
+    .filter(({ item }) => !item.disabled)
+    .map(({ value }) => value);
+
+  const focusableValue = enabledValues.includes(activeValue)
+    ? activeValue
+    : enabledValues[0];
+
+  const activeIndex = items.findIndex(
+    (item, index) => getTabValue(item, index) === activeValue,
+  );
+
+  // Arrow keys follow the reading direction
+  const handleKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
+    const buttons = Array.from(
+      event.currentTarget.querySelectorAll<HTMLButtonElement>(
+        '[role="tab"]:not(:disabled)',
+      ),
+    );
+    const current = buttons.indexOf(event.target as HTMLButtonElement);
+    if (current < 0) return;
+
+    const isRTL =
+      event.currentTarget.closest("[dir]")?.getAttribute("dir") === "rtl";
+    const step = isRTL ? -1 : 1;
+    let next: number;
+
+    switch (event.key) {
+      case "ArrowRight":
+        next = current + step;
+        break;
+      case "ArrowLeft":
+        next = current - step;
+        break;
+      case "Home":
+        next = 0;
+        break;
+      case "End":
+        next = buttons.length - 1;
+        break;
+      default:
+        return;
+    }
+
+    event.preventDefault();
+    const target = buttons[(next + buttons.length) % buttons.length];
+    target.focus();
+    target.click();
+  };
 
   const updateIndicator = useCallback(() => {
     // Clear any pending indicator update
@@ -202,6 +263,7 @@ export const Tabs: React.FC<TabsProps> = ({
           ${fullWidth ? "w-full" : ""}
         `}
         role="tablist"
+        onKeyDown={handleKeyDown}
       >
         {items.map((item, index) => {
           const value = getTabValue(item, index);
@@ -210,6 +272,8 @@ export const Tabs: React.FC<TabsProps> = ({
           return (
             <button
               key={value}
+              id={`${tabsId}-tab-${index}`}
+              type="button"
               ref={isActive ? activeTabRef : null}
               className={`
                 relative flex items-center gap-2 font-medium font-sans
@@ -231,7 +295,8 @@ export const Tabs: React.FC<TabsProps> = ({
               role="tab"
               aria-selected={isActive}
               aria-disabled={item.disabled}
-              tabIndex={isActive ? 0 : -1}
+              aria-controls={isActive ? panelId : undefined}
+              tabIndex={value === focusableValue ? 0 : -1}
               disabled={item.disabled}
             >
               {item.icon && <span className="flex-shrink-0">{item.icon}</span>}
@@ -256,7 +321,15 @@ export const Tabs: React.FC<TabsProps> = ({
       </div>
 
       {/* Content with smooth crossfade animation */}
-      <div className="pt-4 relative min-h-[60px] overflow-hidden">
+      <div
+        id={panelId}
+        role="tabpanel"
+        aria-labelledby={
+          activeIndex >= 0 ? `${tabsId}-tab-${activeIndex}` : undefined
+        }
+        tabIndex={0}
+        className="pt-4 relative min-h-[60px] overflow-hidden"
+      >
         <div
           key={activeValue}
           className="
