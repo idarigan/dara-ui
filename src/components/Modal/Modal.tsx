@@ -1,8 +1,11 @@
-import React, { useEffect, useRef, useCallback, useState } from "react";
+import React, { useEffect, useRef, useCallback, useState, useId } from "react";
 import { createPortal } from "react-dom";
 import Button from "../Button/Button";
 import { FolderIcon } from "../Icons";
 
+// ============================================
+// TYPES
+// ============================================
 export interface ModalProps {
   /**
    * Whether the modal is open
@@ -78,6 +81,9 @@ export interface ModalProps {
   closeLabel?: string;
 }
 
+// ============================================
+// COMPONENT
+// ============================================
 /**
  * Dara UI Modal - Theme-aware modal with glass styling
  *
@@ -111,6 +117,7 @@ export const Modal: React.FC<ModalProps> = ({
 }) => {
   const modalRef = useRef<HTMLDivElement>(null);
   const previousFocusRef = useRef<HTMLElement | null>(null);
+  const titleId = useId();
 
   const [mounted, setMounted] = useState(false);
   const [visible, setVisible] = useState(false);
@@ -151,7 +158,7 @@ export const Modal: React.FC<ModalProps> = ({
     if (!isOpen || !closeOnEscape) return;
 
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose();
+      if (e.key === "Escape" && !e.defaultPrevented) onClose();
     };
 
     document.addEventListener("keydown", handleKeyDown);
@@ -178,7 +185,10 @@ export const Modal: React.FC<ModalProps> = ({
       const last = focusables[focusables.length - 1];
       const active = document.activeElement as HTMLElement | null;
 
-      if (e.shiftKey && active === first) {
+      // The dialog itself holds focus right after opening
+      const onDialog = active === modalRef.current;
+
+      if (e.shiftKey && (active === first || onDialog)) {
         e.preventDefault();
         last.focus();
       } else if (!e.shiftKey && active === last) {
@@ -228,7 +238,7 @@ export const Modal: React.FC<ModalProps> = ({
       onClick={handleBackdropClick}
       role="dialog"
       aria-modal="true"
-      aria-labelledby={title ? "modal-title" : undefined}
+      aria-labelledby={title ? titleId : undefined}
       aria-label={!title ? ariaLabel : undefined}
       tabIndex={-1}
     >
@@ -245,6 +255,11 @@ export const Modal: React.FC<ModalProps> = ({
       >
         {bare ? (
           <>
+            {title && (
+              <span id={titleId} className="sr-only">
+                {title}
+              </span>
+            )}
             {showClose && (
               <button
                 onClick={onClose}
@@ -263,7 +278,7 @@ export const Modal: React.FC<ModalProps> = ({
             <div className="flex items-center justify-between mb-6">
               {title && (
                 <h3
-                  id="modal-title"
+                  id={titleId}
                   className="font-heading text-xl font-bold text-[var(--color-text-primary)] flex items-center gap-2"
                 >
                   <FolderIcon className="h-5 w-5 flex-shrink-0 text-[var(--color-primary)]" />
