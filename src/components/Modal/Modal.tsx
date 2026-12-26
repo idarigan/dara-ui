@@ -1,7 +1,6 @@
-import React, { useEffect, useRef, useCallback, useState, useId } from "react";
+import React, { useEffect, useRef, useState, useId } from "react";
 import { createPortal } from "react-dom";
 import Button from "../Button/Button";
-import { FolderIcon } from "../Icons";
 
 // ============================================
 // TYPES
@@ -97,6 +96,22 @@ export interface ModalProps {
  */
 const ANIMATION_DURATION = 300;
 
+const FOCUSABLE =
+  'a[href], button:not([disabled]), textarea:not([disabled]), input:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])';
+
+// Open modals, the last one is on top
+const modalStack: string[] = [];
+let previousOverflow = "";
+
+// ----- Sizes -----
+const sizeStyles = {
+  sm: "sm:max-w-sm",
+  md: "sm:max-w-md",
+  lg: "sm:max-w-lg",
+  xl: "sm:max-w-xl",
+  full: "sm:max-w-6xl",
+};
+
 export const Modal: React.FC<ModalProps> = ({
   isOpen,
   onClose,
@@ -115,143 +130,176 @@ export const Modal: React.FC<ModalProps> = ({
   ariaLabel,
   closeLabel = "Close modal",
 }) => {
-  const modalRef = useRef<HTMLDivElement>(null);
+  const id = useId();
+  const titleId = `${id}-title`;
+  const bodyId = `${id}-body`;
+
+  const panelRef = useRef<HTMLDivElement>(null);
   const previousFocusRef = useRef<HTMLElement | null>(null);
-  const titleId = useId();
+  const pressedBackdropRef = useRef(false);
+  const onCloseRef = useRef(onClose);
+  const closeOnEscapeRef = useRef(closeOnEscape);
 
   const [mounted, setMounted] = useState(false);
   const [visible, setVisible] = useState(false);
 
-  // Size styles
-  const sizeStyles = {
-    sm: "max-w-sm",
-    md: "max-w-md",
-    lg: "max-w-lg",
-    xl: "max-w-xl",
-    full: "max-w-6xl",
-  };
+  useEffect(() => {
+    onCloseRef.current = onClose;
+    closeOnEscapeRef.current = closeOnEscape;
+  }, [onClose, closeOnEscape]);
 
   // Handle open/close animation
   useEffect(() => {
     let timer: ReturnType<typeof setTimeout>;
 
     if (isOpen) {
+      previousFocusRef.current = document.activeElement as HTMLElement;
       setMounted(true);
-      setVisible(false);
-
-      timer = setTimeout(() => {
-        setVisible(true);
-      }, 20);
+      timer = setTimeout(() => setVisible(true), 20);
     } else {
       setVisible(false);
-
-      timer = setTimeout(() => {
-        setMounted(false);
-      }, ANIMATION_DURATION);
+      timer = setTimeout(() => setMounted(false), ANIMATION_DURATION);
     }
 
     return () => clearTimeout(timer);
   }, [isOpen]);
 
-  // Handle escape key
+  // Scroll lock, keyboard and focus
+  const active = isOpen && mounted;
+
   useEffect(() => {
-    if (!isOpen || !closeOnEscape) return;
+    if (!active) return;
+
+    if (modalStack.length === 0) {
+      previousOverflow = document.body.style.overflow;
+      document.body.style.overflow = "hidden";
+    }
+    modalStack.push(id);
+
+    const focusTimer = setTimeout(() => {
+      const panel = panelRef.current;
+      if (panel && !panel.contains(document.activeElement)) panel.focus();
+    }, 30);
 
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape" && !e.defaultPrevented) onClose();
-    };
+      const panel = panelRef.current;
+      if (!panel || modalStack[modalStack.length - 1] !== id) return;
 
-    document.addEventListener("keydown", handleKeyDown);
-    return () => document.removeEventListener("keydown", handleKeyDown);
-  }, [isOpen, closeOnEscape, onClose]);
+      if (e.key === "Escape") {
+        if (closeOnEscapeRef.current && !e.defaultPrevented) {
+          e.preventDefault();
+          onCloseRef.current();
+        }
+        return;
+      }
 
-  // Focus management
-  useEffect(() => {
-    if (!isOpen) {
-      previousFocusRef.current?.focus();
-      return;
-    }
+      if (e.key !== "Tab") return;
 
-    previousFocusRef.current = document.activeElement as HTMLElement;
-    const t = setTimeout(() => modalRef.current?.focus(), 30);
+      const focusables = panel.querySelectorAll<HTMLElement>(FOCUSABLE);
+      if (focusables.length === 0) {
+        e.preventDefault();
+        panel.focus();
+        return;
+      }
 
-    const handleTab = (e: KeyboardEvent) => {
-      if (e.key !== "Tab" || !modalRef.current) return;
-      const focusables = modalRef.current.querySelectorAll<HTMLElement>(
-        'a[href], button:not([disabled]), textarea, input, select, [tabindex]:not([tabindex="-1"])',
-      );
-      if (focusables.length === 0) return;
       const first = focusables[0];
       const last = focusables[focusables.length - 1];
-      const active = document.activeElement as HTMLElement | null;
+      const current = document.activeElement;
+      const outside = current === panel || !panel.contains(current);
 
-      // The dialog itself holds focus right after opening
-      const onDialog = active === modalRef.current;
-
-      if (e.shiftKey && (active === first || onDialog)) {
+      if (e.shiftKey && (current === first || outside)) {
         e.preventDefault();
         last.focus();
-      } else if (!e.shiftKey && active === last) {
+      } else if (
+        !e.shiftKey &&
+        (current === last || !panel.contains(current))
+      ) {
         e.preventDefault();
         first.focus();
       }
     };
 
-    document.addEventListener("keydown", handleTab);
-    return () => {
-      clearTimeout(t);
-      document.removeEventListener("keydown", handleTab);
-    };
-  }, [isOpen]);
+    document.addEventListener("keydown", handleKeyDown);
 
-  // Handle backdrop click
-  const handleBackdropClick = useCallback(
-    (e: React.MouseEvent<HTMLDivElement>) => {
-      if (closeOnBackdropClick && e.target === e.currentTarget) {
-        onClose();
+    return () => {
+      clearTimeout(focusTimer);
+      document.removeEventListener("keydown", handleKeyDown);
+      modalStack.splice(modalStack.indexOf(id), 1);
+      if (modalStack.length === 0) {
+        document.body.style.overflow = previousOverflow;
       }
-    },
-    [closeOnBackdropClick, onClose],
-  );
+      previousFocusRef.current?.focus();
+    };
+  }, [active, id]);
+
+  // A drag that ends on the backdrop should not close the modal
+  const handleBackdropMouseDown = (e: React.MouseEvent<HTMLDivElement>) => {
+    pressedBackdropRef.current = e.target === e.currentTarget;
+  };
+
+  const handleBackdropClick = (e: React.MouseEvent<HTMLDivElement>) => {
+    const pressed = pressedBackdropRef.current;
+    pressedBackdropRef.current = false;
+
+    if (closeOnBackdropClick && pressed && e.target === e.currentTarget) {
+      onClose();
+    }
+  };
 
   // Handle confirm
-  const handleConfirm = useCallback(() => {
+  const handleConfirm = () => {
     onConfirm?.();
     onClose();
-  }, [onConfirm, onClose]);
+  };
 
-  // Don't render anything if shouldRender is false
   if (!mounted) return null;
+
+  const closeButton = (position: string) => (
+    <button
+      type="button"
+      onClick={onClose}
+      className={`${position} flex h-9 w-9 flex-shrink-0 cursor-pointer items-center justify-center rounded-full border border-[var(--glass-border-strong)] bg-[var(--color-bg-elevated)] text-xl leading-none text-[var(--color-text-secondary)] transition-colors hover:text-[var(--color-text-primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]`}
+      aria-label={closeLabel}
+      title={closeLabel}
+    >
+      &times;
+    </button>
+  );
 
   // Portal rendering
   return createPortal(
     <div
-      ref={modalRef}
       className={`
         fixed inset-0 z-[10001]
-        flex justify-center
-        ${placement === "top" ? "items-start pt-[12vh]" : "items-center"}
-        bg-[var(--color-bg-primary)]/60 backdrop-blur-[6px]
-        transition-all duration-300 ease-[var(--ease-in-out,cubic-bezier(0.4,0,0.2,1))]
+        flex justify-center p-3 sm:p-6
+        ${placement === "top" ? "items-start pt-[10vh] sm:pt-[12vh]" : "items-end sm:items-center"}
+        bg-black/60 backdrop-blur-sm
+        transition-opacity duration-300
         ${visible ? "opacity-100 pointer-events-auto" : "opacity-0 pointer-events-none"}
       `}
+      onMouseDown={handleBackdropMouseDown}
       onClick={handleBackdropClick}
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby={title ? titleId : undefined}
-      aria-label={!title ? ariaLabel : undefined}
-      tabIndex={-1}
     >
       <div
+        ref={panelRef}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby={title ? titleId : undefined}
+        aria-label={!title ? ariaLabel : undefined}
+        aria-describedby={bare ? undefined : bodyId}
+        tabIndex={-1}
         className={`
           glass-heavy
-          ${bare ? "relative max-h-[88vh] overflow-hidden" : "p-8"}
-          w-[90%] ${sizeStyles[size]}
+          relative flex w-full flex-col overflow-hidden outline-none
+          max-h-[85dvh] ${sizeStyles[size]}
           transition-all duration-300 ease-[var(--ease-in-out,cubic-bezier(0.4,0,0.2,1))]
-          ${visible ? "scale-100 opacity-100" : "scale-90 opacity-0"}
+          ${visible ? "translate-y-0 scale-100" : "translate-y-4 scale-95"}
           ${className}
         `}
-        onClick={(e) => e.stopPropagation()}
+        style={{
+          background:
+            "color-mix(in srgb, var(--color-bg-elevated) 96%, transparent)",
+        }}
       >
         {bare ? (
           <>
@@ -260,59 +308,45 @@ export const Modal: React.FC<ModalProps> = ({
                 {title}
               </span>
             )}
-            {showClose && (
-              <button
-                onClick={onClose}
-                className="absolute end-3 top-3 z-10 flex h-9 w-9 items-center justify-center rounded-full border border-[var(--glass-border-strong)] bg-[var(--color-bg-elevated)]/70 text-xl leading-none text-[var(--color-text-secondary)] backdrop-blur transition-colors duration-180 hover:text-[var(--color-text-primary)]"
-                aria-label={closeLabel}
-                title={closeLabel}
-              >
-                &times;
-              </button>
-            )}
-            {children}
+            {showClose && closeButton("absolute end-3 top-3 z-10")}
+            <div className="min-h-0 overflow-y-auto">{children}</div>
           </>
         ) : (
           <>
             {/* Header */}
-            <div className="flex items-center justify-between mb-6">
-              {title && (
-                <h3
-                  id={titleId}
-                  className="font-heading text-xl font-bold text-[var(--color-text-primary)] flex items-center gap-2"
-                >
-                  <FolderIcon className="h-5 w-5 flex-shrink-0 text-[var(--color-primary)]" />
-                  {title}
-                </h3>
-              )}
-              {showClose && (
-                <button
-                  onClick={onClose}
-                  className="text-[var(--color-text-tertiary)] hover:text-[var(--color-text-primary)] text-2xl leading-none transition-colors duration-180"
-                  aria-label={closeLabel}
-                  title="Close"
-                >
-                  &times;
-                </button>
-              )}
-            </div>
+            {(title || showClose) && (
+              <div className="flex items-center gap-4 border-b border-[var(--color-border-secondary)] px-6 py-4">
+                {title && (
+                  <h3
+                    id={titleId}
+                    className="min-w-0 flex-1 font-heading text-lg font-bold text-[var(--color-text-primary)]"
+                  >
+                    {title}
+                  </h3>
+                )}
+                {showClose && closeButton("ms-auto")}
+              </div>
+            )}
 
             {/* Body */}
-            <div className="text-[var(--color-text-secondary)] mb-4 font-sans text-sm leading-relaxed">
+            <div
+              id={bodyId}
+              className="min-h-0 overflow-y-auto overscroll-contain px-6 py-5 text-justify font-sans text-sm leading-7 text-[var(--color-text-secondary)]"
+            >
               {children}
             </div>
 
             {/* Footer - using Button component */}
             {(confirmText || cancelText) && (
-              <div className="flex gap-3 mt-6 [&_button:focus-visible]:outline-none [&_button:focus-visible]:shadow-[0_0_0_4px_color-mix(in_srgb,var(--color-primary)_22%,transparent)]">
-                {confirmText && (
-                  <Button variant="primary" onClick={handleConfirm}>
-                    {confirmText}
-                  </Button>
-                )}
+              <div className="flex flex-wrap justify-end gap-3 border-t border-[var(--color-border-secondary)] px-6 py-4 [&_button:focus-visible]:outline-none [&_button:focus-visible]:shadow-[0_0_0_4px_color-mix(in_srgb,var(--color-primary)_22%,transparent)]">
                 {cancelText && (
                   <Button variant="glass" onClick={onClose}>
                     {cancelText}
+                  </Button>
+                )}
+                {confirmText && (
+                  <Button variant="primary" onClick={handleConfirm}>
+                    {confirmText}
                   </Button>
                 )}
               </div>
