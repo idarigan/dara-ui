@@ -86,7 +86,7 @@ interface BackgroundContextValue extends BackgroundSettings {
 }
 
 const defaultSettings: BackgroundSettings = {
-  background: "topography",
+  background: "glow",
   cursor: true,
   lightning: false,
   sound: false,
