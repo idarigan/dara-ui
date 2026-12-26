@@ -492,6 +492,9 @@ export const Navbar: React.FC<NavbarProps> = ({
   const hasChangers = showLanguageChanger || showThemeChanger;
   const hasDrawerTop = !!drawerTop || showSearch;
 
+  // The menu button stands alone on small screens
+  const isPlainToggle = !isScrolled && !showSearch && !rightContent;
+
   return (
     <>
       {/* MAIN NAVBAR */}
@@ -720,7 +723,11 @@ export const Navbar: React.FC<NavbarProps> = ({
                 {/* Hamburger - Mobile only */}
                 <button
                   onClick={toggleMobileMenu}
-                  className="glass glass-control md:hidden relative flex h-10 w-10 flex-shrink-0 items-center justify-center"
+                  className={`${
+                    isPlainToggle
+                      ? "cursor-pointer rounded-full text-[var(--color-text-primary)]"
+                      : "glass glass-control"
+                  } md:hidden relative flex h-10 w-10 flex-shrink-0 items-center justify-center`}
                   aria-label="Toggle menu"
                   aria-expanded={isMobileMenuOpen}
                 >
