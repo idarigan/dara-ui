@@ -11,76 +11,79 @@
 @source "../hooks/**/*.tsx";
 @source not "../components/**/*.stories.tsx";
 @source not "../components/**/*.stories.ts";
+@source not "../components/**/*.test.tsx";
 
 /* =============================================
    BASE STYLES
    ============================================= */
 
-* {
-  box-sizing: border-box;
-}
+@layer base {
+  * {
+    box-sizing: border-box;
+  }
 
-html {
-  scroll-behavior: smooth;
-}
+  html {
+    scroll-behavior: smooth;
+  }
 
-body {
-  background-color: var(--color-bg-primary);
-  color: var(--color-text-primary);
-  font-family: var(--font-family-sans);
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-  line-height: 1.6;
-  overflow-x: hidden;
-  transition:
-    background-color var(--transition-base),
-    color var(--transition-base);
-}
+  body {
+    background-color: var(--color-bg-primary);
+    color: var(--color-text-primary);
+    font-family: var(--font-family-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    line-height: 1.6;
+    overflow-x: hidden;
+    transition:
+      background-color var(--transition-base),
+      color var(--transition-base);
+  }
 
-/* ----- Headings ----- */
-h1,
-h2,
-h3,
-h4,
-h5,
-h6 {
-  font-family: var(--font-family-heading);
-  color: var(--color-text-primary);
-}
+  /* ----- Headings ----- */
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    font-family: var(--font-family-heading);
+    color: var(--color-text-primary);
+  }
 
-/* ----- Code ----- */
-code,
-pre,
-kbd,
-samp {
-  font-family: var(--font-family-mono);
-  background-color: var(--color-bg-tertiary);
-  color: var(--color-text-secondary);
-  padding: 0.2em 0.4em;
-  border-radius: var(--radius-sm);
-}
+  /* ----- Code ----- */
+  code,
+  pre,
+  kbd,
+  samp {
+    font-family: var(--font-family-mono);
+    background-color: var(--color-bg-tertiary);
+    color: var(--color-text-secondary);
+    padding: 0.2em 0.4em;
+    border-radius: var(--radius-sm);
+  }
 
-/* ----- Links ----- */
-a:not([class*="inline-flex"]) {
-  color: var(--color-primary);
-  text-decoration: none;
-  transition: color var(--transition-fast);
-}
+  /* ----- Links ----- */
+  a:not([class*="inline-flex"]) {
+    color: var(--color-primary);
+    text-decoration: none;
+    transition: color var(--transition-fast);
+  }
 
-a:not([class*="inline-flex"]):hover {
-  color: var(--color-primary-hover);
-}
+  a:not([class*="inline-flex"]):hover {
+    color: var(--color-primary-hover);
+  }
 
-/* ----- Inputs (Password Eye button in Edge/IE) ----- */
-input::-ms-reveal,
-input::-ms-clear {
-  display: none;
-}
+  /* ----- Inputs (Password Eye button in Edge/IE) ----- */
+  input::-ms-reveal,
+  input::-ms-clear {
+    display: none;
+  }
 
-/* ----- Selection ----- */
-::selection {
-  background-color: var(--color-primary);
-  color: var(--color-text-inverse);
+  /* ----- Selection ----- */
+  ::selection {
+    background-color: var(--color-primary);
+    color: var(--color-text-inverse);
+  }
 }
 
 /* =============================================
