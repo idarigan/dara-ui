@@ -195,6 +195,7 @@ export const Dropdown = React.forwardRef<HTMLDivElement, DropdownProps>(
     const triggerId = `${dropdownId}-trigger`;
     const labelId = `${dropdownId}-label`;
     const listboxId = `${dropdownId}-listbox`;
+    const valueId = `${dropdownId}-value`;
 
     const selectedIndex = filteredOptions.findIndex(
       (option) => option.value === selectedValue,
@@ -300,8 +301,9 @@ export const Dropdown = React.forwardRef<HTMLDivElement, DropdownProps>(
 
         onChange?.(option.value);
         closeDropdown();
+        if (searchable) triggerRef.current?.focus();
       },
-      [isControlled, onChange, closeDropdown],
+      [isControlled, onChange, closeDropdown, searchable],
     );
 
     // Move the active option while skipping disabled options
@@ -347,6 +349,10 @@ export const Dropdown = React.forwardRef<HTMLDivElement, DropdownProps>(
           return;
         }
 
+        // Leave text editing keys to the search field
+        const isTyping = event.target === searchInputRef.current;
+        if (isTyping && [" ", "Home", "End"].includes(event.key)) return;
+
         switch (event.key) {
           case "ArrowDown":
             event.preventDefault();
@@ -378,10 +384,13 @@ export const Dropdown = React.forwardRef<HTMLDivElement, DropdownProps>(
 
           case "Escape":
             event.preventDefault();
+            event.stopPropagation();
             closeDropdown();
+            if (searchable) triggerRef.current?.focus();
             break;
 
           case "Tab":
+            if (searchable) triggerRef.current?.focus();
             closeDropdown();
             break;
 
@@ -601,7 +610,15 @@ export const Dropdown = React.forwardRef<HTMLDivElement, DropdownProps>(
               ref={searchInputRef}
               id={`${dropdownId}-search`}
               type="text"
-              role="searchbox"
+              role="combobox"
+              aria-expanded={isOpen}
+              aria-controls={listboxId}
+              aria-autocomplete="list"
+              aria-activedescendant={
+                isOpen && activeIndex >= 0
+                  ? `${dropdownId}-option-${activeIndex}`
+                  : undefined
+              }
               value={searchTerm}
               onChange={(event) => {
                 setSearchTerm(event.target.value);
@@ -677,7 +694,7 @@ export const Dropdown = React.forwardRef<HTMLDivElement, DropdownProps>(
                       if (!option.disabled) setActiveIndex(index);
                     }}
                     className={`
-                      relative z-[1] w-full flex items-center gap-2 text-left
+                      relative z-[1] w-full flex items-center gap-2 text-start
                       rounded-[calc(var(--radius-md)-2px)]
                       ${sizeStyles[size].option}
                       transition-colors duration-150
@@ -706,7 +723,7 @@ export const Dropdown = React.forwardRef<HTMLDivElement, DropdownProps>(
                     </span>
                     {isSelected && (
                       <span
-                        className="ml-auto text-[var(--color-primary)] flex-shrink-0"
+                        className="ms-auto text-[var(--color-primary)] flex-shrink-0"
                         aria-hidden="true"
                       >
                         <svg
@@ -782,7 +799,7 @@ export const Dropdown = React.forwardRef<HTMLDivElement, DropdownProps>(
                   )
                 : undefined,
             }}
-            aria-labelledby={label ? labelId : undefined}
+            aria-labelledby={label ? `${labelId} ${valueId}` : undefined}
             aria-haspopup="listbox"
             aria-controls={listboxId}
             aria-expanded={isOpen}
@@ -804,7 +821,7 @@ export const Dropdown = React.forwardRef<HTMLDivElement, DropdownProps>(
                   {selectedOption.icon}
                 </span>
               )}
-              <span className="truncate" dir="auto">
+              <span id={valueId} className="truncate" dir="auto">
                 {displayLabel}
               </span>
             </span>
