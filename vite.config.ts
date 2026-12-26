@@ -12,19 +12,26 @@ import {
 } from "node:fs";
 import path, { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { playwright } from "@vitest/browser-playwright";
 import tailwindcss from "@tailwindcss/vite";
 
 const dirname = path.dirname(fileURLToPath(import.meta.url));
 
+const { version } = JSON.parse(
+  readFileSync(resolve(dirname, "package.json"), "utf-8"),
+);
+
 const isLibBuild = process.env.DARA_LIB_BUILD === "1";
 
+// ============================================
+// LIBRARY BUILD
+// ============================================
 const libPlugins = [
   dts({
     include: ["src"],
     exclude: [
       "src/**/*.stories.tsx",
       "src/**/*.stories.ts",
+      "src/**/*.test.tsx",
       "src/App.tsx",
       "src/main.tsx",
       "src/stories/**",
@@ -86,7 +93,13 @@ const libPlugins = [
   },
 ];
 
+// ============================================
+// CONFIG
+// ============================================
 export default defineConfig({
+  define: {
+    __DARA_VERSION__: JSON.stringify(version),
+  },
   plugins: [react(), tailwindcss(), ...(isLibBuild ? libPlugins : [])],
   base: process.env.VITE_BASE_PATH || "/",
   build: isLibBuild
@@ -111,21 +124,9 @@ export default defineConfig({
         assetsInlineLimit: 0,
       }
     : {},
+  // ----- Tests -----
   test: {
-    projects: [
-      {
-        extends: true,
-        plugins: [],
-        test: {
-          name: "storybook",
-          browser: {
-            enabled: true,
-            headless: true,
-            provider: playwright({}),
-            instances: [{ browser: "chromium" }],
-          },
-        },
-      },
-    ],
+    environment: "jsdom",
+    include: ["src/**/*.test.tsx"],
   },
 });
