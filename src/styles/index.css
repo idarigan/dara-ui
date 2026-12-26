@@ -13,6 +13,10 @@
 @source not "../components/**/*.stories.ts";
 @source not "../components/**/*.test.tsx";
 
+@theme inline {
+  --font-sans: var(--font-family-sans);
+}
+
 /* =============================================
    BASE STYLES
    ============================================= */
@@ -546,6 +550,10 @@ html[dir="rtl"] .btn-shine:hover:not(:disabled) svg {
 
 /* ----- RTL (Persian, Arabic, Hebrew, etc.) ----- */
 html[dir="rtl"] {
+  .font-sans {
+    font-family: var(--font-family-persian-body);
+  }
+
   body {
     font-family: var(--font-family-persian-body);
     direction: rtl;
