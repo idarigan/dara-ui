@@ -45,8 +45,7 @@ import "dara-ui/style.css";
 ### 2. Wrap your app with providers
 
 ```tsx
-import { ThemeProvider, I18nProvider } from "dara-ui";
-import { translations } from "dara-ui/translations";
+import { ThemeProvider, I18nProvider, translations } from "dara-ui";
 
 export default function Root() {
   return (
@@ -122,8 +121,7 @@ All components accept standard React props and respect the active theme and text
 Dara UI includes a lightweight `I18nProvider` that works with the built-in translation dictionaries or your own.
 
 ```tsx
-import { I18nProvider, LanguageChanger } from "dara-ui";
-import { translations } from "dara-ui/translations";
+import { I18nProvider, LanguageChanger, translations } from "dara-ui";
 
 <I18nProvider translations={translations} defaultLanguage="en">
   <LanguageChanger />
@@ -188,6 +186,18 @@ All visual tokens are exposed as CSS variables. Override them globally or per co
 
 ---
 
+## Default Favicon
+
+Call `applyDefaultFavicon` once if you want the Dara UI logo as the favicon of a page that declares no icon link.
+
+```ts
+import { applyDefaultFavicon } from "dara-ui";
+
+applyDefaultFavicon();
+```
+
+---
+
 ## Development
 
 ```bash
@@ -195,6 +205,7 @@ npm run dev            # demo site
 npm run storybook      # component docs
 npm run build:demo     # build the demo site
 npm run build          # build the library
+npm test               # run the tests
 ```
 
 ---
