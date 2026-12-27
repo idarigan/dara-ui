@@ -6,8 +6,8 @@ import {
   ThemeChanger,
   useI18n,
 } from "../../index";
-import { hrefFor } from "../router";
-import { DocHeading, Preview, Section } from "../Section";
+import { hrefFor } from "../routing/router";
+import { DocHeading, Preview, Section } from "../shared/Section";
 
 // ============================================
 // SNIPPETS

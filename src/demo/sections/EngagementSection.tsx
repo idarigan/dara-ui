@@ -31,8 +31,8 @@ import {
   useTheme,
 } from "../../index";
 import type { CommentData, SearchItem, TableColumn } from "../../index";
-import { hrefFor, navigate } from "../router";
-import { Preview, Section } from "../Section";
+import { hrefFor, navigate } from "../routing/router";
+import { Preview, Section } from "../shared/Section";
 
 interface Row {
   name: string;

@@ -1,7 +1,7 @@
 import React from "react";
-import { useI18n } from "../index";
-import { hrefFor } from "./router";
-import { pageGroups, pages, pageText } from "./routes";
+import { useI18n } from "../../index";
+import { hrefFor } from "../routing/router";
+import { pageGroups, pages, pageText } from "../routing/routes";
 
 // ============================================
 // DOCS NAV

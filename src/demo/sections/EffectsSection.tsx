@@ -1,6 +1,6 @@
 import { GradientRing, useI18n } from "../../index";
-import { BackgroundControls } from "../background";
-import { Preview, Section } from "../Section";
+import { BackgroundControls } from "../background/BackgroundControls";
+import { Preview, Section } from "../shared/Section";
 
 const ringSizes = [100, 140, 180];
 

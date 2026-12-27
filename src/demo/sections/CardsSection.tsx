@@ -9,7 +9,7 @@ import {
   SwordsIcon,
   useI18n,
 } from "../../index";
-import { Preview, Section } from "../Section";
+import { Preview, Section } from "../shared/Section";
 
 const threeDaysFromNow = new Date(
   Date.now() + 3 * 24 * 60 * 60 * 1000,

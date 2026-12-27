@@ -13,7 +13,7 @@ import {
   useI18n,
 } from "../../index";
 import type { SidebarGroup } from "../../index";
-import { Preview, Section } from "../Section";
+import { Preview, Section } from "../shared/Section";
 
 const sizes = ["sm", "md", "lg"] as const;
 

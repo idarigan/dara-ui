@@ -13,7 +13,7 @@ import {
   useI18n,
   useScrollReveal,
 } from "../../index";
-import { Preview, Section } from "../Section";
+import { Preview, Section } from "../shared/Section";
 
 const tabKeys = ["archive", "quests", "stats", "settings"] as const;
 

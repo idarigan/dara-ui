@@ -7,7 +7,7 @@ import {
   Tooltip,
   useI18n,
 } from "../../index";
-import { Preview, Section } from "../Section";
+import { Preview, Section } from "../shared/Section";
 
 const buttonVariants = [
   "primary",

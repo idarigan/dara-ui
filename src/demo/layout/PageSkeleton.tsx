@@ -1,4 +1,4 @@
-import { Skeleton, SkeletonCard, SkeletonText } from "../index";
+import { Skeleton, SkeletonCard, SkeletonText } from "../../index";
 
 // ============================================
 // PAGE

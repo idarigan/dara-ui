@@ -1,5 +1,5 @@
 import { BlogCard, Carousel, ProductCard, useI18n } from "../../index";
-import { Preview, Section } from "../Section";
+import { Preview, Section } from "../shared/Section";
 
 const blogKeys = ["glass", "system", "tilt", "motion"] as const;
 

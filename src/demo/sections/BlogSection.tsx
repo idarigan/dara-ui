@@ -15,7 +15,7 @@ import {
   Textarea,
   useI18n,
 } from "../../index";
-import { Preview, Section } from "../Section";
+import { Preview, Section } from "../shared/Section";
 
 const sample = `import { Prose, CodeBlock, Callout } from "dara-ui";
 

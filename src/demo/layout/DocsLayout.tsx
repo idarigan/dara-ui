@@ -5,13 +5,13 @@ import {
   PostNav,
   TableOfContents,
   useI18n,
-} from "../index";
-import type { TocItem } from "../index";
+} from "../../index";
+import type { TocItem } from "../../index";
 import { DocsNav } from "./DocsNav";
 import { PageSkeleton } from "./PageSkeleton";
-import { hrefFor, navigate } from "./router";
-import { firstPage, pages, pageText } from "./routes";
-import type { PageEntry } from "./routes";
+import { hrefFor, navigate } from "../routing/router";
+import { firstPage, pages, pageText } from "../routing/routes";
+import type { PageEntry } from "../routing/routes";
 
 // ============================================
 // TABLE OF CONTENTS

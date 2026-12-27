@@ -7,7 +7,7 @@ import {
   usePageLoader,
   useToast,
 } from "../../index";
-import { Preview, Section } from "../Section";
+import { Preview, Section } from "../shared/Section";
 
 const loaders = [
   { shape: "spinner", color: "primary" },

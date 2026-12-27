@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { CodeBlock, Tabs, useI18n } from "../../index";
-import { Section } from "../Section";
+import { Section } from "../shared/Section";
 
 // ============================================
 // EXAMPLE PAGE

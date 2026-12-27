@@ -3,6 +3,7 @@ import ReactDOM from "react-dom/client";
 import "../styles/index.css";
 import "./demo.css";
 import App from "./App.tsx";
+import { loadDictionary, readLanguage } from "./i18n";
 
 const languageDefaultVersion = "dara-ui-language-default-fa-v1";
 
@@ -27,8 +28,15 @@ if (window.matchMedia("(max-width: 767px)").matches) {
   }
 }
 
-ReactDOM.createRoot(document.getElementById("root")!).render(
-  <React.StrictMode>
-    <App />
-  </React.StrictMode>,
-);
+const root = ReactDOM.createRoot(document.getElementById("root")!);
+
+// Render once the active language has arrived
+loadDictionary(readLanguage())
+  .catch(() => ({}))
+  .then((initial) => {
+    root.render(
+      <React.StrictMode>
+        <App initial={initial} />
+      </React.StrictMode>,
+    );
+  });

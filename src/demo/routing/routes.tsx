@@ -1,6 +1,6 @@
 import { lazy } from "react";
 import type { ComponentType, ReactNode } from "react";
-import { ExamplePage } from "./pages/ExamplePage";
+import { ExamplePage } from "../pages/ExamplePage";
 
 // ============================================
 // TYPES
@@ -44,7 +44,11 @@ const example = (
 
     return {
       default: () => (
-        <ExamplePage name={name} source={source.default} filename={filename}>
+        <ExamplePage
+          name={name}
+          source={source.default.replace(/"\.\.\/\.\.\/index"/g, '"dara-ui"')}
+          filename={filename}
+        >
           <Example />
         </ExamplePage>
       ),
@@ -52,77 +56,77 @@ const example = (
   });
 
 const IntroductionGuide = named(
-  () => import("./pages/guides"),
+  () => import("../pages/guides"),
   "IntroductionGuide",
 );
 const InstallationGuide = named(
-  () => import("./pages/guides"),
+  () => import("../pages/guides"),
   "InstallationGuide",
 );
-const ThemingGuide = named(() => import("./pages/guides"), "ThemingGuide");
+const ThemingGuide = named(() => import("../pages/guides"), "ThemingGuide");
 const LocalizationGuide = named(
-  () => import("./pages/guides"),
+  () => import("../pages/guides"),
   "LocalizationGuide",
 );
 
 const ActionsSection = named(
-  () => import("./sections/ActionsSection"),
+  () => import("../sections/ActionsSection"),
   "ActionsSection",
 );
 const FormsSection = named(
-  () => import("./sections/FormsSection"),
+  () => import("../sections/FormsSection"),
   "FormsSection",
 );
 const DisplaySection = named(
-  () => import("./sections/DisplaySection"),
+  () => import("../sections/DisplaySection"),
   "DisplaySection",
 );
 const FeedbackSection = named(
-  () => import("./sections/FeedbackSection"),
+  () => import("../sections/FeedbackSection"),
   "FeedbackSection",
 );
 const CardsSection = named(
-  () => import("./sections/CardsSection"),
+  () => import("../sections/CardsSection"),
   "CardsSection",
 );
 const BlogSection = named(
-  () => import("./sections/BlogSection"),
+  () => import("../sections/BlogSection"),
   "BlogSection",
 );
 const EngagementSection = named(
-  () => import("./sections/EngagementSection"),
+  () => import("../sections/EngagementSection"),
   "EngagementSection",
 );
 const CarouselSection = named(
-  () => import("./sections/CarouselSection"),
+  () => import("../sections/CarouselSection"),
   "CarouselSection",
 );
 const LayoutSection = named(
-  () => import("./sections/LayoutSection"),
+  () => import("../sections/LayoutSection"),
   "LayoutSection",
 );
 const EffectsSection = named(
-  () => import("./sections/EffectsSection"),
+  () => import("../sections/EffectsSection"),
   "EffectsSection",
 );
 
 const BlogPostExample = example(
   "blog-post",
   "BlogPostExample.tsx",
-  () => import("./examples/BlogPostExample"),
-  () => import("./examples/BlogPostExample.tsx?raw"),
+  () => import("../examples/BlogPostExample"),
+  () => import("../examples/BlogPostExample.tsx?raw"),
 );
 const DashboardExample = example(
   "dashboard",
   "DashboardExample.tsx",
-  () => import("./examples/DashboardExample"),
-  () => import("./examples/DashboardExample.tsx?raw"),
+  () => import("../examples/DashboardExample"),
+  () => import("../examples/DashboardExample.tsx?raw"),
 );
 const LandingExample = example(
   "landing",
   "LandingExample.tsx",
-  () => import("./examples/LandingExample"),
-  () => import("./examples/LandingExample.tsx?raw"),
+  () => import("../examples/LandingExample"),
+  () => import("../examples/LandingExample.tsx?raw"),
 );
 
 // ============================================

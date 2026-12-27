@@ -20,9 +20,9 @@ import {
   useI18n,
   version,
 } from "../../index";
-import { BackgroundControls } from "../background";
-import { hrefFor } from "../router";
-import { firstPage, pages, pageText } from "../routes";
+import { BackgroundControls } from "../background/BackgroundControls";
+import { hrefFor } from "../routing/router";
+import { firstPage, pages, pageText } from "../routing/routes";
 
 // ============================================
 // ICONS

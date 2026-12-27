@@ -15,7 +15,7 @@ import {
   UserIcon,
   useI18n,
 } from "../../index";
-import { Preview, Section } from "../Section";
+import { Preview, Section } from "../shared/Section";
 
 const frameworks = [
   { value: "react", label: "React" },

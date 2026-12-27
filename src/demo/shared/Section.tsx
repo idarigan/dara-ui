@@ -1,16 +1,6 @@
 import React from "react";
-import { CodeBlock } from "../index";
-
-// ============================================
-// HELPERS
-// ============================================
-
-export const slugify = (text: string) =>
-  text
-    .trim()
-    .toLowerCase()
-    .replace(/[^\p{L}\p{N}]+/gu, "-")
-    .replace(/^-+|-+$/g, "") || "section";
+import { CodeBlock } from "../../index";
+import { slugify } from "./slugify";
 
 // ============================================
 // SECTION
