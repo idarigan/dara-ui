@@ -4,6 +4,17 @@
   "outputDirectory": "dara-ui-demo",
   "framework": null,
   "installCommand": "npm install",
+  "headers": [
+    {
+      "source": "/assets/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=31536000, immutable"
+        }
+      ]
+    }
+  ],
   "rewrites": [
     {
       "source": "/((?!.*\\.(?:svg|ico|png|jpg|jpeg|gif|webp|woff2?|css|js|json)).*)",
