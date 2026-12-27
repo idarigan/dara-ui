@@ -11,6 +11,13 @@ const fa = {
   },
   navLabel: "بخش‌ها",
   docs: "مستندات Storybook",
+  banner: {
+    badge: "جدید",
+    title: "بنر اعلان به Dara UI اضافه شد",
+    description:
+      "با عکس پس‌زمینه یا رنگ‌های تم خودت، به همراه یه مودال خوش‌آمدگویی دلخواه.",
+    action: "دیدن کامپوننت‌ها",
+  },
   backToTop: "برگشت به بالای صفحه",
   sections: {
     actions: {

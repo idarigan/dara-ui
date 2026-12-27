@@ -1,5 +1,6 @@
 import { Suspense, lazy, useEffect, useMemo, useState } from "react";
 import {
+  AnnouncementBanner,
   BackToTop,
   EmptyState,
   Footer,
@@ -175,6 +176,19 @@ export function Shell({ dictionaries, onLoad }: ShellProps) {
         recent={searchItems.slice(0, 4)}
         navigate={navigate}
       />
+
+      {/* Announcement */}
+      {ready && (
+        <AnnouncementBanner
+          id="banner-launch"
+          badge={t("demo.banner.badge")}
+          title={t("demo.banner.title")}
+          description={t("demo.banner.description")}
+          href={hrefFor(firstPage("components").path)}
+          actionLabel={t("demo.banner.action")}
+          welcomeModal
+        />
+      )}
 
       {/* Navbar */}
       <Navbar

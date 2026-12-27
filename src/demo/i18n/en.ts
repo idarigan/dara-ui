@@ -11,6 +11,13 @@ const en = {
   },
   navLabel: "Sections",
   docs: "Storybook docs",
+  banner: {
+    badge: "New",
+    title: "Dara UI has an announcement banner",
+    description:
+      "A background image or your theme colors, with an optional welcome modal.",
+    action: "See components",
+  },
   backToTop: "Back to top",
   sections: {
     actions: {

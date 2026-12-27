@@ -11,6 +11,13 @@ const fr = {
   },
   navLabel: "Sections",
   docs: "Documentation Storybook",
+  banner: {
+    badge: "Nouveau",
+    title: "Dara UI a une bannière d'annonce",
+    description:
+      "Une image de fond ou les couleurs de votre thème, avec une fenêtre de bienvenue facultative.",
+    action: "Voir les composants",
+  },
   backToTop: "Retour en haut",
   sections: {
     actions: {
