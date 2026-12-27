@@ -17,6 +17,7 @@ type Story = StoryObj<typeof meta>;
 export const Gradient: Story = {
   args: {
     id: "story-gradient",
+    fixed: false,
     badge: "New",
     title: "Dara UI has a new banner",
     description: "It follows the colors of your theme",

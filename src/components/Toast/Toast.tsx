@@ -194,7 +194,7 @@ export const ToastContainer: React.FC<ToastContainerProps> = ({
   if (toasts.length === 0) return null;
 
   return createPortal(
-    <div className="fixed top-6 right-6 z-[10000] flex flex-col-reverse gap-3 pointer-events-none">
+    <div className="fixed top-[calc(1.5rem+var(--dara-banner-offset,0px))] right-6 z-[10000] flex flex-col-reverse gap-3 pointer-events-none">
       {toasts.map((toast) => (
         <div key={toast.id} className="pointer-events-auto">
           <Toast {...toast} onDismiss={() => onRemove(toast.id)} />

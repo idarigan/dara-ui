@@ -29,6 +29,21 @@ afterEach(() => {
 // TESTS
 // ============================================
 describe("AnnouncementBanner", () => {
+  it("reserves space only when fixed", () => {
+    const offset = () =>
+      document.documentElement.style.getPropertyValue("--dara-banner-offset");
+
+    render(<AnnouncementBanner id="a" title="Hello" fixed={false} />);
+    expect(offset()).toBe("");
+
+    cleanup();
+    render(<AnnouncementBanner id="a" title="Hello" />);
+    expect(offset()).toBe("0px");
+
+    fireEvent.click(screen.getByRole("button", { name: /dismiss/i }));
+    expect(offset()).toBe("");
+  });
+
   it("stays dismissed", () => {
     render(<AnnouncementBanner id="a" title="Hello" />).unmount();
     render(<AnnouncementBanner id="a" title="Hello" />);

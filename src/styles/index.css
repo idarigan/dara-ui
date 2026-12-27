@@ -28,6 +28,7 @@
 
   html {
     scroll-behavior: smooth;
+    scroll-padding-top: var(--dara-banner-offset, 0px);
   }
 
   body {

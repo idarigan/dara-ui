@@ -58,6 +58,11 @@ export interface AnnouncementBannerProps {
    */
   actionLabel?: string;
   /**
+   * Keep the banner pinned to the top of the page while scrolling
+   * @default true
+   */
+  fixed?: boolean;
+  /**
    * Show the dismiss button
    * @default true
    */
@@ -143,7 +148,7 @@ const useLoadedImage = (src?: string) => {
  * - Badge, title, description and action link
  * - Remembers when it was dismissed
  * - Optional welcome modal on the first visit
- * - Moves the Navbar down while it is on screen
+ * - Pinned to the top, with its own space above the Navbar
  */
 export const AnnouncementBanner: React.FC<AnnouncementBannerProps> = ({
   id,
@@ -153,6 +158,7 @@ export const AnnouncementBanner: React.FC<AnnouncementBannerProps> = ({
   image,
   href,
   actionLabel,
+  fixed = true,
   dismissible = true,
   onDismiss,
   welcomeModal = false,
@@ -160,6 +166,7 @@ export const AnnouncementBanner: React.FC<AnnouncementBannerProps> = ({
 }) => {
   const { t } = useI18n();
   const bannerRef = useRef<HTMLElement>(null);
+  const [height, setHeight] = useState(0);
   const loadedImage = useLoadedImage(image);
 
   const [visible, setVisible] = useState(false);
@@ -183,32 +190,31 @@ export const AnnouncementBanner: React.FC<AnnouncementBannerProps> = ({
     return () => clearTimeout(timer);
   }, [id, hasModal, delay]);
 
-  // Tell fixed elements how much of the banner is on screen
+  // Reserve the banner height for the page and other pinned elements
   useIsoLayoutEffect(() => {
     const banner = bannerRef.current;
-    if (!visible || !banner) return;
+    if (!visible || !fixed || !banner) return;
 
     const root = document.documentElement;
     const update = () => {
-      const offset = Math.max(0, banner.getBoundingClientRect().bottom);
-      root.style.setProperty("--dara-banner-offset", `${offset}px`);
+      setHeight(banner.offsetHeight);
+      root.style.setProperty(
+        "--dara-banner-offset",
+        `${banner.offsetHeight}px`,
+      );
     };
 
     update();
-    window.addEventListener("scroll", update, { passive: true });
-    window.addEventListener("resize", update);
 
     const observer =
       typeof ResizeObserver === "undefined" ? null : new ResizeObserver(update);
     observer?.observe(banner);
 
     return () => {
-      window.removeEventListener("scroll", update);
-      window.removeEventListener("resize", update);
       observer?.disconnect();
       root.style.removeProperty("--dara-banner-offset");
     };
-  }, [visible]);
+  }, [visible, fixed]);
 
   const closeModal = () => {
     writeFlag(welcomedKey(id));
@@ -256,7 +262,7 @@ export const AnnouncementBanner: React.FC<AnnouncementBannerProps> = ({
         <aside
           ref={bannerRef}
           aria-label={title}
-          className={`relative z-20 flex min-h-11 w-full items-center gap-3 px-3 py-2 text-white ${className}`}
+          className={`${fixed ? "fixed inset-x-0 top-0 z-[52]" : "relative"} flex min-h-11 w-full items-center gap-3 px-3 py-2 text-white ${className}`}
           style={background}
         >
           <div className="flex min-w-0 flex-1 items-center justify-center gap-2 sm:gap-3">
@@ -285,6 +291,9 @@ export const AnnouncementBanner: React.FC<AnnouncementBannerProps> = ({
           )}
         </aside>
       )}
+
+      {/* Space under the pinned banner */}
+      {visible && fixed && <div aria-hidden="true" style={{ height }} />}
 
       {/* Welcome modal */}
       {hasModal && (

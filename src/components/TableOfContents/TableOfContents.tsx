@@ -276,7 +276,11 @@ export const TableOfContents: React.FC<TableOfContentsProps> = ({
     <nav
       aria-label={typeof title === "string" ? title : t("toc.title")}
       className={`${sticky ? "sticky" : ""} ${className}`}
-      style={sticky ? { top } : undefined}
+      style={
+        sticky
+          ? { top: `calc(${top}px + var(--dara-banner-offset, 0px))` }
+          : undefined
+      }
     >
       {title !== false && (
         <p

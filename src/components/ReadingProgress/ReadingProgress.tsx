@@ -147,7 +147,7 @@ export const ReadingProgress: React.FC<ReadingProgressProps> = ({
       aria-valuenow={0}
       className={`pointer-events-none fixed inset-x-0 ${className}`}
       style={{
-        [position]: 0,
+        [position]: position === "top" ? "var(--dara-banner-offset, 0px)" : 0,
         height,
         zIndex,
         opacity: 0,

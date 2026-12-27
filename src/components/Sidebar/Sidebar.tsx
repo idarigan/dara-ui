@@ -992,7 +992,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
       : "rounded-r-[var(--radius-large)]";
 
   const positionClasses = fixed
-    ? "fixed top-0 z-40"
+    ? "fixed top-[var(--dara-banner-offset,0px)] !h-[calc(100%-var(--dara-banner-offset,0px))] z-40"
     : `relative overflow-hidden ${radiusClass}`;
 
   const rtlDirection =

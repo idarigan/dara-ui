@@ -162,7 +162,7 @@ import { Sidebar } from "dara-ui";
 
 ## AnnouncementBanner
 
-A narrow banner for the top of the page. It shows a full background image, or a gradient from the theme colors when there is none. Put it before your `Navbar`.
+A narrow banner for the top of the page. It shows a full background image, or a gradient from the theme colors when there is none. It stays pinned while the page scrolls, and the `Navbar` moves below it. Use `fixed={false}` to place it inside the content.
 
 ```tsx
 import { AnnouncementBanner } from "dara-ui";
