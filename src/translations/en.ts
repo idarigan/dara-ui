@@ -11,6 +11,10 @@ export const en = {
     youWillEarn: "You will earn",
     uponCompletion: "upon completion.",
   },
+  banner: {
+    dismiss: "Dismiss announcement",
+    close: "Close",
+  },
   modal: {
     decline: "Decline",
   },

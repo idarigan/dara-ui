@@ -11,6 +11,10 @@ export const fr = {
     youWillEarn: "Vous gagnerez",
     uponCompletion: "une fois la mission terminée.",
   },
+  banner: {
+    dismiss: "Masquer l'annonce",
+    close: "Fermer",
+  },
   modal: {
     decline: "Refuser",
   },

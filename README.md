@@ -160,6 +160,29 @@ import { Sidebar } from "dara-ui";
 
 ---
 
+## AnnouncementBanner
+
+A narrow banner for the top of the page. It shows a full background image, or a gradient from the theme colors when there is none. Put it before your `Navbar`.
+
+```tsx
+import { AnnouncementBanner } from "dara-ui";
+
+<AnnouncementBanner
+  id="winter-sale"
+  badge="New"
+  title="Winter release is here"
+  description="Everything that changed in this version."
+  image="/banner.jpg"
+  href="/changelog"
+  actionLabel="Read more"
+  welcomeModal
+/>;
+```
+
+The dismissed state and the first visit are remembered per `id`.
+
+---
+
 ## BackToTop
 
 A floating button that scrolls the page to the top. It sits on the right in LTR and on the left in RTL.

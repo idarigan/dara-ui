@@ -156,6 +156,13 @@ export type {
   EmptyStateVariant,
 } from "./components/EmptyState";
 
+// ----- Announcement -----
+export { AnnouncementBanner } from "./components/AnnouncementBanner";
+export type {
+  AnnouncementBannerProps,
+  WelcomeModalOptions,
+} from "./components/AnnouncementBanner";
+
 // ----- Product & Blog Cards -----
 export { ProductCard } from "./components/ProductCard/ProductCard";
 export type { ProductCardProps } from "./components/ProductCard/ProductCard";

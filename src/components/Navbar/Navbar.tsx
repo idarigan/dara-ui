@@ -499,7 +499,7 @@ export const Navbar: React.FC<NavbarProps> = ({
     <>
       {/* MAIN NAVBAR */}
       <nav
-        className={`fixed top-3 left-0 right-0 z-50 px-4 pointer-events-none ${className}`}
+        className={`fixed top-[calc(0.75rem+var(--dara-banner-offset,0px))] left-0 right-0 z-50 px-4 pointer-events-none ${className}`}
         aria-hidden={hidden || undefined}
         {...(hidden ? ({ inert: "" } as Record<string, string>) : {})}
         style={{

@@ -11,6 +11,10 @@ export const fa = {
     youWillEarn: "به دست میاری",
     uponCompletion: "بعد از تموم کردنش.",
   },
+  banner: {
+    dismiss: "بستن اعلان",
+    close: "بستن",
+  },
   modal: {
     decline: "بی‌خیال",
   },
