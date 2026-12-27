@@ -242,6 +242,13 @@ const fa = {
     },
   },
   feedback: {
+    banner: {
+      title: "بنر اعلان",
+      gradient: "بدون عکس، گرادیان رنگ‌های تم",
+      image: "عکس پس‌زمینهٔ کامل",
+      welcome: "باز کردن مودال خوش‌آمدگویی",
+      restore: "برگردوندن بنرها",
+    },
     toast: {
       title: "اعلان‌های Toast",
       success: "Toast موفقیت",

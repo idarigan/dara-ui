@@ -245,6 +245,13 @@ const fr = {
     },
   },
   feedback: {
+    banner: {
+      title: "Bannière d'annonce",
+      gradient: "Dégradé du thème sans image",
+      image: "Image de fond complète",
+      welcome: "Ouvrir la fenêtre de bienvenue",
+      restore: "Restaurer les bannières",
+    },
     toast: {
       title: "Notifications toast",
       success: "Toast de succès",

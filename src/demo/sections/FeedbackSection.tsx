@@ -1,5 +1,6 @@
 import { useState } from "react";
 import {
+  AnnouncementBanner,
   Button,
   Modal,
   PageLoader,
@@ -23,6 +24,30 @@ export const FeedbackSection = () => {
   const loader = usePageLoader();
   const [isOpen, setIsOpen] = useState(false);
   const [isLargeOpen, setIsLargeOpen] = useState(false);
+  const [bannerRun, setBannerRun] = useState(0);
+  const [welcomeRun, setWelcomeRun] = useState(0);
+
+  const bannerImage = `${import.meta.env.BASE_URL}banner-demo.svg`;
+
+  // Forget the saved flags so the demo can be replayed
+  const forget = (key: string) => {
+    try {
+      localStorage.removeItem(key);
+    } catch {
+      // storage unavailable
+    }
+  };
+
+  const restoreBanners = () => {
+    forget("dara-banner-dismissed:demo-gradient");
+    forget("dara-banner-dismissed:demo-image");
+    setBannerRun((run) => run + 1);
+  };
+
+  const openWelcome = () => {
+    forget("dara-banner-welcome:demo-welcome");
+    setWelcomeRun((run) => run + 1);
+  };
 
   const simulateRoute = () => {
     loader.show({
@@ -122,6 +147,49 @@ export const FeedbackSection = () => {
         >
           {t("demo.feedback.modal.largeDescription")}
         </Modal>
+      </Preview>
+
+      <Preview
+        title={t("demo.feedback.banner.title")}
+        code={`<AnnouncementBanner\n  id="winter-sale"\n  badge="New"\n  title="Winter release is here"\n  image="/banner.jpg"\n  welcomeModal\n/>`}
+      >
+        <div key={bannerRun} className="flex w-full flex-col gap-3">
+          <AnnouncementBanner
+            id="demo-gradient"
+            fixed={false}
+            className="rounded-[var(--radius-md)]"
+            badge={t("demo.banner.badge")}
+            title={t("demo.feedback.banner.gradient")}
+          />
+          <AnnouncementBanner
+            id="demo-image"
+            fixed={false}
+            className="rounded-[var(--radius-md)]"
+            badge={t("demo.banner.badge")}
+            title={t("demo.feedback.banner.image")}
+            image={bannerImage}
+          />
+        </div>
+        <Button variant="primary" onClick={openWelcome}>
+          {t("demo.feedback.banner.welcome")}
+        </Button>
+        <Button variant="glass" onClick={restoreBanners}>
+          {t("demo.feedback.banner.restore")}
+        </Button>
+        {welcomeRun > 0 && (
+          <div className="hidden">
+            <AnnouncementBanner
+              key={welcomeRun}
+              id="demo-welcome"
+              fixed={false}
+              badge={t("demo.banner.badge")}
+              title={t("demo.banner.title")}
+              description={t("demo.banner.description")}
+              image={bannerImage}
+              welcomeModal={{ delay: 0 }}
+            />
+          </div>
+        )}
       </Preview>
 
       <Preview title={t("demo.feedback.pageLoader.shapes")} grid>

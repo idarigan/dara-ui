@@ -244,6 +244,13 @@ const en = {
     },
   },
   feedback: {
+    banner: {
+      title: "Announcement banner",
+      gradient: "Theme gradient when there is no image",
+      image: "Full background image",
+      welcome: "Open welcome modal",
+      restore: "Restore banners",
+    },
     toast: {
       title: "Toast notifications",
       success: "Success toast",

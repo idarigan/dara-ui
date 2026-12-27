@@ -19,7 +19,7 @@ export const DocsNav: React.FC<DocsNavProps> = ({
   const { t } = useI18n();
 
   return (
-    <div className={`sticky top-28 ${className}`}>
+    <div className={`sticky top-[calc(7rem+var(--dara-banner-offset,0px))] ${className}`}>
       <nav
         className="glass flex max-h-[calc(100vh-9rem)] flex-col gap-5 overflow-y-auto p-2 text-sm"
         aria-label={t("demo.navLabel")}
