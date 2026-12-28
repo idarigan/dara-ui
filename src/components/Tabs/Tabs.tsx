@@ -26,12 +26,7 @@ export interface TabsProps {
   align?: "left" | "center" | "right";
   size?: "sm" | "md" | "lg";
   glowColor?:
-    | "primary"
-    | "secondary"
-    | "accent"
-    | "success"
-    | "danger"
-    | "none";
+    "primary" | "secondary" | "accent" | "success" | "danger" | "none";
   fullWidth?: boolean;
   className?: string;
 }
@@ -287,7 +282,7 @@ export const Tabs: React.FC<TabsProps> = ({
                     : "text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)]"
                 }
                 ${item.disabled ? "opacity-40 cursor-not-allowed pointer-events-none" : "cursor-pointer"}
-                focus:outline-none focus-visible:ring-2 focus-visible:ring-[#7c5cff]
+                focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary-solid)]
                 hover:bg-[var(--color-bg-elevated)]/20
                 select-none
               `}

@@ -134,7 +134,7 @@ export const SidebarMobileTrigger: React.FC<SidebarMobileTriggerProps> = ({
       >
         {/* Backdrop */}
         <div
-          className="absolute inset-0 bg-black/60 backdrop-blur-[6px]"
+          className="absolute inset-0 bg-[color-mix(in_srgb,var(--color-scrim)_60%,transparent)] backdrop-blur-[6px]"
           onClick={() => setIsOpen(false)}
         />
 

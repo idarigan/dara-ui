@@ -135,7 +135,7 @@ export const MediaCard: React.FC<MediaCardProps> = ({
           className="pointer-events-none absolute inset-0"
           style={{
             background:
-              "linear-gradient(to top, rgba(0,0,0,0.45), transparent 55%)",
+              "linear-gradient(to top, color-mix(in srgb, var(--color-scrim) 45%, transparent), transparent 55%)",
           }}
         />
         {badges && (

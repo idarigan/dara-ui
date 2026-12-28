@@ -160,7 +160,7 @@ export const Checkbox = React.forwardRef<HTMLInputElement, CheckboxProps>(
         "var(--color-secondary)",
         "var(--color-accent)",
         "var(--color-success)",
-        "#ffffff",
+        "var(--color-on-media)",
       ];
       const particles = 12;
 

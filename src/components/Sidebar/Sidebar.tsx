@@ -490,7 +490,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                   flex items-center justify-center
                   min-w-[18px] h-[18px] px-1
                   text-[9px] font-bold rounded-full
-                  bg-[var(--color-danger)] text-white
+                  bg-[var(--color-danger)] text-[var(--color-on-danger)]
                 `}
               >
                 {item.badge}
@@ -561,7 +561,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                 flex-shrink-0 text-[10px] font-bold px-2 py-0.5 rounded-full
                 ${
                   isActive
-                    ? "bg-[var(--color-primary-solid)] text-white"
+                    ? "bg-[var(--color-primary-solid)] text-[var(--color-on-primary)]"
                     : "bg-[var(--color-bg-tertiary)] text-[var(--color-text-tertiary)]"
                 }
               `}
@@ -820,7 +820,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                         }
                         ${
                           isActive
-                            ? "bg-[var(--color-primary-solid)] text-white"
+                            ? "bg-[var(--color-primary-solid)] text-[var(--color-on-primary)]"
                             : "text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)] hover:bg-[var(--color-bg-elevated)]/40"
                         }
                       `}
@@ -840,7 +840,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                             flex-shrink-0 text-[10px] font-bold px-1.5 py-0.5 rounded-full
                             ${
                               isActive
-                                ? "bg-white/25 text-white"
+                                ? "bg-[color-mix(in_srgb,var(--color-on-primary)_25%,transparent)] text-[var(--color-on-primary)]"
                                 : "bg-[var(--color-bg-tertiary)] text-[var(--color-text-tertiary)]"
                             }
                           `}

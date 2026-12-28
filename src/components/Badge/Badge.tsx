@@ -60,11 +60,12 @@ export const Badge = React.forwardRef<HTMLSpanElement, BadgeProps>(
 
     // Solid variants
     const solidVariants = {
-      primary: "bg-[var(--color-primary-solid)] text-white",
-      secondary: "bg-[var(--color-secondary-solid)] text-white",
-      success: "bg-[var(--color-success-solid)] text-white",
-      danger: "bg-[var(--color-danger-solid)] text-white",
-      warning: "bg-[var(--color-warning-solid)] text-white",
+      primary: "bg-[var(--color-primary-solid)] text-[var(--color-on-primary)]",
+      secondary:
+        "bg-[var(--color-secondary-solid)] text-[var(--color-on-secondary)]",
+      success: "bg-[var(--color-success-solid)] text-[var(--color-on-success)]",
+      danger: "bg-[var(--color-danger-solid)] text-[var(--color-on-danger)]",
+      warning: "bg-[var(--color-warning-solid)] text-[var(--color-on-warning)]",
     };
 
     // Outline variants

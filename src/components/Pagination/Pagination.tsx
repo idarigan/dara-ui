@@ -201,7 +201,7 @@ export const Pagination: React.FC<PaginationProps> = ({
   const idle =
     "border-[var(--glass-border-strong)] bg-[var(--glass-bg)] text-[var(--color-text-secondary)] hover:-translate-y-0.5 hover:bg-[var(--color-bg-elevated)] hover:text-[var(--color-text-primary)]";
   const active =
-    "border-[var(--color-primary-solid)] bg-[var(--color-primary-solid)] text-white shadow-[var(--shadow-glow-primary)]";
+    "border-[var(--color-primary-solid)] bg-[var(--color-primary-solid)] text-[var(--color-on-primary)] shadow-[var(--shadow-glow-primary)]";
 
   const chevron = (direction: "previous" | "next") => {
     const Icon = direction === "previous" ? ChevronLeftIcon : ChevronRightIcon;

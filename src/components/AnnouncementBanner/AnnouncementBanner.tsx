@@ -111,11 +111,12 @@ const writeFlag = (key: string) => {
 
 // Darkened theme colors keep the white text readable
 const themeGradient = `linear-gradient(110deg,
-  color-mix(in srgb, var(--color-primary-solid) 80%, black),
-  color-mix(in srgb, var(--color-secondary) 50%, black) 55%,
-  color-mix(in srgb, var(--color-accent) 60%, black))`;
+  color-mix(in srgb, var(--color-primary-solid) 80%, var(--color-scrim)),
+  color-mix(in srgb, var(--color-secondary) 50%, var(--color-scrim)) 55%,
+  color-mix(in srgb, var(--color-accent) 60%, var(--color-scrim)))`;
 
-const imageShade = "linear-gradient(rgb(0 0 0 / 0.55), rgb(0 0 0 / 0.55))";
+const shade = "color-mix(in srgb, var(--color-scrim) 55%, transparent)";
+const imageShade = `linear-gradient(${shade}, ${shade})`;
 
 // True only after the image has really loaded
 const useLoadedImage = (src?: string) => {
@@ -250,7 +251,7 @@ export const AnnouncementBanner: React.FC<AnnouncementBannerProps> = ({
     );
 
   const badgePill = badge && (
-    <span className="inline-flex flex-shrink-0 items-center rounded-full border border-white/35 bg-white/15 px-2.5 py-0.5 font-sans text-xs font-semibold text-white">
+    <span className="inline-flex flex-shrink-0 items-center rounded-full border border-[color-mix(in_srgb,var(--color-on-media)_35%,transparent)] bg-[color-mix(in_srgb,var(--color-on-media)_15%,transparent)] px-2.5 py-0.5 font-sans text-xs font-semibold text-[var(--color-on-media)]">
       {badge}
     </span>
   );
@@ -262,7 +263,7 @@ export const AnnouncementBanner: React.FC<AnnouncementBannerProps> = ({
         <aside
           ref={bannerRef}
           aria-label={title}
-          className={`${fixed ? "fixed inset-x-0 top-0 z-[52]" : "relative"} flex min-h-11 w-full items-center gap-3 px-3 py-2 text-white ${className}`}
+          className={`${fixed ? "fixed inset-x-0 top-0 z-[52]" : "relative"} flex min-h-11 w-full items-center gap-3 px-3 py-2 text-[var(--color-on-media)] ${className}`}
           style={background}
         >
           <div className="flex min-w-0 flex-1 items-center justify-center gap-2 sm:gap-3">
@@ -276,7 +277,9 @@ export const AnnouncementBanner: React.FC<AnnouncementBannerProps> = ({
                 </span>
               )}
             </p>
-            {actionLink("bg-white px-3 py-1 text-xs !text-black")}
+            {actionLink(
+              "bg-[var(--color-on-media)] px-3 py-1 text-xs !text-[var(--color-scrim)]",
+            )}
           </div>
 
           {dismissible && (
@@ -284,7 +287,7 @@ export const AnnouncementBanner: React.FC<AnnouncementBannerProps> = ({
               type="button"
               onClick={dismiss}
               aria-label={t("banner.dismiss")}
-              className="flex h-7 w-7 flex-shrink-0 cursor-pointer items-center justify-center rounded-full text-lg leading-none text-white transition-colors hover:bg-white/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+              className="flex h-7 w-7 flex-shrink-0 cursor-pointer items-center justify-center rounded-full text-lg leading-none text-[var(--color-on-media)] transition-colors hover:bg-[color-mix(in_srgb,var(--color-on-media)_20%,transparent)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-on-media)]"
             >
               &times;
             </button>
@@ -305,7 +308,7 @@ export const AnnouncementBanner: React.FC<AnnouncementBannerProps> = ({
           bare
         >
           <div
-            className="flex min-h-40 flex-col items-start justify-end gap-3 p-6 text-white"
+            className="flex min-h-40 flex-col items-start justify-end gap-3 p-6 text-[var(--color-on-media)]"
             style={background}
           >
             {badgePill}
@@ -325,7 +328,7 @@ export const AnnouncementBanner: React.FC<AnnouncementBannerProps> = ({
                 {modal.dismissText ?? t("banner.close")}
               </Button>
               {actionLink(
-                "bg-[var(--color-primary-solid)] px-5 py-2.5 text-sm !text-white",
+                "bg-[var(--color-primary-solid)] px-5 py-2.5 text-sm !text-[var(--color-on-primary)]",
                 closeModal,
               )}
             </div>

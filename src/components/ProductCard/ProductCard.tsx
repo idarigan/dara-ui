@@ -167,8 +167,8 @@ export const ProductCard: React.FC<ProductCardProps> = ({
       }
       cover={
         !inStock ? (
-          <div className="absolute inset-0 z-[2] flex items-center justify-center bg-black/55">
-            <span className="font-heading text-xs font-bold uppercase tracking-wider text-white">
+          <div className="absolute inset-0 z-[2] flex items-center justify-center bg-[color-mix(in_srgb,var(--color-scrim)_55%,transparent)]">
+            <span className="font-heading text-xs font-bold uppercase tracking-wider text-[var(--color-on-media)]">
               {t("productLabels.outOfStock")}
             </span>
           </div>

@@ -251,7 +251,7 @@ export const Switch = React.forwardRef<HTMLInputElement, SwitchProps>(
               `}
               style={{
                 background:
-                  "linear-gradient(180deg, rgba(255,255,255,0.18) 0%, transparent 55%)",
+                  "linear-gradient(180deg, color-mix(in srgb, var(--color-on-media) 18%, transparent) 0%, transparent 55%)",
               }}
             />
 
@@ -267,12 +267,12 @@ export const Switch = React.forwardRef<HTMLInputElement, SwitchProps>(
                 ${
                   checked
                     ? `
-                      bg-white
-                      shadow-[0_2px_12px_rgba(0,0,0,0.25),0_0_0_1px_rgba(255,255,255,0.4)]
+                      bg-[var(--color-on-media)]
+                      shadow-[0_2px_12px_color-mix(in_srgb,var(--shadow-color)_25%,transparent),0_0_0_1px_color-mix(in_srgb,var(--color-on-media)_40%,transparent)]
                     `
                     : `
                       bg-[var(--color-bg-secondary)]
-                      shadow-[0_2px_8px_rgba(0,0,0,0.2),0_0_0_1px_var(--color-border-primary)]
+                      shadow-[0_2px_8px_color-mix(in_srgb,var(--shadow-color)_20%,transparent),0_0_0_1px_var(--color-border-primary)]
                     `
                 }
               `}
@@ -317,7 +317,7 @@ export const Switch = React.forwardRef<HTMLInputElement, SwitchProps>(
                     "var(--color-primary)",
                     "var(--color-secondary)",
                     "var(--color-accent)",
-                    "#ffffff",
+                    "var(--color-on-media)",
                   ];
                   const color =
                     colors[Math.floor(Math.random() * colors.length)];

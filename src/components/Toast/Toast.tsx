@@ -128,7 +128,7 @@ export const Toast: React.FC<ToastProps> = ({
         rounded-[14px]
         font-sans text-sm font-medium
         border
-        shadow-[0_8px_32px_rgba(0,0,0,0.35)]
+        shadow-[0_8px_32px_color-mix(in_srgb,var(--shadow-color)_35%,transparent)]
         flex items-center gap-3
         w-[360px] max-w-[90vw]
         transition-all duration-[var(--transition-med)] ease-[var(--ease-in-out)]

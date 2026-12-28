@@ -359,7 +359,7 @@ export const Range = React.forwardRef<HTMLDivElement, RangeProps>(
         "var(--color-primary)",
         "var(--color-secondary)",
         "var(--color-accent)",
-        "#ffffff",
+        "var(--color-on-media)",
       ];
       return Array.from({ length: 12 }, (_, i) => ({
         id: i,

@@ -733,11 +733,11 @@ const FadeCarousel: React.FC<CarouselProps> = ({
             className="pointer-events-none absolute inset-x-0 bottom-0 z-[2] h-24"
             style={{
               background:
-                "linear-gradient(to top, rgba(0,0,0,0.5), transparent)",
+                "linear-gradient(to top, color-mix(in srgb, var(--color-scrim) 50%, transparent), transparent)",
             }}
           />
 
-          <span className="absolute end-3 top-3 z-[3] rounded-full border border-[var(--glass-border-strong)] bg-black/40 px-2.5 py-1 font-mono text-[11px] text-white">
+          <span className="absolute end-3 top-3 z-[3] rounded-full border border-[var(--glass-border-strong)] bg-[color-mix(in_srgb,var(--color-scrim)_40%,transparent)] px-2.5 py-1 font-mono text-[11px] text-[var(--color-on-media)]">
             <span dir="ltr">
               {counter.format(active + 1)} / {counter.format(count)}
             </span>

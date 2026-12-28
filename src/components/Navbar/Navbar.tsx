@@ -79,7 +79,7 @@ const glassSurface: React.CSSProperties = {
   WebkitBackdropFilter: "blur(10px)",
   border: "1px solid var(--glass-border-strong)",
   boxShadow:
-    "0 8px 26px rgba(0,0,0,0.16), inset 0 1px 0 var(--glass-highlight)",
+    "0 8px 26px color-mix(in srgb, var(--shadow-color) 16%, transparent), inset 0 1px 0 var(--glass-highlight)",
 };
 
 const glassSurfaceMerged: React.CSSProperties = {
@@ -87,7 +87,7 @@ const glassSurfaceMerged: React.CSSProperties = {
   backdropFilter: "blur(12px)",
   WebkitBackdropFilter: "blur(12px)",
   boxShadow:
-    "0 12px 34px rgba(0,0,0,0.2), inset 0 1px 0 var(--glass-highlight)",
+    "0 12px 34px color-mix(in srgb, var(--shadow-color) 20%, transparent), inset 0 1px 0 var(--glass-highlight)",
 };
 
 const SurfaceLayer: React.FC<{
@@ -560,7 +560,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                         flex items-center gap-2
                         ${
                           active
-                            ? "bg-[var(--color-primary-solid)] !text-white shadow-[var(--shadow-glow-primary)] hover:bg-[var(--color-primary-hover)]"
+                            ? "bg-[var(--color-primary-solid)] !text-[var(--color-on-primary)] shadow-[var(--shadow-glow-primary)] hover:bg-[var(--color-primary-hover)]"
                             : "!text-[var(--color-text-secondary)] hover:!text-[var(--color-text-primary)]"
                         }
                       `}
@@ -702,7 +702,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                             onClick={handleLinkClick}
                             className={`flex items-center gap-2 rounded-[var(--radius-sm)] px-3 py-2 text-sm font-medium transition-colors duration-150 ${
                               link.active
-                                ? "bg-[var(--color-primary-solid)] !text-white"
+                                ? "bg-[var(--color-primary-solid)] !text-[var(--color-on-primary)]"
                                 : "!text-[var(--color-text-secondary)] hover:bg-[var(--color-bg-elevated)] hover:!text-[var(--color-text-primary)]"
                             }`}
                           >
@@ -757,7 +757,7 @@ export const Navbar: React.FC<NavbarProps> = ({
       <div
         className={`
           fixed inset-0 z-[55]
-          bg-black/70
+          bg-[color-mix(in_srgb,var(--color-scrim)_70%,transparent)]
           transition-opacity duration-300 ease-[var(--ease-in-out)]
           md:hidden
           ${isMobileMenuOpen ? "opacity-100 pointer-events-auto" : "opacity-0 pointer-events-none"}
@@ -853,7 +853,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                   transition-all duration-180
                   ${
                     active
-                      ? "bg-[var(--color-primary-solid)] !text-white shadow-[var(--shadow-glow-primary)]"
+                      ? "bg-[var(--color-primary-solid)] !text-[var(--color-on-primary)] shadow-[var(--shadow-glow-primary)]"
                       : "!text-[var(--color-text-secondary)] hover:!text-[var(--color-text-primary)] hover:bg-[var(--color-bg-elevated)]/30"
                   }
                 `}
@@ -884,7 +884,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                     transition-all duration-180
                     ${
                       link.active
-                        ? "bg-[var(--color-primary-solid)] !text-white"
+                        ? "bg-[var(--color-primary-solid)] !text-[var(--color-on-primary)]"
                         : "!text-[var(--color-text-secondary)] hover:!text-[var(--color-text-primary)] hover:bg-[var(--color-bg-elevated)]/30"
                     }
                   `}

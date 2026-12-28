@@ -128,7 +128,7 @@ export const BlogCard: React.FC<BlogCardProps> = ({
       }
       overlay={
         showReadTime && readTime != null ? (
-          <span className="inline-flex items-center gap-1 rounded-full bg-black/45 px-2 py-0.5 text-[11px] font-medium text-white backdrop-blur-sm">
+          <span className="inline-flex items-center gap-1 rounded-full bg-[color-mix(in_srgb,var(--color-scrim)_45%,transparent)] px-2 py-0.5 text-[11px] font-medium text-[var(--color-on-media)] backdrop-blur-sm">
             <ClockIcon className="h-3 w-3" />
             {t("blogLabels.minRead", { count: readTime })}
           </span>

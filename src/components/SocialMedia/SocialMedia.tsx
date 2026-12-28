@@ -57,12 +57,21 @@ type IconComponent = React.FC<{ className?: string }>;
 const PLATFORMS: Record<string, { Icon: IconComponent; color: string }> = {
   github: { Icon: GithubIcon, color: "var(--color-text-primary)" },
   twitter: { Icon: XTwitterIcon, color: "var(--color-text-primary)" },
-  discord: { Icon: DiscordIcon, color: "#5865F2" },
-  youtube: { Icon: YoutubeIcon, color: "#FF0000" },
-  instagram: { Icon: InstagramIcon, color: "#E4405F" },
-  linkedin: { Icon: LinkedinIcon, color: "#0A66C2" },
-  bluesky: { Icon: BlueskyIcon, color: "#1185FE" },
-  telegram: { Icon: TelegramIcon, color: "#229ED9" },
+  discord: { Icon: DiscordIcon, color: "var(--color-brand-discord, #5865F2)" },
+  youtube: { Icon: YoutubeIcon, color: "var(--color-brand-youtube, #FF0000)" },
+  instagram: {
+    Icon: InstagramIcon,
+    color: "var(--color-brand-instagram, #E4405F)",
+  },
+  linkedin: {
+    Icon: LinkedinIcon,
+    color: "var(--color-brand-linkedin, #0A66C2)",
+  },
+  bluesky: { Icon: BlueskyIcon, color: "var(--color-brand-bluesky, #1185FE)" },
+  telegram: {
+    Icon: TelegramIcon,
+    color: "var(--color-brand-telegram, #229ED9)",
+  },
 };
 
 // ============================================

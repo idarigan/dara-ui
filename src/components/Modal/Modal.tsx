@@ -273,7 +273,7 @@ export const Modal: React.FC<ModalProps> = ({
         fixed inset-0 z-[10001]
         flex justify-center p-3 sm:p-6
         ${placement === "top" ? "items-start pt-[10vh] sm:pt-[12vh]" : "items-end sm:items-center"}
-        bg-black/60 backdrop-blur-sm
+        bg-[color-mix(in_srgb,var(--color-scrim)_60%,transparent)] backdrop-blur-sm
         transition-opacity duration-300
         ${visible ? "opacity-100 pointer-events-auto" : "opacity-0 pointer-events-none"}
       `}

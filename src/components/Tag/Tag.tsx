@@ -92,32 +92,32 @@ const tones: Record<TagVariant, { color: string; solid: string; on: string }> =
     primary: {
       color: "var(--color-primary)",
       solid: "var(--color-primary-solid)",
-      on: "#ffffff",
+      on: "var(--color-on-primary)",
     },
     secondary: {
       color: "var(--color-secondary)",
       solid: "var(--color-secondary-solid)",
-      on: "#ffffff",
+      on: "var(--color-on-secondary)",
     },
     accent: {
       color: "var(--color-accent)",
       solid: "var(--color-accent-solid)",
-      on: "#ffffff",
+      on: "var(--color-on-accent)",
     },
     success: {
       color: "var(--color-success)",
       solid: "var(--color-success-solid)",
-      on: "#ffffff",
+      on: "var(--color-on-success)",
     },
     danger: {
       color: "var(--color-danger)",
       solid: "var(--color-danger-solid)",
-      on: "#ffffff",
+      on: "var(--color-on-danger)",
     },
     warning: {
       color: "var(--color-warning)",
       solid: "var(--color-warning-solid)",
-      on: "#ffffff",
+      on: "var(--color-on-warning)",
     },
     neutral: {
       color: "var(--color-text-secondary)",

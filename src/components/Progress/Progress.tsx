@@ -294,7 +294,8 @@ export const Progress = React.forwardRef<HTMLDivElement, ProgressProps>(
                             ? "0.65rem"
                             : "0.7rem",
                       lineHeight: 1,
-                      textShadow: "0 1px 2px rgba(0,0,0,0.25)",
+                      textShadow:
+                        "0 1px 2px color-mix(in srgb, var(--color-scrim) 25%, transparent)",
                       maxWidth: "100%",
                       position: "relative",
                       zIndex: 1,
@@ -481,4 +482,3 @@ export const Progress = React.forwardRef<HTMLDivElement, ProgressProps>(
 
 Progress.displayName = "Progress";
 export default Progress;
-

@@ -243,7 +243,7 @@ export const QuestCard: React.FC<QuestCardProps> = ({
       "var(--color-primary)",
       "var(--color-secondary)",
       "var(--color-success)",
-      "#ffffff",
+      "var(--color-on-media)",
     ];
     const total = 20;
 

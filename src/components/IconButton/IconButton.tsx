@@ -2,12 +2,7 @@ import React, { useRef, useState } from "react";
 import { useI18n } from "../LanguageChanger/LanguageChanger";
 
 export type IconButtonColor =
-  | "primary"
-  | "secondary"
-  | "accent"
-  | "success"
-  | "danger"
-  | "warning";
+  "primary" | "secondary" | "accent" | "success" | "danger" | "warning";
 
 export interface IconButtonProps extends Omit<
   React.ButtonHTMLAttributes<HTMLButtonElement>,
@@ -99,24 +94,39 @@ export interface IconButtonProps extends Omit<
 // STYLES
 // ============================================
 
-const tones: Record<IconButtonColor, { color: string; solid: string }> = {
+const tones: Record<
+  IconButtonColor,
+  { color: string; solid: string; on: string }
+> = {
   primary: {
     color: "var(--color-primary)",
     solid: "var(--color-primary-solid)",
+    on: "var(--color-on-primary)",
   },
   secondary: {
     color: "var(--color-secondary)",
     solid: "var(--color-secondary-solid)",
+    on: "var(--color-on-secondary)",
   },
-  accent: { color: "var(--color-accent)", solid: "var(--color-accent-solid)" },
+  accent: {
+    color: "var(--color-accent)",
+    solid: "var(--color-accent-solid)",
+    on: "var(--color-on-accent)",
+  },
   success: {
     color: "var(--color-success)",
     solid: "var(--color-success-solid)",
+    on: "var(--color-on-success)",
   },
-  danger: { color: "var(--color-danger)", solid: "var(--color-danger-solid)" },
+  danger: {
+    color: "var(--color-danger)",
+    solid: "var(--color-danger-solid)",
+    on: "var(--color-on-danger)",
+  },
   warning: {
     color: "var(--color-warning)",
     solid: "var(--color-warning-solid)",
+    on: "var(--color-on-warning)",
   },
 };
 
@@ -158,13 +168,14 @@ const variants = {
       "border-transparent bg-[color-mix(in_srgb,var(--ib-color)_16%,transparent)] text-[var(--ib-color)]",
   },
   solid: {
-    idle: "border-transparent bg-[var(--ib-solid)] text-white hover:brightness-110",
+    idle: "border-transparent bg-[var(--ib-solid)] text-[var(--ib-on)] hover:brightness-110",
     pressed:
-      "border-transparent bg-[var(--ib-solid)] text-white brightness-90 ring-2 ring-[color-mix(in_srgb,var(--ib-solid)_40%,transparent)]",
+      "border-transparent bg-[var(--ib-solid)] text-[var(--ib-on)] brightness-90 ring-2 ring-[color-mix(in_srgb,var(--ib-solid)_40%,transparent)]",
   },
   outline: {
     idle: "border-[var(--ib-color)] bg-transparent text-[var(--ib-color)] hover:bg-[color-mix(in_srgb,var(--ib-color)_12%,transparent)]",
-    pressed: "border-[var(--ib-solid)] bg-[var(--ib-solid)] text-white",
+    pressed:
+      "border-[var(--ib-solid)] bg-[var(--ib-solid)] text-[var(--ib-on)]",
   },
 };
 
@@ -289,6 +300,7 @@ export const IconButton = React.forwardRef<HTMLButtonElement, IconButtonProps>(
         style={
           {
             "--ib-color": tone.color,
+            "--ib-on": tone.on,
             "--ib-solid": tone.solid,
             boxShadow:
               glow && pressed
