@@ -39,6 +39,9 @@ const defaultLinks = [
   { platform: "instagram", url: "https://instagram.com" },
   { platform: "linkedin", url: "https://linkedin.com" },
   { platform: "bluesky", url: "https://bsky.app" },
+  { platform: "bale", url: "https://ble.ir" },
+  { platform: "rubika", url: "https://rubika.ir" },
+  { platform: "soroush", url: "https://splus.ir" },
 ];
 
 export const Default: Story = {

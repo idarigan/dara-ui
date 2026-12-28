@@ -1,10 +1,13 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import {
+  BaleIcon,
   BlueskyIcon,
   DiscordIcon,
   GithubIcon,
   InstagramIcon,
   LinkedinIcon,
+  RubikaIcon,
+  SoroushPlusIcon,
   TelegramIcon,
   XTwitterIcon,
   YoutubeIcon,
@@ -54,7 +57,10 @@ const BUTTON_SIZES = { sm: 36, md: 44, lg: 52 };
 
 type IconComponent = React.FC<{ className?: string }>;
 
-const PLATFORMS: Record<string, { Icon: IconComponent; color: string }> = {
+const PLATFORMS: Record<
+  string,
+  { Icon: IconComponent; color: string; name?: string }
+> = {
   github: { Icon: GithubIcon, color: "var(--color-text-primary)" },
   twitter: { Icon: XTwitterIcon, color: "var(--color-text-primary)" },
   discord: { Icon: DiscordIcon, color: "var(--color-brand-discord, #5865F2)" },
@@ -71,6 +77,13 @@ const PLATFORMS: Record<string, { Icon: IconComponent; color: string }> = {
   telegram: {
     Icon: TelegramIcon,
     color: "var(--color-brand-telegram, #229ED9)",
+  },
+  bale: { Icon: BaleIcon, color: "var(--color-brand-bale, #00B894)" },
+  rubika: { Icon: RubikaIcon, color: "var(--color-brand-rubika, #EE7415)" },
+  soroush: {
+    Icon: SoroushPlusIcon,
+    color: "var(--color-brand-soroush, #196FEE)",
+    name: "Soroush+",
   },
 };
 
@@ -91,6 +104,9 @@ const detectPlatform = (url: string): string => {
   if (value.includes("linkedin.com")) return "linkedin";
   if (value.includes("t.me") || value.includes("telegram")) return "telegram";
   if (value.includes("bsky.app") || value.includes("bluesky")) return "bluesky";
+  if (value.includes("//ble.ir") || value.includes("bale.ai")) return "bale";
+  if (value.includes("rubika.ir")) return "rubika";
+  if (value.includes("splus.ir") || value.includes("sapp.ir")) return "soroush";
   return "website";
 };
 
@@ -297,6 +313,7 @@ export const SocialMedia: React.FC<SocialMediaProps> = ({
             const color = link.color ?? data.color;
             const label =
               link.label ||
+              PLATFORMS[platform]?.name ||
               platform.charAt(0).toUpperCase() + platform.slice(1);
 
             return (
