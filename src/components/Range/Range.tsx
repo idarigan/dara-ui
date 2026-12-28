@@ -5,6 +5,7 @@ import React, {
   useCallback,
   useMemo,
 } from "react";
+import { Price, type Currency } from "../Price/Price";
 
 export interface RangeProps {
   /**
@@ -52,6 +53,10 @@ export interface RangeProps {
    * Prefix for the value display (e.g., "$", "€")
    */
   prefix?: string;
+  /**
+   * Show the value as a price, replaces prefix and suffix
+   */
+  currency?: Currency;
   /**
    * Show the current value next to the range
    * @default true
@@ -115,6 +120,7 @@ export const Range = React.forwardRef<HTMLDivElement, RangeProps>(
       label,
       suffix = "%",
       prefix = "",
+      currency,
       showValue = true,
       valuePosition = "right",
       size = "md",
@@ -336,7 +342,12 @@ export const Range = React.forwardRef<HTMLDivElement, RangeProps>(
       };
     }, [isDragging, handleMove, handleEnd]);
 
-    const formatValue = () => `${prefix}${displayValue}${suffix}`;
+    const formatValue = () =>
+      currency ? (
+        <Price value={displayValue} currency={currency} decimals={0} />
+      ) : (
+        `${prefix}${displayValue}${suffix}`
+      );
 
     const valuePosClasses = {
       left: "flex-row items-center gap-3",

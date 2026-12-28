@@ -3,6 +3,7 @@ import { Badge } from "../Badge/Badge";
 import Button from "../Button/Button";
 import { CartIcon } from "../Icons";
 import { useI18n } from "../LanguageChanger/LanguageChanger";
+import { Price, type Currency } from "../Price/Price";
 import { MediaCard } from "../shared/MediaCard";
 
 export interface ProductCardProps {
@@ -15,10 +16,10 @@ export interface ProductCardProps {
    */
   price: number | string;
   /**
-   * Product currency symbol
+   * Product currency symbol, or "toman" for the Toman icon
    * @default "$"
    */
-  currency?: string;
+  currency?: Currency;
   /**
    * Product image URL
    */
@@ -130,9 +131,6 @@ export const ProductCard: React.FC<ProductCardProps> = ({
 }) => {
   const { t } = useI18n();
 
-  const formatPrice = (value: number | string) =>
-    typeof value === "string" ? value : `${currency}${value.toFixed(2)}`;
-
   const discount =
     onSale &&
     typeof price === "number" &&
@@ -180,11 +178,15 @@ export const ProductCard: React.FC<ProductCardProps> = ({
             <span
               className={`font-heading text-xl font-bold ${onSale ? "text-[var(--color-danger)]" : "text-[var(--color-text-primary)]"}`}
             >
-              {formatPrice(price)}
+              <Price value={price} currency={currency} />
             </span>
             {onSale && originalPrice && (
-              <span className="font-mono text-xs text-[var(--color-text-tertiary)] line-through">
-                {formatPrice(originalPrice)}
+              <span className="font-mono text-xs text-[var(--color-text-tertiary)]">
+                <Price
+                  value={originalPrice}
+                  currency={currency}
+                  className="line-through"
+                />
               </span>
             )}
           </div>

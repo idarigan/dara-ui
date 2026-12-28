@@ -72,3 +72,13 @@ export const WithGlow: Story = {
 export const NoQuickActions: Story = {
   args: { showQuickActions: false },
 };
+
+export const Toman: Story = {
+  args: {
+    title: "Desk lamp",
+    price: 4999000,
+    originalPrice: 6999000,
+    onSale: true,
+    currency: "toman",
+  },
+};
