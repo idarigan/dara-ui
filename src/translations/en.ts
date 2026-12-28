@@ -38,6 +38,7 @@ export const en = {
     affiliation: "Affiliation",
   },
   productLabels: {
+    toman: "Toman",
     addToCart: "Add to Cart",
     outOfStock: "Out of Stock",
     sale: "Sale",

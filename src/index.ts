@@ -167,6 +167,9 @@ export type {
 export { ProductCard } from "./components/ProductCard/ProductCard";
 export type { ProductCardProps } from "./components/ProductCard/ProductCard";
 
+export { Price } from "./components/Price/Price";
+export type { PriceProps, Currency } from "./components/Price/Price";
+
 export { BlogCard } from "./components/BlogCard/BlogCard";
 export type { BlogCardProps } from "./components/BlogCard/BlogCard";
 

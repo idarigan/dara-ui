@@ -38,6 +38,7 @@ export const fa = {
     affiliation: "وابستگی",
   },
   productLabels: {
+    toman: "تومان",
     addToCart: "بذار توی سبد خرید",
     outOfStock: "فعلاً موجود نیست",
     sale: "تخفیف",
