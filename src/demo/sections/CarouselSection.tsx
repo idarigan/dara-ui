@@ -1,5 +1,6 @@
 import { BlogCard, Carousel, ProductCard, useI18n } from "../../index";
 import { Preview, Section } from "../shared/Section";
+import { useDemoPrice } from "../shared/useDemoPrice";
 
 const blogKeys = ["glass", "system", "tilt", "motion"] as const;
 
@@ -16,6 +17,7 @@ const slideGradients = ["primary", "secondary", "accent"] as const;
 
 export const CarouselSection = () => {
   const { t } = useI18n();
+  const { currency, amount } = useDemoPrice();
 
   return (
     <Section
@@ -63,8 +65,9 @@ export const CarouselSection = () => {
                   `demo.cards.product.items.${product.key}.description`,
                 )}
                 category={t(`demo.cards.product.items.${product.key}.category`)}
-                price={product.price}
-                originalPrice={product.old}
+                price={amount(product.price)}
+                originalPrice={product.old && amount(product.old)}
+                currency={currency}
                 onSale={!!product.old}
                 inStock={product.stock}
                 rating={4.5}

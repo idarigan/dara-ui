@@ -10,6 +10,7 @@ import {
   useI18n,
 } from "../../index";
 import { Preview, Section } from "../shared/Section";
+import { useDemoPrice } from "../shared/useDemoPrice";
 
 const threeDaysFromNow = new Date(
   Date.now() + 3 * 24 * 60 * 60 * 1000,
@@ -21,6 +22,7 @@ const glows = ["primary", "secondary", "accent"] as const;
 
 export const CardsSection = () => {
   const { t } = useI18n();
+  const { currency, amount } = useDemoPrice();
 
   const stats = [
     { label: t("demo.cards.character.focus"), value: 73 },
@@ -221,11 +223,12 @@ export const CardsSection = () => {
       <Preview
         title={t("demo.cards.product.title")}
         grid
-        code={`<ProductCard title="Desk lamp" price={49.99} link="/products/lamp" />`}
+        code={`<ProductCard title="Desk lamp" price={2500000} currency="toman" link="/products/lamp" />`}
       >
         <ProductCard
           title={t("demo.cards.product.items.box.title")}
-          price={79.99}
+          price={amount(79.99)}
+          currency={currency}
           image="https://picsum.photos/seed/box-set/400/300"
           description={t("demo.cards.product.items.box.description")}
           rating={4.5}
@@ -237,8 +240,9 @@ export const CardsSection = () => {
         />
         <ProductCard
           title={t("demo.cards.product.items.lamp.title")}
-          price={49.99}
-          originalPrice={69.99}
+          price={amount(49.99)}
+          currency={currency}
+          originalPrice={amount(69.99)}
           onSale
           image="https://picsum.photos/seed/desk-lamp/400/300"
           description={t("demo.cards.product.items.lamp.description")}
@@ -250,7 +254,8 @@ export const CardsSection = () => {
         />
         <ProductCard
           title={t("demo.cards.product.items.controller.title")}
-          price={59.99}
+          price={amount(59.99)}
+          currency={currency}
           image="https://picsum.photos/seed/controller/400/300"
           description={t("demo.cards.product.items.controller.description")}
           rating={4}

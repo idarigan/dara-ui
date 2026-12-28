@@ -7,12 +7,15 @@ import {
   GradientRing,
   NewsletterCTA,
   PackageIcon,
+  Price,
   RocketIcon,
   useI18n,
 } from "../../index";
+import { useDemoPrice } from "../shared/useDemoPrice";
 
 export const LandingExample = () => {
   const { t } = useI18n();
+  const { currency, amount } = useDemoPrice();
   const text = (key: string) => t(`demo.site.content.landing.${key}`);
 
   const features = [
@@ -36,19 +39,19 @@ export const LandingExample = () => {
   const plans = [
     {
       name: text("starter"),
-      price: "$0",
+      price: 0,
       items: [text("planOne"), text("supportBasic")],
       popular: false,
     },
     {
       name: text("pro"),
-      price: "$12",
+      price: 12,
       items: [text("planTwo"), text("supportPriority")],
       popular: true,
     },
     {
       name: text("team"),
-      price: "$29",
+      price: 29,
       items: [text("planThree"), text("supportDedicated")],
       popular: false,
     },
@@ -114,10 +117,13 @@ export const LandingExample = () => {
                   </Badge>
                 )}
               </div>
-              <p className="mt-4">
-                <span className="font-heading text-4xl font-bold" dir="ltr">
-                  {plan.price}
-                </span>{" "}
+              <p className="mt-4 flex flex-wrap items-baseline gap-x-1">
+                <Price
+                  className="font-heading text-4xl font-bold"
+                  value={amount(plan.price)}
+                  currency={currency}
+                  decimals={0}
+                />
                 <span className="text-sm text-[var(--color-text-tertiary)]">
                   {text("perMonth")}
                 </span>

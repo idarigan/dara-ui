@@ -16,6 +16,7 @@ import {
   useI18n,
 } from "../../index";
 import { Preview, Section } from "../shared/Section";
+import { useDemoPrice } from "../shared/useDemoPrice";
 
 const frameworks = [
   { value: "react", label: "React" },
@@ -32,6 +33,7 @@ const sizeLabels = { sm: "small", md: "medium", lg: "large" } as const;
 
 export const FormsSection = () => {
   const { t } = useI18n();
+  const { currency, amount } = useDemoPrice();
   const [framework, setFramework] = useState("react");
   const [plan, setPlan] = useState<(typeof plans)[number]>("pro");
 
@@ -217,10 +219,11 @@ export const FormsSection = () => {
           color="accent"
         />
         <Range
-          defaultValue={99}
-          max={200}
-          prefix="$"
-          suffix=""
+          key={currency}
+          defaultValue={amount(99)}
+          max={amount(200)}
+          step={amount(1)}
+          currency={currency}
           label={t("demo.forms.range.price")}
           color="warning"
         />
