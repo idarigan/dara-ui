@@ -10,5 +10,6 @@ export type {
   ThemeContextValue,
   ThemeProviderProps,
   BuiltInTheme,
+  ThemeInput,
 } from "./ThemeChanger";
 export { ThemeChanger as default } from "./ThemeChanger";

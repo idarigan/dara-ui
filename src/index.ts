@@ -250,6 +250,7 @@ export type {
   ThemeProviderProps,
   ThemeContextValue,
   BuiltInTheme,
+  ThemeInput,
 } from "./components/ThemeChanger";
 
 export {

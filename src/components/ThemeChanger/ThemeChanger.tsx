@@ -22,7 +22,18 @@ export interface ThemeOption {
    * Optional icon (React node or SVG)
    */
   icon?: React.ReactNode;
+  /**
+   * Built-in theme that fills the colors you do not declare
+   * @default "nightfall"
+   */
+  base?: BuiltInTheme;
 }
+
+/**
+ * A theme name, or a theme with its own label, icon or base
+ */
+export type ThemeInput =
+  string | (Omit<ThemeOption, "label"> & { label?: string });
 
 export type BuiltInTheme = "nightfall" | "daylight" | "dracula";
 
@@ -42,7 +53,7 @@ export interface ThemeChangerProps {
   /**
    * Available themes when used without a ThemeProvider
    */
-  availableThemes?: ThemeOption[];
+  availableThemes?: ThemeInput[];
   /**
    * Component size
    * @default "md"
@@ -168,11 +179,29 @@ const withIcons = (list: ThemeOption[]): ThemeOption[] =>
     icon: theme.icon ?? getDefaultIcon(theme.value),
   }));
 
+const toLabel = (value: string): string =>
+  value
+    .split(/[-_\s]+/)
+    .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
+    .join(" ");
+
+// Fields left out come from the built-in theme of the same name
+const toOption = (input: ThemeInput): ThemeOption => {
+  const theme = typeof input === "string" ? { value: input } : input;
+  const builtIn = BUILT_IN_THEMES.find((item) => item.value === theme.value);
+
+  return {
+    ...builtIn,
+    ...theme,
+    label: theme.label ?? builtIn?.label ?? toLabel(theme.value),
+  };
+};
+
 const resolveThemes = (
   builtIn?: BuiltInTheme[],
-  custom?: ThemeOption[],
+  custom?: ThemeInput[],
 ): ThemeOption[] => {
-  const extra = custom ?? [];
+  const extra = (custom ?? []).map(toOption);
   const base = BUILT_IN_THEMES.filter(
     (theme) => !builtIn || builtIn.includes(theme.value as BuiltInTheme),
   ).map((theme) => extra.find((item) => item.value === theme.value) ?? theme);
@@ -200,8 +229,12 @@ const writeStored = (value: string) => {
   }
 };
 
-const applyTheme = (themeValue: string) => {
-  document.documentElement.setAttribute("data-theme", themeValue);
+const applyTheme = (themeValue: string, base?: BuiltInTheme) => {
+  const root = document.documentElement;
+  root.setAttribute("data-theme", themeValue);
+
+  if (base) root.setAttribute("data-theme-base", base);
+  else root.removeAttribute("data-theme-base");
 };
 
 // ============================================
@@ -225,9 +258,9 @@ export interface ThemeProviderProps {
   builtIn?: BuiltInTheme[];
   /**
    * Extra themes, defined in CSS with [data-theme="value"]
-   * A theme with the same value as a built-in one replaces it
+   * A name of a built-in theme keeps its label and icon
    */
-  themes?: ThemeOption[];
+  themes?: ThemeInput[];
   children: React.ReactNode;
 }
 
@@ -275,9 +308,11 @@ export const ThemeProvider: React.FC<ThemeProviderProps> = ({
     }
   }, [availableThemes, theme, pickTheme]);
 
+  const base = availableThemes.find((item) => item.value === theme)?.base;
+
   useIsoLayoutEffect(() => {
-    applyTheme(theme);
-  }, [theme]);
+    applyTheme(theme, base);
+  }, [theme, base]);
 
   const setTheme = useCallback(
     (themeValue: string) => {
@@ -357,7 +392,7 @@ export const ThemeChanger: React.FC<ThemeChangerProps> = ({
   const isControlled = controlledValue !== undefined;
 
   const standaloneThemes = useMemo(
-    () => withIcons(availableThemes ?? BUILT_IN_THEMES),
+    () => withIcons(availableThemes?.map(toOption) ?? BUILT_IN_THEMES),
     [availableThemes],
   );
   const themes = isInContext ? context.themes : standaloneThemes;
@@ -380,9 +415,11 @@ export const ThemeChanger: React.FC<ThemeChangerProps> = ({
   }
 
   // Standalone mode applies the theme itself
+  const currentBase = themes.find((item) => item.value === currentTheme)?.base;
+
   useEffect(() => {
-    if (!isInContext) applyTheme(currentTheme);
-  }, [isInContext, currentTheme]);
+    if (!isInContext) applyTheme(currentTheme, currentBase);
+  }, [isInContext, currentTheme, currentBase]);
 
   // Click outside to close
   useEffect(() => {
@@ -410,14 +447,17 @@ export const ThemeChanger: React.FC<ThemeChangerProps> = ({
         context.setTheme(themeValue);
       } else {
         if (!isControlled) setInternalValue(themeValue);
-        applyTheme(themeValue);
+        applyTheme(
+          themeValue,
+          themes.find((item) => item.value === themeValue)?.base,
+        );
         writeStored(themeValue);
       }
 
       onChange?.(themeValue);
       setIsOpen(false);
     },
-    [isInContext, context, isControlled, onChange],
+    [isInContext, context, isControlled, onChange, themes],
   );
 
   // Nothing to switch between
