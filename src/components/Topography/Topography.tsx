@@ -3,6 +3,7 @@ import {
   backgroundLayerStyle,
   backgroundCanvasStyle,
 } from "../shared/backgroundLayer";
+import { themeRgb } from "../shared/themeColor";
 
 export interface TopographyProps {
   /**
@@ -282,35 +283,8 @@ const link = (
   return { program, uniforms };
 };
 
-// Parses any CSS color through a 1x1 canvas
-let scratch: CanvasRenderingContext2D | null = null;
-
-const resolveColor = (value: string): number[] => {
-  let v = value.trim();
-
-  if (v.startsWith("var(")) {
-    const name = v.slice(4, -1).split(",")[0].trim();
-    v =
-      getComputedStyle(document.documentElement)
-        .getPropertyValue(name)
-        .trim() || "#7c5cff";
-  }
-
-  if (!scratch) {
-    const probe = document.createElement("canvas");
-    probe.width = 1;
-    probe.height = 1;
-    scratch = probe.getContext("2d", { willReadFrequently: true });
-  }
-  if (!scratch) return [0.486, 0.361, 1];
-
-  scratch.clearRect(0, 0, 1, 1);
-  scratch.fillStyle = "#7c5cff";
-  scratch.fillStyle = v;
-  scratch.fillRect(0, 0, 1, 1);
-  const [r, g, b] = scratch.getImageData(0, 0, 1, 1).data;
-  return [r / 255, g / 255, b / 255];
-};
+const resolveColor = (value: string): number[] =>
+  themeRgb(value).map((channel) => channel / 255);
 
 const orient = (yaw: number, pitch: number) => {
   const cp = Math.cos(pitch);

@@ -1,4 +1,5 @@
 import { useEffect } from "react";
+import { themeColor } from "../shared/themeColor";
 
 export interface CursorImage {
   /**
@@ -42,16 +43,6 @@ export interface CustomCursorProps {
 }
 
 const MAX_SIZE = 64;
-
-const readColor = (value: string): string => {
-  const trimmed = value.trim();
-  if (!trimmed.startsWith("var(")) return trimmed;
-  const name = trimmed.slice(4, -1).split(",")[0].trim();
-  return (
-    getComputedStyle(document.documentElement).getPropertyValue(name).trim() ||
-    "#7c5cff"
-  );
-};
 
 const arrowSvg = (size: number, fill: string, stroke: string) =>
   `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 32 32"><path d="M5 3v21l5.5-5 4 8.5 3.5-1.6-4-8.2 7.5-.2z" fill="${fill}" stroke="${stroke}" stroke-width="1.6" stroke-linejoin="round"/></svg>`;
@@ -120,8 +111,8 @@ export const CustomCursor: React.FC<CustomCursorProps> = ({
     const px = Math.min(MAX_SIZE, Math.max(12, size));
 
     const apply = () => {
-      const fill = readColor(color);
-      const stroke = readColor("var(--color-text-primary)");
+      const fill = themeColor(color);
+      const stroke = themeColor("var(--color-text-primary)");
 
       const defaultValue = defaultCursor
         ? imageCursor(defaultCursor, "auto", px)

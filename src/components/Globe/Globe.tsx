@@ -7,6 +7,7 @@ import { useBackgroundAudio } from "../shared/useBackgroundAudio";
 import { createGlobeAudio } from "./globeAudio";
 import { LAND, WATER } from "./globeData";
 import type { Polygon } from "./globeData";
+import { themeColor, themeRgb } from "../shared/themeColor";
 
 export interface GlobeProps {
   /**
@@ -147,38 +148,7 @@ const ease = (x: number) => {
 };
 
 // Resolve CSS custom properties to concrete color strings
-const resolveToken = (value: string): string => {
-  const trimmed = value.trim();
-  if (!trimmed.startsWith("var(")) return trimmed;
-  const [name, fallback] = trimmed.slice(4, -1).split(/,(.+)/);
-  const resolved = getComputedStyle(document.documentElement)
-    .getPropertyValue(name.trim())
-    .trim();
-  return resolved || (fallback ? resolveToken(fallback) : "#ffffff");
-};
-
 // Parses any CSS color through a 1x1 canvas
-const parseColor = (
-  probe: CanvasRenderingContext2D | null,
-  value: string,
-): number[] => {
-  if (!probe) return [124, 92, 255];
-  probe.fillStyle = "#7c5cff";
-  probe.fillStyle = resolveToken(value);
-  const out = probe.fillStyle as string;
-
-  if (out.startsWith("#")) {
-    return [
-      parseInt(out.slice(1, 3), 16),
-      parseInt(out.slice(3, 5), 16),
-      parseInt(out.slice(5, 7), 16),
-    ];
-  }
-
-  const parts = out.match(/[\d.]+/g);
-  return parts ? parts.slice(0, 3).map(Number) : [124, 92, 255];
-};
-
 // ============================================
 // WORLD
 // ============================================
@@ -356,7 +326,6 @@ export const Globe: React.FC<GlobeProps> = React.memo(
       const probe = document.createElement("canvas");
       probe.width = 1;
       probe.height = 1;
-      const probeCtx = probe.getContext("2d", { willReadFrequently: true });
 
       const glow = document.createElement("canvas");
       glow.width = GLOW_SIZE;
@@ -377,6 +346,7 @@ export const Globe: React.FC<GlobeProps> = React.memo(
 
       let world: World | null = null;
       let rgb = [124, 92, 255];
+      let highlight = "";
       let lastColor = "";
       let lastStars = true;
       let lastSky = "";
@@ -406,7 +376,8 @@ export const Globe: React.FC<GlobeProps> = React.memo(
       };
 
       const readTheme = () => {
-        rgb = parseColor(probeCtx, cfg.current.color);
+        rgb = themeRgb(cfg.current.color);
+        highlight = themeColor("var(--color-on-media)");
         lastColor = cfg.current.color;
         paintGlow();
       };
@@ -427,7 +398,7 @@ export const Globe: React.FC<GlobeProps> = React.memo(
           const length = 0.6 + Math.random() * 1.1;
 
           skyCtx.globalAlpha = 0.15 + Math.random() * 0.55;
-          skyCtx.fillStyle = tinted ? `rgb(${r},${g},${b})` : "#ffffff";
+          skyCtx.fillStyle = tinted ? `rgb(${r},${g},${b})` : highlight;
           skyCtx.fillRect(
             Math.random() * view.width,
             Math.random() * view.height,
@@ -538,7 +509,7 @@ export const Globe: React.FC<GlobeProps> = React.memo(
           ctx.arc(satX, satY, body * 3.2, 0, TAU);
           ctx.fill();
 
-          ctx.fillStyle = "#ffffff";
+          ctx.fillStyle = highlight;
           ctx.globalAlpha = 0.5 + 0.4 * e;
           ctx.beginPath();
           ctx.arc(satX, satY, body, 0, TAU);

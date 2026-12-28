@@ -5,6 +5,7 @@ import {
 } from "../shared/backgroundLayer";
 import { useBackgroundAudio } from "../shared/useBackgroundAudio";
 import { createMatrixAudio } from "./matrixAudio";
+import { themeColor } from "../shared/themeColor";
 
 export interface MatrixProps {
   /**
@@ -14,7 +15,7 @@ export interface MatrixProps {
   color?: string;
   /**
    * Background color painted under the rain (any CSS color or a CSS variable)
-   * @default "#03060c"
+   * @default "var(--color-matrix-ground, #03060c)"
    */
   background?: string;
   /**
@@ -74,7 +75,6 @@ interface Stream {
 const GLYPH_SET = "ｱｲｳｴｵｶｷｸｹｺｻｼｽｾｿﾀﾁﾂﾃﾄﾅﾆﾇﾈﾉﾊﾋﾌﾍﾎﾏﾐﾑﾒﾓﾔﾕﾖﾗﾘﾙﾚﾛﾜﾝ0123456789";
 const GLYPH_POOL = 32;
 const DEFAULT_SPEED: [number, number] = [9, 24];
-const HEAD_COLOR = "#ffffff";
 const MAX_RATIO = 1;
 const FPS = 24;
 const TRAIL: [number, number] = [8, 18];
@@ -92,16 +92,6 @@ const randomGlyph = () =>
   GLYPH_SET.charAt(Math.floor(Math.random() * GLYPH_SET.length));
 
 // Resolve CSS custom properties to concrete color strings
-const resolveToken = (value: string): string => {
-  const trimmed = value.trim();
-  if (!trimmed.startsWith("var(")) return trimmed;
-  const [name, fallback] = trimmed.slice(4, -1).split(/,(.+)/);
-  const resolved = getComputedStyle(document.documentElement)
-    .getPropertyValue(name.trim())
-    .trim();
-  return resolved || (fallback ? resolveToken(fallback) : "#7c5cff");
-};
-
 /**
  * Dara UI Matrix - Classic digital rain background
  *
@@ -119,7 +109,7 @@ const resolveToken = (value: string): string => {
 export const Matrix: React.FC<MatrixProps> = React.memo(
   ({
     color = "var(--color-primary)",
-    background = "#03060c",
+    background = "var(--color-matrix-ground, #03060c)",
     density = 0.6,
     opacity = 0.5,
     blur = 0,
@@ -159,7 +149,7 @@ export const Matrix: React.FC<MatrixProps> = React.memo(
       ).matches;
 
       const view = { width: 1, height: 1, ratio: 1 };
-      const palette = { glyph: "#7c5cff", ground: "#03060c" };
+      const palette = { glyph: "", ground: "", head: "" };
 
       let streams: Stream[] = [];
       let lastColor = "";
@@ -170,8 +160,9 @@ export const Matrix: React.FC<MatrixProps> = React.memo(
       // ============================================
       const refreshPalette = () => {
         const c = cfg.current;
-        palette.glyph = resolveToken(c.color);
-        palette.ground = resolveToken(c.background);
+        palette.glyph = themeColor(c.color);
+        palette.ground = themeColor(c.background);
+        palette.head = themeColor("var(--color-on-media)");
         lastColor = c.color;
         lastBackground = c.background;
       };
@@ -257,7 +248,7 @@ export const Matrix: React.FC<MatrixProps> = React.memo(
           }
 
           if (head >= 0 && head < rows) {
-            ctx.fillStyle = HEAD_COLOR;
+            ctx.fillStyle = palette.head;
             ctx.globalAlpha = 1;
             ctx.fillText(stream.glyphs[head % GLYPH_POOL], x, head * size);
           }

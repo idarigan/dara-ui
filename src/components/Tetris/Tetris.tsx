@@ -5,6 +5,7 @@ import {
 } from "../shared/backgroundLayer";
 import { useBackgroundAudio } from "../shared/useBackgroundAudio";
 import { createTetrisAudio } from "./tetrisAudio";
+import { themeColor } from "../shared/themeColor";
 
 export interface TetrisProps {
   /**
@@ -166,16 +167,6 @@ const normalizeColors = (colors?: string | string[]): string[] => {
 };
 
 // Resolve CSS custom properties to concrete color strings
-const resolveToken = (value: string): string => {
-  const trimmed = value.trim();
-  if (!trimmed.startsWith("var(")) return trimmed;
-  const [name, fallback] = trimmed.slice(4, -1).split(/,(.+)/);
-  const resolved = getComputedStyle(document.documentElement)
-    .getPropertyValue(name.trim())
-    .trim();
-  return resolved || (fallback ? resolveToken(fallback) : "#ffffff");
-};
-
 const extent = (cells: number[][]) => ({
   w: Math.max(...cells.map((cell) => cell[0])) + 1,
   h: Math.max(...cells.map((cell) => cell[1])) + 1,
@@ -267,7 +258,7 @@ export const Tetris: React.FC<TetrisProps> = React.memo(
       // THEME
       // ============================================
       const refreshPalette = () => {
-        palette = cfg.current.colorList.map(resolveToken);
+        palette = cfg.current.colorList.map(themeColor);
       };
       refreshPalette();
 
@@ -405,7 +396,7 @@ export const Tetris: React.FC<TetrisProps> = React.memo(
           piece.dx = (piece.dx + piece.vx) * settle;
           piece.dy = (piece.dy + piece.vy) * settle;
 
-          const color = palette[piece.color % palette.length] || "#ffffff";
+          const color = palette[piece.color % palette.length] || palette[0];
           ctx.fillStyle = color;
           ctx.strokeStyle = color;
 

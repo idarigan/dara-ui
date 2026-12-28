@@ -5,6 +5,7 @@ import {
 } from "../shared/backgroundLayer";
 import { createRainAudio } from "./rainAudio";
 import type { RainAudio } from "./rainAudio";
+import { themeColor, themeRgb } from "../shared/themeColor";
 
 export interface RainProps {
   /**
@@ -119,38 +120,7 @@ const rand = (range: [number, number]) =>
 const toIntensity = (count: number) => Math.min(1, Math.max(0.1, count / 700));
 
 // Resolve CSS custom properties to concrete color strings
-const resolveToken = (value: string): string => {
-  const trimmed = value.trim();
-  if (!trimmed.startsWith("var(")) return trimmed;
-  const [name, fallback] = trimmed.slice(4, -1).split(/,(.+)/);
-  const resolved = getComputedStyle(document.documentElement)
-    .getPropertyValue(name.trim())
-    .trim();
-  return resolved || (fallback ? resolveToken(fallback) : "#ffffff");
-};
-
 // Parses any CSS color through a 1x1 canvas
-const parseColor = (
-  probe: CanvasRenderingContext2D | null,
-  value: string,
-): number[] => {
-  if (!probe) return [124, 92, 255];
-  probe.fillStyle = "#7c5cff";
-  probe.fillStyle = resolveToken(value);
-  const out = probe.fillStyle as string;
-
-  if (out.startsWith("#")) {
-    return [
-      parseInt(out.slice(1, 3), 16),
-      parseInt(out.slice(3, 5), 16),
-      parseInt(out.slice(5, 7), 16),
-    ];
-  }
-
-  const parts = out.match(/[\d.]+/g);
-  return parts ? parts.slice(0, 3).map(Number) : [124, 92, 255];
-};
-
 const spawnX = (width: number, height: number, dir: 1 | -1) => {
   const span = height * TAN;
   return Math.random() * (width + span) - (dir === 1 ? span : 0);
@@ -280,7 +250,6 @@ export const Rain: React.FC<RainProps> = React.memo(
       const probe = document.createElement("canvas");
       probe.width = 1;
       probe.height = 1;
-      const probeCtx = probe.getContext("2d", { willReadFrequently: true });
 
       const reduce = window.matchMedia(
         "(prefers-reduced-motion: reduce)",
@@ -297,8 +266,9 @@ export const Rain: React.FC<RainProps> = React.memo(
         bolt: null as Bolt | null,
       };
       const theme = {
-        rgb: [124, 92, 255],
-        css: "rgb(124,92,255)",
+        rgb: [0, 0, 0],
+        css: "",
+        flash: "",
         light: false,
       };
 
@@ -310,11 +280,12 @@ export const Rain: React.FC<RainProps> = React.memo(
       // ============================================
       const readTheme = () => {
         const c = cfg.current;
-        const rgb = parseColor(probeCtx, c.color);
-        const bg = parseColor(probeCtx, "var(--color-bg-primary)");
+        const rgb = themeRgb(c.color);
+        const bg = themeRgb("var(--color-bg-primary)");
         theme.rgb = rgb;
         theme.css = `rgb(${rgb[0]},${rgb[1]},${rgb[2]})`;
         theme.light = 0.299 * bg[0] + 0.587 * bg[1] + 0.114 * bg[2] > 150;
+        theme.flash = themeColor("var(--color-on-media)");
         lastColor = c.color;
       };
       readTheme();
@@ -372,7 +343,7 @@ export const Rain: React.FC<RainProps> = React.memo(
         });
 
         ctx.shadowBlur = 0;
-        ctx.strokeStyle = theme.light ? theme.css : "#ffffff";
+        ctx.strokeStyle = theme.light ? theme.css : theme.flash;
         ctx.globalAlpha = level;
         ctx.lineWidth = 1.6;
         bolt.paths.forEach((path) => {

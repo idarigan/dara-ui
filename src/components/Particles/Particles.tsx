@@ -3,6 +3,7 @@ import {
   backgroundLayerStyle,
   backgroundCanvasStyle,
 } from "../shared/backgroundLayer";
+import { themeColor } from "../shared/themeColor";
 
 export interface ParticlesProps {
   /**
@@ -105,16 +106,6 @@ const normalizeColors = (colors?: string | string[]): string[] => {
 };
 
 // Resolve CSS custom properties to concrete color strings
-const resolveToken = (value: string): string => {
-  const trimmed = value.trim();
-  if (!trimmed.startsWith("var(")) return trimmed;
-  const [name, fallback] = trimmed.slice(4, -1).split(/,(.+)/);
-  const resolved = getComputedStyle(document.documentElement)
-    .getPropertyValue(name.trim())
-    .trim();
-  return resolved || (fallback ? resolveToken(fallback) : "#ffffff");
-};
-
 /**
  * Dara UI Particles - Animated starfield/particle background
  *
@@ -194,7 +185,7 @@ export const Particles: React.FC<ParticlesProps> = React.memo(
     }, []);
 
     const refreshPalette = useCallback(() => {
-      paletteRef.current = configRef.current.colorList.map(resolveToken);
+      paletteRef.current = configRef.current.colorList.map(themeColor);
     }, []);
 
     const createParticles = useCallback(() => {
@@ -332,7 +323,7 @@ export const Particles: React.FC<ParticlesProps> = React.memo(
           const colorIndex = Math.floor(key / LEVELS);
 
           ctx.globalAlpha = opacityRange[0] + ((level + 0.5) / LEVELS) * span;
-          ctx.fillStyle = palette[colorIndex % palette.length] || "#fff";
+          ctx.fillStyle = palette[colorIndex % palette.length] || palette[0];
           ctx.beginPath();
 
           group.forEach((particle) => {
