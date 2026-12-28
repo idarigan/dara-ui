@@ -245,8 +245,11 @@ export function Shell({ dictionaries, onLoad }: ShellProps) {
           { platform: "github", url: "https://github.com/idarigan" },
           { platform: "discord", url: "https://discord.gg/dara-ui" },
           { platform: "youtube", url: "https://youtube.com/@dara-ui" },
+          { platform: "bale", url: "https://ble.ir" },
+          { platform: "rubika", url: "https://rubika.ir" },
+          { platform: "soroush", url: "https://splus.ir" },
         ]}
-        position="left"
+        position="right"
         size="md"
       />
 
