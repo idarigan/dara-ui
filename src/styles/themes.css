@@ -1,0 +1,175 @@
+/* ======================================================
+   DARA UI THEMES
+   ====================================================== */
+
+/* Every other color is derived from these, see tokens.css */
+@layer dara-theme {
+  /* ----- NIGHTFALL ----- */
+  :root,
+  [data-theme="nightfall"],
+  [data-theme-base="nightfall"] {
+    /* Backgrounds */
+    --color-bg-primary: #0b0f1a;
+    --color-bg-secondary: #111827;
+    --color-bg-tertiary: #1a2332;
+    --color-bg-elevated: #1f2a3f;
+
+    /* Text */
+    --color-text-primary: #f1f5f9;
+    --color-text-secondary: #a8b4c8;
+    --color-text-tertiary: #8b9cb3;
+
+    /* Borders */
+    --color-border-primary: #2a3a52;
+
+    /* ===== SEMANTIC COLORS ===== */
+    --color-primary: #a78bfa;
+    --color-secondary: #22d3ee;
+    --color-accent: #f472b6;
+    --color-success: #34d399;
+    --color-danger: #f87171;
+    --color-warning: #fbbf24;
+    --color-info: #60a5fa;
+
+    /* How much darker and richer the solid shades are */
+    --dara-primary-shift: 0.11;
+    --dara-primary-boost: 1.44;
+    --dara-solid-shift: 0.078;
+    --dara-solid-boost: 1.1;
+
+    /* Hover and pressed shades */
+    --dara-hover-weight: 50%;
+    --dara-active-shift: 0.075;
+
+    --theme-mode: dark;
+    --backdrop-strength: 1;
+    --gradient-shade: white;
+    --shadow-color: black;
+    --dara-glow-strength: 1;
+    --dara-light-alpha: 15%;
+
+    /* Glass */
+    --glass-bg: color-mix(in srgb, var(--dara-ink) 5%, transparent);
+    --glass-border: color-mix(in srgb, var(--dara-ink) 10%, transparent);
+    --glass-border-strong: color-mix(in srgb, var(--dara-ink) 12%, transparent);
+    --glass-outline: color-mix(in srgb, var(--dara-ink) 5%, transparent);
+    --glass-highlight: color-mix(in srgb, var(--dara-ink) 10%, transparent);
+    --glass-sheen: color-mix(in srgb, var(--dara-ink) 7%, transparent);
+  }
+
+  /* ----- DAYLIGHT ----- */
+  [data-theme="daylight"],
+  [data-theme-base="daylight"] {
+    /* Backgrounds */
+    --color-bg-primary: #ffffff;
+    --color-bg-secondary: #f8fafc;
+    --color-bg-tertiary: #f1f5f9;
+    --color-bg-elevated: #ffffff;
+
+    /* Text */
+    --color-text-primary: #0b0f1a;
+    --color-text-secondary: #475569;
+    --color-text-tertiary: #64748b;
+
+    /* Borders */
+    --color-border-primary: #e2e8f0;
+
+    /* ===== SEMANTIC COLORS ===== */
+    --color-primary: #7c5cff;
+    --color-secondary: #0891b2;
+    --color-accent: #db2777;
+    --color-success: #059669;
+    --color-danger: #dc2626;
+    --color-warning: #b45309;
+    --color-info: #2563eb;
+
+    /* How much darker and richer the solid shades are */
+    --dara-primary-shift: 0.037;
+    --dara-primary-boost: 1.09;
+    --dara-solid-shift: 0.078;
+    --dara-solid-boost: 0.89;
+
+    /* Hover and pressed shades */
+    --dara-hover-weight: 100%;
+    --dara-active-shift: 0.02;
+
+    --theme-mode: light;
+    --backdrop-strength: 0.55;
+    --gradient-shade: black;
+    --shadow-color: #1e293b;
+    --dara-glow-strength: 0.85;
+    --dara-light-alpha: 10%;
+
+    /* Glass */
+    --glass-bg: color-mix(in srgb, var(--color-bg-elevated) 60%, transparent);
+    --glass-border: color-mix(in srgb, var(--dara-ink) 8%, transparent);
+    --glass-border-strong: color-mix(
+      in srgb,
+      var(--color-bg-elevated) 85%,
+      transparent
+    );
+    --glass-outline: color-mix(
+      in srgb,
+      var(--color-text-tertiary) 20%,
+      transparent
+    );
+    --glass-highlight: var(--color-bg-elevated);
+    --glass-sheen: color-mix(
+      in srgb,
+      var(--color-bg-elevated) 55%,
+      transparent
+    );
+  }
+
+  /* ----- DRACULA ----- */
+  [data-theme="dracula"],
+  [data-theme-base="dracula"] {
+    /* Backgrounds */
+    --color-bg-primary: #1a1b26;
+    --color-bg-secondary: #24283b;
+    --color-bg-tertiary: #2d3142;
+    --color-bg-elevated: #32364a;
+
+    /* Text */
+    --color-text-primary: #c0caf5;
+    --color-text-secondary: #a9b1d6;
+    --color-text-tertiary: #8b93b0;
+
+    /* Borders */
+    --color-border-primary: #414868;
+
+    /* ===== SEMANTIC COLORS ===== */
+    --color-primary: #bb9af7;
+    --color-secondary: #7dcfff;
+    --color-accent: #f7768e;
+    --color-success: #9ece6a;
+    --color-danger: #f7768e;
+    --color-warning: #e0af68;
+    --color-info: #7aa2f7;
+
+    /* How much darker and richer the solid shades are */
+    --dara-primary-shift: 0.097;
+    --dara-primary-boost: 1.09;
+    --dara-solid-shift: 0.065;
+    --dara-solid-boost: 0.98;
+
+    /* Hover and pressed shades */
+    --dara-hover-weight: 100%;
+    --dara-active-shift: 0.06;
+
+    --theme-mode: dark;
+    --backdrop-strength: 1;
+    --gradient-shade: white;
+    --shadow-color: black;
+    --dara-glow-strength: 1;
+    --dara-light-alpha: 15%;
+
+    /* Glass */
+    --glass-bg: color-mix(in srgb, var(--dara-ink) 5%, transparent);
+    --glass-border: color-mix(in srgb, var(--dara-ink) 10%, transparent);
+    --glass-border-strong: color-mix(in srgb, var(--dara-ink) 12%, transparent);
+    --glass-outline: color-mix(in srgb, var(--dara-ink) 5%, transparent);
+    --glass-highlight: color-mix(in srgb, var(--dara-ink) 10%, transparent);
+    --glass-sheen: color-mix(in srgb, var(--dara-ink) 7%, transparent);
+  }
+}

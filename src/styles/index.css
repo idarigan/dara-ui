@@ -1,6 +1,6 @@
 @import "tailwindcss";
+@import "./themes.css";
 @import "./tokens.css";
-@import "./theme-meta.css";
 @import "./fonts.css";
 @import "./cursor.css";
 @import "./glow.css";
@@ -481,7 +481,7 @@ html[dir="rtl"] .section-label {
   background: linear-gradient(
     100deg,
     transparent,
-    rgba(255, 255, 255, 0.55),
+    color-mix(in srgb, var(--color-on-media) 55%, transparent),
     transparent
   );
   transform: skewX(-20deg);

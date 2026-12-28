@@ -2,477 +2,751 @@
    DARA UI DESIGN TOKENS
    ====================================================== */
 
-/* ----- DEFAULT THEME: NIGHTFALL ----- */
-:root,
-[data-theme="nightfall"] {
-  /* Backgrounds */
-  --color-bg-primary: #0b0f1a;
-  --color-bg-secondary: #111827;
-  --color-bg-tertiary: #1a2332;
-  --color-bg-elevated: #1f2a3f;
-  --color-bg-inverse: #f8fafc;
+@layer dara-theme {
+  /* ----- Shared ----- */
+  :root {
+    /* Fixed colors for media and overlays */
+    --color-on-media: white;
+    --color-scrim: black;
 
-  /* Text */
-  --color-text-primary: #f1f5f9;
-  --color-text-secondary: #a8b4c8;
-  --color-text-tertiary: #8b9cb3;
-  --color-text-inverse: #0b0f1a;
+    /* Border Radii */
+    --radius-sm: 6px;
+    --radius-md: 10px;
+    --radius-standard: 18px;
+    --radius-large: 24px;
+    --radius-xl: 32px;
+    --radius-full: 9999px;
 
-  /* Borders */
-  --color-border-primary: #2a3a52;
-  --color-border-secondary: #1e2d42;
+    /* Font Families */
+    --font-family-sans:
+      "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    --font-family-heading: "Space Grotesk", var(--font-family-sans);
+    --font-family-mono: "JetBrains Mono", "SF Mono", "Fira Code", monospace;
+    --font-family-persian-body: "Vazirmatn", var(--font-family-sans);
+    --font-family-persian-heading: "Kook", var(--font-family-heading);
 
-  /* ===== SEMANTIC COLORS ===== */
-  /* Primary - Violet/Purple */
-  --color-primary: #a78bfa;
-  --color-primary-solid: #7c5cff;
-  --color-primary-hover: #8b6df5;
-  --color-primary-active: #6b4ae8;
-  --color-primary-light: rgba(124, 92, 255, 0.15);
+    /* Motion */
+    --ease-in: cubic-bezier(0.4, 0, 1, 1);
+    --ease-out: cubic-bezier(0, 0, 0.2, 1);
+    --ease-in-out: cubic-bezier(0.4, 0, 0.2, 1);
+    --ease-bounce: cubic-bezier(0.34, 1.56, 0.64, 1);
 
-  /* Secondary - Cyan/Teal */
-  --color-secondary: #22d3ee;
-  --color-secondary-solid: #06b6d4;
-  --color-secondary-hover: #1ec4de;
-  --color-secondary-active: #0a9eba;
-  --color-secondary-light: rgba(34, 211, 238, 0.15);
+    --transition-fast: 180ms var(--ease-in-out);
+    --transition-med: 220ms var(--ease-in-out);
+    --transition-base: 280ms var(--ease-in-out);
+    --transition-slow: 380ms var(--ease-in-out);
+    --transition-slower: 500ms var(--ease-out);
 
-  /* Accent - Pink/Rose */
-  --color-accent: #f472b6;
-  --color-accent-solid: #ec4899;
-  --color-accent-hover: #e85aab;
-  --color-accent-active: #db2777;
-  --color-accent-light: rgba(244, 114, 182, 0.15);
+    --glass-saturate: saturate(180%);
+  }
 
-  /* Success - Emerald */
-  --color-success: #34d399;
-  --color-success-solid: #10b981;
-  --color-success-hover: #2bc48a;
-  --color-success-active: #059669;
-  --color-success-light: rgba(52, 211, 153, 0.15);
+  /* ----- Derived from the theme colors ----- */
+  :root,
+  [data-theme] {
+    /* White over dark themes, black over light ones */
+    --dara-ink: oklch(
+      from var(--color-text-primary) clamp(0, (l - 0.6) * 1000, 1) 0 0
+    );
+    --color-bg-inverse: var(--color-text-primary);
+    --color-text-inverse: var(--color-bg-primary);
+    --color-border-secondary: color-mix(
+      in srgb,
+      var(--color-border-primary) 65%,
+      var(--color-bg-primary)
+    );
 
-  /* Danger - Red */
-  --color-danger: #f87171;
-  --color-danger-solid: #ef4444;
-  --color-danger-hover: #e85a5a;
-  --color-danger-active: #dc2626;
-  --color-danger-light: rgba(248, 113, 113, 0.15);
+    /* Primary */
+    --color-primary-solid: oklch(
+      from var(--color-primary) calc(l - var(--dara-primary-shift))
+        calc(c * var(--dara-primary-boost)) h
+    );
+    --color-primary-hover: color-mix(
+      in oklab,
+      var(--color-primary) var(--dara-hover-weight),
+      var(--color-primary-solid)
+    );
+    --color-primary-active: oklch(
+      from var(--color-primary-solid) calc(l - var(--dara-active-shift)) c h
+    );
+    --color-primary-light: color-mix(
+      in srgb,
+      var(--color-primary-solid) var(--dara-light-alpha),
+      transparent
+    );
+    --color-on-primary: oklch(
+      from var(--color-primary-solid) clamp(0, (0.78 - l) * 1000, 1) 0 0
+    );
 
-  /* Warning - Amber */
-  --color-warning: #fbbf24;
-  --color-warning-solid: #f59e0b;
-  --color-warning-hover: #eab12a;
-  --color-warning-active: #d97706;
-  --color-warning-light: rgba(251, 191, 36, 0.15);
+    /* Secondary */
+    --color-secondary-solid: oklch(
+      from var(--color-secondary) calc(l - var(--dara-solid-shift))
+        calc(c * var(--dara-solid-boost)) h
+    );
+    --color-secondary-hover: color-mix(
+      in oklab,
+      var(--color-secondary) var(--dara-hover-weight),
+      var(--color-secondary-solid)
+    );
+    --color-secondary-active: oklch(
+      from var(--color-secondary-solid) calc(l - var(--dara-active-shift)) c h
+    );
+    --color-secondary-light: color-mix(
+      in srgb,
+      var(--color-secondary) var(--dara-light-alpha),
+      transparent
+    );
+    --color-on-secondary: oklch(
+      from var(--color-secondary-solid) clamp(0, (0.78 - l) * 1000, 1) 0 0
+    );
 
-  /* Info - Blue */
-  --color-info: #60a5fa;
-  --color-info-solid: #3b82f6;
-  --color-info-hover: #4b97f5;
-  --color-info-active: #2563eb;
-  --color-info-light: rgba(96, 165, 250, 0.15);
+    /* Accent */
+    --color-accent-solid: oklch(
+      from var(--color-accent) calc(l - var(--dara-solid-shift))
+        calc(c * var(--dara-solid-boost)) h
+    );
+    --color-accent-hover: color-mix(
+      in oklab,
+      var(--color-accent) var(--dara-hover-weight),
+      var(--color-accent-solid)
+    );
+    --color-accent-active: oklch(
+      from var(--color-accent-solid) calc(l - var(--dara-active-shift)) c h
+    );
+    --color-accent-light: color-mix(
+      in srgb,
+      var(--color-accent) var(--dara-light-alpha),
+      transparent
+    );
+    --color-on-accent: oklch(
+      from var(--color-accent-solid) clamp(0, (0.78 - l) * 1000, 1) 0 0
+    );
 
-  /* Gradients */
-  --gradient-primary: linear-gradient(135deg, #7c5cff 0%, #22d3ee 100%);
-  --gradient-secondary: linear-gradient(135deg, #22d3ee 0%, #7c5cff 100%);
-  --gradient-accent: linear-gradient(135deg, #ec4899 0%, #f59e0b 100%);
-  --gradient-success: linear-gradient(135deg, #10b981 0%, #22d3ee 100%);
-  --gradient-danger: linear-gradient(135deg, #ef4444 0%, #ec4899 100%);
-  --gradient-hero: linear-gradient(
-    135deg,
-    #f1f5f9 0%,
-    #c4b5ff 40%,
-    #a78bfa 70%,
-    #22d3ee 100%
-  );
+    /* Success */
+    --color-success-solid: oklch(
+      from var(--color-success) calc(l - var(--dara-solid-shift))
+        calc(c * var(--dara-solid-boost)) h
+    );
+    --color-success-hover: color-mix(
+      in oklab,
+      var(--color-success) var(--dara-hover-weight),
+      var(--color-success-solid)
+    );
+    --color-success-active: oklch(
+      from var(--color-success-solid) calc(l - var(--dara-active-shift)) c h
+    );
+    --color-success-light: color-mix(
+      in srgb,
+      var(--color-success) var(--dara-light-alpha),
+      transparent
+    );
+    --color-on-success: oklch(
+      from var(--color-success-solid) clamp(0, (0.78 - l) * 1000, 1) 0 0
+    );
 
-  /* Border Radii */
-  --radius-sm: 6px;
-  --radius-md: 10px;
-  --radius-standard: 18px;
-  --radius-large: 24px;
-  --radius-xl: 32px;
-  --radius-full: 9999px;
+    /* Danger */
+    --color-danger-solid: oklch(
+      from var(--color-danger) calc(l - var(--dara-solid-shift))
+        calc(c * var(--dara-solid-boost)) h
+    );
+    --color-danger-hover: color-mix(
+      in oklab,
+      var(--color-danger) var(--dara-hover-weight),
+      var(--color-danger-solid)
+    );
+    --color-danger-active: oklch(
+      from var(--color-danger-solid) calc(l - var(--dara-active-shift)) c h
+    );
+    --color-danger-light: color-mix(
+      in srgb,
+      var(--color-danger) var(--dara-light-alpha),
+      transparent
+    );
+    --color-on-danger: oklch(
+      from var(--color-danger-solid) clamp(0, (0.78 - l) * 1000, 1) 0 0
+    );
 
-  /* Shadows - Button specific */
-  --shadow-btn-primary:
-    0 0 10px 0 rgba(124, 92, 255, 0.315),
-    0 0 22px 3px rgba(124, 92, 255, 0.158);
-  --shadow-btn-primary-hover:
-    0 0 14px 1px rgba(124, 92, 255, 0.45),
-    0 0 32px 6px rgba(124, 92, 255, 0.225);
-  --shadow-btn-secondary:
-    0 0 10px 0 rgba(34, 211, 238, 0.315),
-    0 0 22px 3px rgba(34, 211, 238, 0.158);
-  --shadow-btn-secondary-hover:
-    0 0 14px 1px rgba(34, 211, 238, 0.45),
-    0 0 32px 6px rgba(34, 211, 238, 0.225);
-  --shadow-btn-accent:
-    0 0 10px 0 rgba(236, 72, 153, 0.315),
-    0 0 22px 3px rgba(236, 72, 153, 0.158);
-  --shadow-btn-accent-hover:
-    0 0 14px 1px rgba(236, 72, 153, 0.45),
-    0 0 32px 6px rgba(236, 72, 153, 0.225);
-  --shadow-btn-success:
-    0 0 10px 0 rgba(16, 185, 129, 0.315),
-    0 0 22px 3px rgba(16, 185, 129, 0.158);
-  --shadow-btn-success-hover:
-    0 0 14px 1px rgba(16, 185, 129, 0.45),
-    0 0 32px 6px rgba(16, 185, 129, 0.225);
-  --shadow-btn-danger:
-    0 0 10px 0 rgba(239, 68, 68, 0.315),
-    0 0 22px 3px rgba(239, 68, 68, 0.158);
-  --shadow-btn-danger-hover:
-    0 0 14px 1px rgba(239, 68, 68, 0.45),
-    0 0 32px 6px rgba(239, 68, 68, 0.225);
+    /* Warning */
+    --color-warning-solid: oklch(
+      from var(--color-warning) calc(l - var(--dara-solid-shift))
+        calc(c * var(--dara-solid-boost)) h
+    );
+    --color-warning-hover: color-mix(
+      in oklab,
+      var(--color-warning) var(--dara-hover-weight),
+      var(--color-warning-solid)
+    );
+    --color-warning-active: oklch(
+      from var(--color-warning-solid) calc(l - var(--dara-active-shift)) c h
+    );
+    --color-warning-light: color-mix(
+      in srgb,
+      var(--color-warning) var(--dara-light-alpha),
+      transparent
+    );
+    --color-on-warning: oklch(
+      from var(--color-warning-solid) clamp(0, (0.78 - l) * 1000, 1) 0 0
+    );
 
-  /* General Glows */
-  --shadow-glow-primary:
-    0 0 4px 0 rgba(124, 92, 255, 0.165),
-    0 0 10px 1px rgba(124, 92, 255, 0.285),
-    0 0 26px 5px rgba(124, 92, 255, 0.15);
-  --shadow-glow-secondary:
-    0 0 4px 0 rgba(34, 211, 238, 0.165),
-    0 0 10px 1px rgba(34, 211, 238, 0.285),
-    0 0 26px 5px rgba(34, 211, 238, 0.15);
-  --shadow-glow-accent:
-    0 0 4px 0 rgba(236, 72, 153, 0.165),
-    0 0 10px 1px rgba(236, 72, 153, 0.285),
-    0 0 26px 5px rgba(236, 72, 153, 0.15);
-  --shadow-glow-success:
-    0 0 4px 0 rgba(16, 185, 129, 0.165),
-    0 0 10px 1px rgba(16, 185, 129, 0.285),
-    0 0 26px 5px rgba(16, 185, 129, 0.15);
-  --shadow-glow-danger:
-    0 0 4px 0 rgba(239, 68, 68, 0.165),
-    0 0 10px 1px rgba(239, 68, 68, 0.285),
-    0 0 26px 5px rgba(239, 68, 68, 0.15);
-  --shadow-glow-warning:
-    0 0 4px 0 rgba(251, 191, 36, 0.165),
-    0 0 10px 1px rgba(251, 191, 36, 0.285),
-    0 0 26px 5px rgba(251, 191, 36, 0.15);
+    /* Info */
+    --color-info-solid: oklch(
+      from var(--color-info) calc(l - var(--dara-solid-shift))
+        calc(c * var(--dara-solid-boost)) h
+    );
+    --color-info-hover: color-mix(
+      in oklab,
+      var(--color-info) var(--dara-hover-weight),
+      var(--color-info-solid)
+    );
+    --color-info-active: oklch(
+      from var(--color-info-solid) calc(l - var(--dara-active-shift)) c h
+    );
+    --color-info-light: color-mix(
+      in srgb,
+      var(--color-info) var(--dara-light-alpha),
+      transparent
+    );
+    --color-on-info: oklch(
+      from var(--color-info-solid) clamp(0, (0.78 - l) * 1000, 1) 0 0
+    );
 
-  --shadow-color: #000000;
-  --shadow-glass: 0 8px 32px rgba(0, 0, 0, 0.25);
-  --shadow-float: 0 12px 40px rgba(0, 0, 0, 0.35);
+    /* ===== SHADOWS AND GLOWS ===== */
+    --shadow-btn-primary:
+      0 0 10px 0
+        color-mix(
+          in srgb,
+          var(--color-primary-solid) calc(31.5% * var(--dara-glow-strength)),
+          transparent
+        ),
+      0 0 22px 3px
+        color-mix(
+          in srgb,
+          var(--color-primary-solid) calc(15.8% * var(--dara-glow-strength)),
+          transparent
+        );
+    --shadow-btn-primary-hover:
+      0 0 14px 1px
+        color-mix(
+          in srgb,
+          var(--color-primary-solid) calc(45% * var(--dara-glow-strength)),
+          transparent
+        ),
+      0 0 32px 6px
+        color-mix(
+          in srgb,
+          var(--color-primary-solid) calc(22.5% * var(--dara-glow-strength)),
+          transparent
+        );
+    --shadow-glow-primary:
+      0 0 4px 0
+        color-mix(
+          in srgb,
+          var(--color-primary-solid) calc(16.5% * var(--dara-glow-strength)),
+          transparent
+        ),
+      0 0 10px 1px
+        color-mix(
+          in srgb,
+          var(--color-primary-solid) calc(28.5% * var(--dara-glow-strength)),
+          transparent
+        ),
+      0 0 26px 5px
+        color-mix(
+          in srgb,
+          var(--color-primary-solid) calc(15% * var(--dara-glow-strength)),
+          transparent
+        );
+    --shadow-glow-primary-strong:
+      0 0 4px 0
+        color-mix(
+          in srgb,
+          var(--color-primary-solid) calc(35% * var(--dara-glow-strength)),
+          transparent
+        ),
+      0 0 14px 2px
+        color-mix(
+          in srgb,
+          var(--color-primary-solid) calc(45% * var(--dara-glow-strength)),
+          transparent
+        ),
+      0 0 34px 8px
+        color-mix(
+          in srgb,
+          var(--color-primary-solid) calc(22% * var(--dara-glow-strength)),
+          transparent
+        );
+    --shadow-btn-secondary:
+      0 0 10px 0
+        color-mix(
+          in srgb,
+          var(--color-secondary) calc(31.5% * var(--dara-glow-strength)),
+          transparent
+        ),
+      0 0 22px 3px
+        color-mix(
+          in srgb,
+          var(--color-secondary) calc(15.8% * var(--dara-glow-strength)),
+          transparent
+        );
+    --shadow-btn-secondary-hover:
+      0 0 14px 1px
+        color-mix(
+          in srgb,
+          var(--color-secondary) calc(45% * var(--dara-glow-strength)),
+          transparent
+        ),
+      0 0 32px 6px
+        color-mix(
+          in srgb,
+          var(--color-secondary) calc(22.5% * var(--dara-glow-strength)),
+          transparent
+        );
+    --shadow-glow-secondary:
+      0 0 4px 0
+        color-mix(
+          in srgb,
+          var(--color-secondary) calc(16.5% * var(--dara-glow-strength)),
+          transparent
+        ),
+      0 0 10px 1px
+        color-mix(
+          in srgb,
+          var(--color-secondary) calc(28.5% * var(--dara-glow-strength)),
+          transparent
+        ),
+      0 0 26px 5px
+        color-mix(
+          in srgb,
+          var(--color-secondary) calc(15% * var(--dara-glow-strength)),
+          transparent
+        );
+    --shadow-glow-secondary-strong:
+      0 0 4px 0
+        color-mix(
+          in srgb,
+          var(--color-secondary-solid) calc(35% * var(--dara-glow-strength)),
+          transparent
+        ),
+      0 0 14px 2px
+        color-mix(
+          in srgb,
+          var(--color-secondary-solid) calc(45% * var(--dara-glow-strength)),
+          transparent
+        ),
+      0 0 34px 8px
+        color-mix(
+          in srgb,
+          var(--color-secondary-solid) calc(22% * var(--dara-glow-strength)),
+          transparent
+        );
+    --shadow-btn-accent:
+      0 0 10px 0
+        color-mix(
+          in srgb,
+          var(--color-accent-solid) calc(31.5% * var(--dara-glow-strength)),
+          transparent
+        ),
+      0 0 22px 3px
+        color-mix(
+          in srgb,
+          var(--color-accent-solid) calc(15.8% * var(--dara-glow-strength)),
+          transparent
+        );
+    --shadow-btn-accent-hover:
+      0 0 14px 1px
+        color-mix(
+          in srgb,
+          var(--color-accent-solid) calc(45% * var(--dara-glow-strength)),
+          transparent
+        ),
+      0 0 32px 6px
+        color-mix(
+          in srgb,
+          var(--color-accent-solid) calc(22.5% * var(--dara-glow-strength)),
+          transparent
+        );
+    --shadow-glow-accent:
+      0 0 4px 0
+        color-mix(
+          in srgb,
+          var(--color-accent-solid) calc(16.5% * var(--dara-glow-strength)),
+          transparent
+        ),
+      0 0 10px 1px
+        color-mix(
+          in srgb,
+          var(--color-accent-solid) calc(28.5% * var(--dara-glow-strength)),
+          transparent
+        ),
+      0 0 26px 5px
+        color-mix(
+          in srgb,
+          var(--color-accent-solid) calc(15% * var(--dara-glow-strength)),
+          transparent
+        );
+    --shadow-glow-accent-strong:
+      0 0 4px 0
+        color-mix(
+          in srgb,
+          var(--color-accent-solid) calc(35% * var(--dara-glow-strength)),
+          transparent
+        ),
+      0 0 14px 2px
+        color-mix(
+          in srgb,
+          var(--color-accent-solid) calc(45% * var(--dara-glow-strength)),
+          transparent
+        ),
+      0 0 34px 8px
+        color-mix(
+          in srgb,
+          var(--color-accent-solid) calc(22% * var(--dara-glow-strength)),
+          transparent
+        );
+    --shadow-btn-success:
+      0 0 10px 0
+        color-mix(
+          in srgb,
+          var(--color-success-solid) calc(31.5% * var(--dara-glow-strength)),
+          transparent
+        ),
+      0 0 22px 3px
+        color-mix(
+          in srgb,
+          var(--color-success-solid) calc(15.8% * var(--dara-glow-strength)),
+          transparent
+        );
+    --shadow-btn-success-hover:
+      0 0 14px 1px
+        color-mix(
+          in srgb,
+          var(--color-success-solid) calc(45% * var(--dara-glow-strength)),
+          transparent
+        ),
+      0 0 32px 6px
+        color-mix(
+          in srgb,
+          var(--color-success-solid) calc(22.5% * var(--dara-glow-strength)),
+          transparent
+        );
+    --shadow-glow-success:
+      0 0 4px 0
+        color-mix(
+          in srgb,
+          var(--color-success-solid) calc(16.5% * var(--dara-glow-strength)),
+          transparent
+        ),
+      0 0 10px 1px
+        color-mix(
+          in srgb,
+          var(--color-success-solid) calc(28.5% * var(--dara-glow-strength)),
+          transparent
+        ),
+      0 0 26px 5px
+        color-mix(
+          in srgb,
+          var(--color-success-solid) calc(15% * var(--dara-glow-strength)),
+          transparent
+        );
+    --shadow-glow-success-strong:
+      0 0 4px 0
+        color-mix(
+          in srgb,
+          var(--color-success-solid) calc(35% * var(--dara-glow-strength)),
+          transparent
+        ),
+      0 0 14px 2px
+        color-mix(
+          in srgb,
+          var(--color-success-solid) calc(45% * var(--dara-glow-strength)),
+          transparent
+        ),
+      0 0 34px 8px
+        color-mix(
+          in srgb,
+          var(--color-success-solid) calc(22% * var(--dara-glow-strength)),
+          transparent
+        );
+    --shadow-btn-danger:
+      0 0 10px 0
+        color-mix(
+          in srgb,
+          var(--color-danger-solid) calc(31.5% * var(--dara-glow-strength)),
+          transparent
+        ),
+      0 0 22px 3px
+        color-mix(
+          in srgb,
+          var(--color-danger-solid) calc(15.8% * var(--dara-glow-strength)),
+          transparent
+        );
+    --shadow-btn-danger-hover:
+      0 0 14px 1px
+        color-mix(
+          in srgb,
+          var(--color-danger-solid) calc(45% * var(--dara-glow-strength)),
+          transparent
+        ),
+      0 0 32px 6px
+        color-mix(
+          in srgb,
+          var(--color-danger-solid) calc(22.5% * var(--dara-glow-strength)),
+          transparent
+        );
+    --shadow-glow-danger:
+      0 0 4px 0
+        color-mix(
+          in srgb,
+          var(--color-danger-solid) calc(16.5% * var(--dara-glow-strength)),
+          transparent
+        ),
+      0 0 10px 1px
+        color-mix(
+          in srgb,
+          var(--color-danger-solid) calc(28.5% * var(--dara-glow-strength)),
+          transparent
+        ),
+      0 0 26px 5px
+        color-mix(
+          in srgb,
+          var(--color-danger-solid) calc(15% * var(--dara-glow-strength)),
+          transparent
+        );
+    --shadow-glow-danger-strong:
+      0 0 4px 0
+        color-mix(
+          in srgb,
+          var(--color-danger-solid) calc(35% * var(--dara-glow-strength)),
+          transparent
+        ),
+      0 0 14px 2px
+        color-mix(
+          in srgb,
+          var(--color-danger-solid) calc(45% * var(--dara-glow-strength)),
+          transparent
+        ),
+      0 0 34px 8px
+        color-mix(
+          in srgb,
+          var(--color-danger-solid) calc(22% * var(--dara-glow-strength)),
+          transparent
+        );
+    --shadow-btn-warning:
+      0 0 10px 0
+        color-mix(
+          in srgb,
+          var(--color-warning) calc(31.5% * var(--dara-glow-strength)),
+          transparent
+        ),
+      0 0 22px 3px
+        color-mix(
+          in srgb,
+          var(--color-warning) calc(15.8% * var(--dara-glow-strength)),
+          transparent
+        );
+    --shadow-btn-warning-hover:
+      0 0 14px 1px
+        color-mix(
+          in srgb,
+          var(--color-warning) calc(45% * var(--dara-glow-strength)),
+          transparent
+        ),
+      0 0 32px 6px
+        color-mix(
+          in srgb,
+          var(--color-warning) calc(22.5% * var(--dara-glow-strength)),
+          transparent
+        );
+    --shadow-glow-warning:
+      0 0 4px 0
+        color-mix(
+          in srgb,
+          var(--color-warning) calc(16.5% * var(--dara-glow-strength)),
+          transparent
+        ),
+      0 0 10px 1px
+        color-mix(
+          in srgb,
+          var(--color-warning) calc(28.5% * var(--dara-glow-strength)),
+          transparent
+        ),
+      0 0 26px 5px
+        color-mix(
+          in srgb,
+          var(--color-warning) calc(15% * var(--dara-glow-strength)),
+          transparent
+        );
+    --shadow-glow-warning-strong:
+      0 0 4px 0
+        color-mix(
+          in srgb,
+          var(--color-warning-solid) calc(35% * var(--dara-glow-strength)),
+          transparent
+        ),
+      0 0 14px 2px
+        color-mix(
+          in srgb,
+          var(--color-warning-solid) calc(45% * var(--dara-glow-strength)),
+          transparent
+        ),
+      0 0 34px 8px
+        color-mix(
+          in srgb,
+          var(--color-warning-solid) calc(22% * var(--dara-glow-strength)),
+          transparent
+        );
+    --shadow-btn-info:
+      0 0 10px 0
+        color-mix(
+          in srgb,
+          var(--color-info) calc(31.5% * var(--dara-glow-strength)),
+          transparent
+        ),
+      0 0 22px 3px
+        color-mix(
+          in srgb,
+          var(--color-info) calc(15.8% * var(--dara-glow-strength)),
+          transparent
+        );
+    --shadow-btn-info-hover:
+      0 0 14px 1px
+        color-mix(
+          in srgb,
+          var(--color-info) calc(45% * var(--dara-glow-strength)),
+          transparent
+        ),
+      0 0 32px 6px
+        color-mix(
+          in srgb,
+          var(--color-info) calc(22.5% * var(--dara-glow-strength)),
+          transparent
+        );
+    --shadow-glow-info:
+      0 0 4px 0
+        color-mix(
+          in srgb,
+          var(--color-info) calc(16.5% * var(--dara-glow-strength)),
+          transparent
+        ),
+      0 0 10px 1px
+        color-mix(
+          in srgb,
+          var(--color-info) calc(28.5% * var(--dara-glow-strength)),
+          transparent
+        ),
+      0 0 26px 5px
+        color-mix(
+          in srgb,
+          var(--color-info) calc(15% * var(--dara-glow-strength)),
+          transparent
+        );
+    --shadow-glow-info-strong:
+      0 0 4px 0
+        color-mix(
+          in srgb,
+          var(--color-info-solid) calc(35% * var(--dara-glow-strength)),
+          transparent
+        ),
+      0 0 14px 2px
+        color-mix(
+          in srgb,
+          var(--color-info-solid) calc(45% * var(--dara-glow-strength)),
+          transparent
+        ),
+      0 0 34px 8px
+        color-mix(
+          in srgb,
+          var(--color-info-solid) calc(22% * var(--dara-glow-strength)),
+          transparent
+        );
 
-  /* Font Families */
-  --font-family-sans:
-    "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  --font-family-heading: "Space Grotesk", var(--font-family-sans);
-  --font-family-mono: "JetBrains Mono", "SF Mono", "Fira Code", monospace;
-  --font-family-persian-body: "Vazirmatn", var(--font-family-sans);
-  --font-family-persian-heading: "Kook", var(--font-family-heading);
+    --shadow-glass: 0 8px 32px
+      color-mix(in srgb, var(--shadow-color) 25%, transparent);
+    --shadow-float: 0 12px 40px
+      color-mix(in srgb, var(--shadow-color) 35%, transparent);
+  }
 
-  /* Motion */
-  --ease-in: cubic-bezier(0.4, 0, 1, 1);
-  --ease-out: cubic-bezier(0, 0, 0.2, 1);
-  --ease-in-out: cubic-bezier(0.4, 0, 0.2, 1);
-  --ease-bounce: cubic-bezier(0.34, 1.56, 0.64, 1);
+  /* =============================================
+     GRADIENTS
+     ============================================= */
 
-  --transition-fast: 180ms var(--ease-in-out);
-  --transition-med: 220ms var(--ease-in-out);
-  --transition-base: 280ms var(--ease-in-out);
-  --transition-slow: 380ms var(--ease-in-out);
-  --transition-slower: 500ms var(--ease-out);
+  /* ----- Tones ----- */
+  :root,
+  [data-theme] {
+    --tone-gradient-primary: linear-gradient(
+      135deg,
+      var(--color-primary-solid) 0%,
+      color-mix(in srgb, var(--color-primary-solid) 78%, var(--gradient-shade))
+        100%
+    );
+    --tone-gradient-secondary: linear-gradient(
+      135deg,
+      var(--color-secondary-solid) 0%,
+      color-mix(
+          in srgb,
+          var(--color-secondary-solid) 78%,
+          var(--gradient-shade)
+        )
+        100%
+    );
+    --tone-gradient-accent: linear-gradient(
+      135deg,
+      var(--color-accent-solid) 0%,
+      color-mix(in srgb, var(--color-accent-solid) 78%, var(--gradient-shade))
+        100%
+    );
+    --tone-gradient-success: linear-gradient(
+      135deg,
+      var(--color-success-solid) 0%,
+      color-mix(in srgb, var(--color-success-solid) 78%, var(--gradient-shade))
+        100%
+    );
+    --tone-gradient-danger: linear-gradient(
+      135deg,
+      var(--color-danger-solid) 0%,
+      color-mix(in srgb, var(--color-danger-solid) 78%, var(--gradient-shade))
+        100%
+    );
 
-  /* Glass variables */
-  --glass-bg: rgba(255, 255, 255, 0.05);
-  --glass-border: rgba(255, 255, 255, 0.1);
-  --glass-border-strong: rgba(255, 255, 255, 0.12);
-  --glass-outline: rgba(255, 255, 255, 0.05);
-  --glass-highlight: rgba(255, 255, 255, 0.1);
+    --tone-hero-primary: linear-gradient(
+      135deg,
+      var(--color-text-primary) 0%,
+      color-mix(in srgb, var(--color-primary) 72%, var(--gradient-shade)) 55%,
+      var(--color-primary-solid) 100%
+    );
+    --tone-hero-secondary: linear-gradient(
+      135deg,
+      var(--color-text-primary) 0%,
+      color-mix(in srgb, var(--color-secondary) 72%, var(--gradient-shade)) 55%,
+      var(--color-secondary-solid) 100%
+    );
+    --tone-hero-accent: linear-gradient(
+      135deg,
+      var(--color-text-primary) 0%,
+      color-mix(in srgb, var(--color-accent) 72%, var(--gradient-shade)) 55%,
+      var(--color-accent-solid) 100%
+    );
+
+    --gradient-secondary: var(--tone-gradient-secondary);
+    --gradient-accent: var(--tone-gradient-accent);
+    --gradient-success: var(--tone-gradient-success);
+    --gradient-danger: var(--tone-gradient-danger);
+  }
+
+  /* ----- Active tone ----- */
+  :root,
+  [data-theme],
+  [data-gradient="primary"] {
+    --gradient-primary: var(--tone-gradient-primary);
+    --gradient-hero: var(--tone-hero-primary);
+  }
+
+  [data-gradient="secondary"] {
+    --gradient-primary: var(--tone-gradient-secondary);
+    --gradient-hero: var(--tone-hero-secondary);
+  }
+
+  [data-gradient="accent"] {
+    --gradient-primary: var(--tone-gradient-accent);
+    --gradient-hero: var(--tone-hero-accent);
+  }
 }
-
-/* ----- DAYLIGHT ----- */
-[data-theme="daylight"] {
-  --color-bg-primary: #ffffff;
-  --color-bg-secondary: #f8fafc;
-  --color-bg-tertiary: #f1f5f9;
-  --color-bg-elevated: #ffffff;
-  --color-bg-inverse: #0b0f1a;
-
-  /* Text */
-  --color-text-primary: #0b0f1a;
-  --color-text-secondary: #475569;
-  --color-text-tertiary: #64748b;
-  --color-text-inverse: #ffffff;
-
-  --color-border-primary: #e2e8f0;
-  --color-border-secondary: #f1f5f9;
-
-  /* ===== SEMANTIC COLORS ===== */
-  --color-primary: #7c5cff;
-  --color-primary-solid: #6d4aff;
-  --color-primary-hover: #6d4aff;
-  --color-primary-active: #5a3fd1;
-  --color-primary-light: rgba(109, 74, 255, 0.12);
-
-  --color-secondary: #0891b2;
-  --color-secondary-solid: #0e7490;
-  --color-secondary-hover: #0a9eba;
-  --color-secondary-active: #0e7490;
-  --color-secondary-light: rgba(8, 145, 178, 0.1);
-
-  --color-accent: #db2777;
-  --color-accent-solid: #be185d;
-  --color-accent-hover: #db2777;
-  --color-accent-active: #be185d;
-  --color-accent-light: rgba(219, 39, 119, 0.1);
-
-  --color-success: #059669;
-  --color-success-solid: #047857;
-  --color-success-hover: #059669;
-  --color-success-active: #047857;
-  --color-success-light: rgba(5, 150, 105, 0.1);
-
-  --color-danger: #dc2626;
-  --color-danger-solid: #b91c1c;
-  --color-danger-hover: #dc2626;
-  --color-danger-active: #b91c1c;
-  --color-danger-light: rgba(220, 38, 38, 0.1);
-
-  --color-warning: #b45309;
-  --color-warning-solid: #92400e;
-  --color-warning-hover: #b45309;
-  --color-warning-active: #92400e;
-  --color-warning-light: rgba(180, 83, 9, 0.1);
-
-  --color-info: #2563eb;
-  --color-info-solid: #1d4ed8;
-  --color-info-hover: #2563eb;
-  --color-info-active: #1d4ed8;
-  --color-info-light: rgba(37, 99, 235, 0.1);
-
-  --gradient-primary: linear-gradient(135deg, #6d4aff 0%, #0891b2 100%);
-  --gradient-secondary: linear-gradient(135deg, #0891b2 0%, #6d4aff 100%);
-  --gradient-accent: linear-gradient(135deg, #db2777 0%, #b45309 100%);
-  --gradient-success: linear-gradient(135deg, #059669 0%, #0891b2 100%);
-  --gradient-danger: linear-gradient(135deg, #dc2626 0%, #db2777 100%);
-  --gradient-hero: linear-gradient(
-    135deg,
-    #0b0f1a 0%,
-    #c4b5ff 40%,
-    #7c5cff 70%,
-    #0891b2 100%
-  );
-
-  --shadow-btn-primary:
-    0 0 10px 0 rgba(109, 74, 255, 0.27),
-    0 0 22px 3px rgba(109, 74, 255, 0.135);
-  --shadow-btn-primary-hover:
-    0 0 14px 1px rgba(109, 74, 255, 0.405),
-    0 0 32px 6px rgba(109, 74, 255, 0.203);
-  --shadow-btn-secondary:
-    0 0 10px 0 rgba(8, 145, 178, 0.27),
-    0 0 22px 3px rgba(8, 145, 178, 0.135);
-  --shadow-btn-secondary-hover:
-    0 0 14px 1px rgba(8, 145, 178, 0.405),
-    0 0 32px 6px rgba(8, 145, 178, 0.203);
-  --shadow-btn-accent:
-    0 0 10px 0 rgba(219, 39, 119, 0.27),
-    0 0 22px 3px rgba(219, 39, 119, 0.135);
-  --shadow-btn-accent-hover:
-    0 0 14px 1px rgba(219, 39, 119, 0.405),
-    0 0 32px 6px rgba(219, 39, 119, 0.203);
-  --shadow-btn-success:
-    0 0 10px 0 rgba(5, 150, 105, 0.27),
-    0 0 22px 3px rgba(5, 150, 105, 0.135);
-  --shadow-btn-success-hover:
-    0 0 14px 1px rgba(5, 150, 105, 0.405),
-    0 0 32px 6px rgba(5, 150, 105, 0.203);
-  --shadow-btn-danger:
-    0 0 10px 0 rgba(220, 38, 38, 0.27),
-    0 0 22px 3px rgba(220, 38, 38, 0.135);
-  --shadow-btn-danger-hover:
-    0 0 14px 1px rgba(220, 38, 38, 0.405),
-    0 0 32px 6px rgba(220, 38, 38, 0.203);
-
-  --shadow-glow-primary:
-    0 0 4px 0 rgba(109, 74, 255, 0.138),
-    0 0 10px 1px rgba(109, 74, 255, 0.237),
-    0 0 26px 5px rgba(109, 74, 255, 0.125);
-  --shadow-glow-secondary:
-    0 0 4px 0 rgba(8, 145, 178, 0.138),
-    0 0 10px 1px rgba(8, 145, 178, 0.237),
-    0 0 26px 5px rgba(8, 145, 178, 0.125);
-  --shadow-glow-accent:
-    0 0 4px 0 rgba(219, 39, 119, 0.138),
-    0 0 10px 1px rgba(219, 39, 119, 0.237),
-    0 0 26px 5px rgba(219, 39, 119, 0.125);
-  --shadow-glow-success:
-    0 0 4px 0 rgba(5, 150, 105, 0.138),
-    0 0 10px 1px rgba(5, 150, 105, 0.237),
-    0 0 26px 5px rgba(5, 150, 105, 0.125);
-  --shadow-glow-danger:
-    0 0 4px 0 rgba(220, 38, 38, 0.138),
-    0 0 10px 1px rgba(220, 38, 38, 0.237),
-    0 0 26px 5px rgba(220, 38, 38, 0.125);
-  --shadow-glow-warning:
-    0 0 4px 0 rgba(180, 83, 9, 0.138),
-    0 0 10px 1px rgba(180, 83, 9, 0.237),
-    0 0 26px 5px rgba(180, 83, 9, 0.125);
-
-  --shadow-color: #1e293b;
-
-  --glass-bg: rgba(255, 255, 255, 0.6);
-  --glass-border: rgba(0, 0, 0, 0.08);
-  --glass-border-strong: rgba(255, 255, 255, 0.85);
-  --glass-outline: rgba(110, 110, 125, 0.2);
-  --glass-highlight: #ffffff;
-}
-
-/* ----- DRACULA ----- */
-[data-theme="dracula"] {
-  --color-bg-primary: #1a1b26;
-  --color-bg-secondary: #24283b;
-  --color-bg-tertiary: #2d3142;
-  --color-bg-elevated: #32364a;
-  --color-bg-inverse: #f8fafc;
-
-  --color-text-primary: #c0caf5;
-  --color-text-secondary: #a9b1d6;
-  --color-text-tertiary: #8b93b0;
-  --color-text-inverse: #1a1b26;
-
-  --color-border-primary: #414868;
-  --color-border-secondary: #32364a;
-
-  /* ===== SEMANTIC COLORS ===== */
-  --color-primary: #bb9af7;
-  --color-primary-solid: #9a7bdf;
-  --color-primary-hover: #a88ae8;
-  --color-primary-active: #957ad9;
-  --color-primary-light: rgba(187, 154, 247, 0.2);
-
-  --color-secondary: #7dcfff;
-  --color-secondary-solid: #62bce6;
-  --color-secondary-hover: #8cd6ff;
-  --color-secondary-active: #4aa9cc;
-  --color-secondary-light: rgba(125, 207, 255, 0.15);
-
-  --color-accent: #f7768e;
-  --color-accent-solid: #e0627a;
-  --color-accent-hover: #f8869c;
-  --color-accent-active: #c94e66;
-  --color-accent-light: rgba(247, 118, 142, 0.15);
-
-  --color-success: #9ece6a;
-  --color-success-solid: #86b85a;
-  --color-success-hover: #aed87a;
-  --color-success-active: #7aa64e;
-  --color-success-light: rgba(158, 206, 106, 0.15);
-
-  --color-danger: #f7768e;
-  --color-danger-solid: #e0627a;
-  --color-danger-hover: #f8869c;
-  --color-danger-active: #c94e66;
-  --color-danger-light: rgba(247, 118, 142, 0.15);
-
-  --color-warning: #e0af68;
-  --color-warning-solid: #c99e58;
-  --color-warning-hover: #e8bf78;
-  --color-warning-active: #b88e48;
-  --color-warning-light: rgba(224, 175, 104, 0.15);
-
-  --color-info: #7aa2f7;
-  --color-info-solid: #6a8ed9;
-  --color-info-hover: #8ab2ff;
-  --color-info-active: #5a7ac9;
-  --color-info-light: rgba(122, 162, 247, 0.15);
-
-  --gradient-primary: linear-gradient(135deg, #bb9af7 0%, #7dcfff 100%);
-  --gradient-secondary: linear-gradient(135deg, #7dcfff 0%, #bb9af7 100%);
-  --gradient-accent: linear-gradient(135deg, #f7768e 0%, #e0af68 100%);
-  --gradient-success: linear-gradient(135deg, #9ece6a 0%, #7dcfff 100%);
-  --gradient-danger: linear-gradient(135deg, #f7768e 0%, #bb9af7 100%);
-  --gradient-hero: linear-gradient(
-    135deg,
-    #c0caf5 0%,
-    #bb9af7 40%,
-    #7dcfff 70%,
-    #9ece6a 100%
-  );
-
-  --shadow-btn-primary:
-    0 0 10px 0 rgba(187, 154, 247, 0.315),
-    0 0 22px 3px rgba(187, 154, 247, 0.158);
-  --shadow-btn-primary-hover:
-    0 0 14px 1px rgba(187, 154, 247, 0.45),
-    0 0 32px 6px rgba(187, 154, 247, 0.225);
-  --shadow-btn-secondary:
-    0 0 10px 0 rgba(125, 207, 255, 0.315),
-    0 0 22px 3px rgba(125, 207, 255, 0.158);
-  --shadow-btn-secondary-hover:
-    0 0 14px 1px rgba(125, 207, 255, 0.45),
-    0 0 32px 6px rgba(125, 207, 255, 0.225);
-  --shadow-btn-accent:
-    0 0 10px 0 rgba(247, 118, 142, 0.315),
-    0 0 22px 3px rgba(247, 118, 142, 0.158);
-  --shadow-btn-accent-hover:
-    0 0 14px 1px rgba(247, 118, 142, 0.45),
-    0 0 32px 6px rgba(247, 118, 142, 0.225);
-  --shadow-btn-success:
-    0 0 10px 0 rgba(158, 206, 106, 0.315),
-    0 0 22px 3px rgba(158, 206, 106, 0.158);
-  --shadow-btn-success-hover:
-    0 0 14px 1px rgba(158, 206, 106, 0.45),
-    0 0 32px 6px rgba(158, 206, 106, 0.225);
-  --shadow-btn-danger:
-    0 0 10px 0 rgba(247, 118, 142, 0.315),
-    0 0 22px 3px rgba(247, 118, 142, 0.158);
-  --shadow-btn-danger-hover:
-    0 0 14px 1px rgba(247, 118, 142, 0.45),
-    0 0 32px 6px rgba(247, 118, 142, 0.225);
-
-  --shadow-glow-primary:
-    0 0 4px 0 rgba(187, 154, 247, 0.165),
-    0 0 10px 1px rgba(187, 154, 247, 0.285),
-    0 0 26px 5px rgba(187, 154, 247, 0.15);
-  --shadow-glow-secondary:
-    0 0 4px 0 rgba(125, 207, 255, 0.165),
-    0 0 10px 1px rgba(125, 207, 255, 0.285),
-    0 0 26px 5px rgba(125, 207, 255, 0.15);
-  --shadow-glow-accent:
-    0 0 4px 0 rgba(247, 118, 142, 0.165),
-    0 0 10px 1px rgba(247, 118, 142, 0.285),
-    0 0 26px 5px rgba(247, 118, 142, 0.15);
-  --shadow-glow-success:
-    0 0 4px 0 rgba(158, 206, 106, 0.165),
-    0 0 10px 1px rgba(158, 206, 106, 0.285),
-    0 0 26px 5px rgba(158, 206, 106, 0.15);
-  --shadow-glow-danger:
-    0 0 4px 0 rgba(247, 118, 142, 0.165),
-    0 0 10px 1px rgba(247, 118, 142, 0.285),
-    0 0 26px 5px rgba(247, 118, 142, 0.15);
-  --shadow-glow-warning:
-    0 0 4px 0 rgba(224, 175, 104, 0.165),
-    0 0 10px 1px rgba(224, 175, 104, 0.285),
-    0 0 26px 5px rgba(224, 175, 104, 0.15);
-
-  --glass-bg: rgba(255, 255, 255, 0.04);
-  --glass-border: rgba(255, 255, 255, 0.08);
-  --glass-border-strong: rgba(255, 255, 255, 0.12);
-  --glass-outline: rgba(255, 255, 255, 0.05);
-  --glass-highlight: rgba(255, 255, 255, 0.1);
-}
-
-/* ----- Strong glows (Button `glow` prop, hover states) -----
-   Even, shape-hugging glow: layered spread instead of one big blur, and no
-   y-offset, so small/short elements don't get a round blob under them. */
-:root,
-[data-theme] {
-  --shadow-glow-primary-strong:
-    0 0 4px 0 color-mix(in srgb, var(--color-primary-solid) 35%, transparent),
-    0 0 14px 2px color-mix(in srgb, var(--color-primary-solid) 45%, transparent),
-    0 0 34px 8px color-mix(in srgb, var(--color-primary-solid) 22%, transparent);
-  --shadow-glow-secondary-strong:
-    0 0 4px 0 color-mix(in srgb, var(--color-secondary-solid) 35%, transparent),
-    0 0 14px 2px color-mix(in srgb, var(--color-secondary-solid) 45%, transparent),
-    0 0 34px 8px color-mix(in srgb, var(--color-secondary-solid) 22%, transparent);
-  --shadow-glow-accent-strong:
-    0 0 4px 0 color-mix(in srgb, var(--color-accent-solid) 35%, transparent),
-    0 0 14px 2px color-mix(in srgb, var(--color-accent-solid) 45%, transparent),
-    0 0 34px 8px color-mix(in srgb, var(--color-accent-solid) 22%, transparent);
-}
-
