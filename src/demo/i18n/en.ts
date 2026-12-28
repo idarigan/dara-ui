@@ -707,7 +707,7 @@ const en = {
         live: "Live theme switcher",
         customTitle: "Custom themes",
         customText:
-          "Define a theme in CSS, then pass it to the provider. A theme with the same name as a built-in one replaces it.",
+          "Declare colors in CSS and pass the theme names to the provider. For a built-in name, only the colors you declare change and its icon stays.",
         tip: "Keep only the themes you need with the builtIn prop. With a single theme, ThemeChanger hides itself.",
       },
       localization: {

@@ -716,7 +716,7 @@ const fr = {
         live: "Sélecteur de thème en direct",
         customTitle: "Thèmes personnalisés",
         customText:
-          "Définissez un thème en CSS, puis passez-le au provider. Un thème portant le nom d'un thème intégré le remplace.",
+          "Déclarez les couleurs en CSS et passez les noms des thèmes au provider. Pour un nom intégré, seules vos couleurs changent et l'icône reste la même.",
         tip: "Ne gardez que les thèmes utiles avec la propriété builtIn. Avec un seul thème, ThemeChanger se masque.",
       },
       localization: {

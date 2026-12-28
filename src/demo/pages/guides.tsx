@@ -74,18 +74,18 @@ export default function App() {
   );
 }`;
 
-const customThemeCss = `[data-theme="ocean"] {
-  --theme-mode: dark;
+const customThemeCss = `/* Change one color of a built-in theme */
+[data-theme="daylight"] {
+  --color-primary: #e11d48;
+}
+
+/* A new theme, the colors you leave out come from its base */
+[data-theme="ocean"] {
   --color-bg-primary: #06141f;
   --color-primary: #38bdf8;
-  --color-primary-solid: #0ea5e9;
-  --gradient-primary: linear-gradient(135deg, #0ea5e9 0%, #22d3ee 100%);
 }`;
 
-const customThemeCode = `<ThemeProvider
-  builtIn={["nightfall", "daylight"]}
-  themes={[{ value: "ocean", label: "Ocean" }]}
->
+const customThemeCode = `<ThemeProvider themes={["daylight", "ocean"]}>
   {/* your app */}
 </ThemeProvider>`;
 

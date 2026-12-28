@@ -86,7 +86,47 @@ import { ThemeChanger } from "dara-ui";
 <ThemeChanger />;
 ```
 
-Themes are applied via CSS custom properties, so you can also override individual tokens in your own stylesheet.
+### Your own colors
+
+Declare colors in your own CSS file, outside any `@layer`. Hover shades, borders, glass, gradients, glows and text on colored surfaces are calculated from them.
+
+```css
+/* every theme */
+:root {
+  --color-primary: #e11d48;
+}
+
+/* one theme, the other colors stay as they are */
+[data-theme="daylight"] {
+  --color-bg-primary: #fffaf5;
+}
+
+/* a new theme */
+[data-theme="ocean"] {
+  --color-bg-primary: #06141f;
+  --color-primary: #38bdf8;
+}
+```
+
+```tsx
+import "dara-ui/style.css";
+import "./themes.css";
+
+<ThemeProvider themes={["ocean"]}>{children}</ThemeProvider>;
+```
+
+Missing colors come from `nightfall`. For a light theme use `themes={[{ value: "paper", base: "daylight" }]}`.
+
+| Token | Used for |
+| --- | --- |
+| `--color-primary`, `secondary`, `accent`, `success`, `danger`, `warning`, `info` | Buttons, badges, glows, gradients |
+| `--color-bg-primary`, `secondary`, `tertiary`, `elevated` | Page and surfaces |
+| `--color-text-primary`, `secondary`, `tertiary` | Text, glass |
+| `--color-border-primary` | Borders |
+
+Any calculated token, such as `--color-primary-solid` or `--shadow-glow-primary`, can be declared too.
+
+Calculated colors need Chrome 119, Safari 16.4 or Firefox 128 and newer.
 
 ---
 
