@@ -17,7 +17,8 @@ export interface InputProps extends Omit<
     | "tel"
     | "number"
     | "url"
-    | "date";
+    | "date"
+    | "datetime-local";
   /**
    * Input size
    * @default "md"
